@@ -28,7 +28,8 @@ from neo4j import GraphDatabase
 from .analysis import party_of, t_ms
 from .config import Settings
 
-LABELS = ("Scenario", "Message", "Claim", "Site", "Circuit", "Topic", "Party", "Incident", "Action", "Report")
+LABELS = ("Scenario", "Message", "Claim", "Site", "Circuit", "Topic", "Party", "Incident", "Action", "Report",
+          "Annotation")
 
 
 def _chunks(rows: list, n: int = 500) -> Iterable[list]:
@@ -63,7 +64,7 @@ class Store:
     def ensure_schema(self) -> None:
         for label in LABELS:
             self.run(f"CREATE CONSTRAINT cg_{label.lower()}_uid IF NOT EXISTS FOR (n:{label}) REQUIRE n.uid IS UNIQUE")
-        for label in ("Message", "Claim", "Incident", "Action", "Report", "Party"):
+        for label in ("Message", "Claim", "Incident", "Action", "Report", "Party", "Annotation"):
             self.run(f"CREATE INDEX cg_{label.lower()}_scen_t IF NOT EXISTS FOR (n:{label}) ON (n.scenario, n.t)")
         self.run("CREATE INDEX cg_claim_key IF NOT EXISTS FOR (n:Claim) ON (n.scenario, n.key)")
         self.run("CREATE INDEX cg_site_id IF NOT EXISTS FOR (n:Site) ON (n.site_id)")
@@ -71,11 +72,13 @@ class Store:
         self.run("CREATE FULLTEXT INDEX cg_message_text IF NOT EXISTS FOR (n:Message) ON EACH [n.text, n.title]")
 
     def reset(self, scenario: str | None = None) -> int:
+        """Delete CrisisGraph data. A scenario reload keeps expert annotations (human input is never lost);
+        a full reset removes everything labelled :CG."""
         total = 0
         while True:
             if scenario:
-                r = self.run("MATCH (n:CG {scenario:$s}) WITH n LIMIT 5000 DETACH DELETE n RETURN count(*) AS n",
-                             s=scenario)
+                r = self.run("MATCH (n:CG {scenario:$s}) WHERE NOT n:Annotation WITH n LIMIT 5000 DETACH DELETE n "
+                             "RETURN count(*) AS n", s=scenario)
             else:
                 r = self.run("MATCH (n:CG) WITH n LIMIT 5000 DETACH DELETE n RETURN count(*) AS n")
             n = r[0]["n"] if r else 0
@@ -111,7 +114,8 @@ class Store:
         self.run("MERGE (n:CG:Scenario {uid:$uid}) SET n += $props", uid=f"{s}", props={
             "scenario": s, "id": s, "name": meta["name"], "folder": meta["folder"], "date": meta["date"],
             "start": meta["start"], "end": meta["end"], "start_t": t_ms(meta["start"]), "end_t": t_ms(meta["end"]),
-            "tz": meta["tz"], "counts": json.dumps(meta["counts"]), "time_window": meta.get("time_window", "")})
+            "tz": meta["tz"], "counts": json.dumps(meta["counts"]), "time_window": meta.get("time_window", ""),
+            "mode": meta.get("mode", "replay"), "last_ingest": meta.get("last_ingest")})
 
         # parties
         parties: dict[str, dict] = {}
@@ -246,6 +250,16 @@ class Store:
         self.write("""UNWIND $rows AS r MATCH (x:Report {uid:r.uid}) MATCH (p:Party {uid:r.puid})
                       MERGE (x)-[:TO]->(p)""", rep_rows)
         return self.counts(s)
+
+    # ------------------------------------------------------------------ expert input (append-only)
+    def add_annotation(self, s: str, rec: dict) -> dict:
+        self.run("CREATE (a:CG:Annotation) SET a = $p", p={**rec, "uid": f"{s}|ann|{rec['id']}", "scenario": s})
+        return rec
+
+    def annotations(self, s: str, asof: int | None = None) -> list[dict]:
+        rows = self.run("""MATCH (a:Annotation {scenario:$s}) WHERE $asof IS NULL OR a.t <= $asof
+                           RETURN a {.*} AS a ORDER BY a.t, a.created_at""", s=s, asof=asof)
+        return [r["a"] for r in rows]
 
     def counts(self, s: str) -> dict[str, int]:
         out = {}

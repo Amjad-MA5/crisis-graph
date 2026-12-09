@@ -8,6 +8,8 @@ from __future__ import annotations
 from typing import Any
 
 from .claims import PREDICATES
+from .experts import effective
+from .experts import label as expert_label
 from .service import Service, cite, fmt, hm, local
 
 SIMPLE_VALUES = {
@@ -165,7 +167,46 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
                       "t": max(c["t"] for c in cells), "at": hm(max(c["t"] for c in cells)), "party": names[0],
                       "parties": names, "cite": {"event": cells[0]["via"], "at": cells[0]["at"]},
                       "rank": min(_rank(c) for c in cells)})
-    items.sort(key=lambda x: (x["kind"] != "conflict", x.get("rank", 0), -x["t"]))
+    # ---------------------------------------------------------------- expert input (people stay in control)
+    eff = effective(svc.store.annotations(sid, asof))
+    for t in tiles:
+        a = eff["by_key"].get(t["key"])
+        if not a:
+            continue
+        f = facts.get(t["key"])
+        changed_after = bool(f and claims[f["current"]["claim"]].get("ref_from_t", 0) > a["t"])
+        t["expert"] = {"kind": a["kind"], "label": expert_label(a), "note": a.get("note"), "at": hm(a["t"]),
+                       "value": a.get("value")}
+        if a["kind"] == "correct":
+            t["system_value"] = t["value"]
+            t["value"] = a["value"]
+            t["status"], t["status_text"] = "expert", expert_label(a)
+            if changed_after and t["system_value"] != a["value"]:
+                t["status"], t["status_text"] = "review", "New reports since the expert correction"
+                items.append({"kind": "review", "key": t["key"], "title": f"Check {a['author']}'s correction",
+                              "text": f"{t['label']}: {a['author']} set {a['value']} at {hm(a['t'])}; sources now "
+                                      f"say {t['system_value']}.", "t": asof, "at": hm(asof), "party": a["author"],
+                              "rank": -1})
+        elif a["kind"] == "verify":
+            if a.get("value") and a["value"] != t["value"]:
+                items.append({"kind": "review", "key": t["key"], "title": f"Changed after {a['author']} verified it",
+                              "text": f"{t['label']}: verified as {a['value']} at {hm(a['t'])}, now {t['value']}.",
+                              "t": asof, "at": hm(asof), "party": a["author"], "rank": -1})
+                t["expert"] = None
+            else:
+                t["status"], t["status_text"] = "verified", expert_label(a)
+        elif a["kind"] == "doubt":
+            t["status"], t["status_text"] = "doubted", expert_label(a)
+    n_handled = 0
+    kept = []
+    for it in items:
+        h = eff["handled"].get((it["key"], it["title"]))
+        if h and h["t"] >= it["t"]:
+            n_handled += 1
+            continue
+        kept.append(it)
+    items = kept
+    items.sort(key=lambda x: (x["kind"] not in ("review", "conflict"), x.get("rank", 0), -x["t"]))
     attention = items[:4]
 
     # ---------------------------------------------------------------- what changed (ticker)
@@ -209,7 +250,11 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
     n_msgs = sum(r["n"] for r in svc.store.channel_counts(sid, asof))
     s = svc.scenario(sid)
     return {"scenario": sid, "name": s["name"].split("—", 1)[-1].strip(), "as_of": local(asof), "clock": hm(asof),
-            "tiles": tiles, "attention": attention, "n_attention": len(items), "feed": feed[:8],
+            "tiles": tiles, "attention": attention, "n_attention": len(items), "n_handled": n_handled,
+            "experts": [{"label": expert_label(a), "kind": a["kind"], "key": a["key"], "note": a.get("note"),
+                         "value": a.get("value"), "item": a.get("item"), "at": hm(a["t"]), "id": a["id"]}
+                        for a in reversed(eff["all"]) if a["kind"] != "withdraw" and a["id"] not in eff["withdrawn"]][:6],
+            "feed": feed[:8],
             "messages": n_msgs, "sources": len({c["source"] for c in claims.values()}), "statements": len(claims),
             "exercise": True}
 
@@ -264,7 +309,15 @@ def why(svc: Service, sid: str, asof: int, key: str) -> dict[str, Any] | None:
     up = sorted({labels.get(c["party"], c["party"]) for c in cells if c["status"] != "outdated"})
     old = sorted({f"{labels.get(c['party'], c['party'])} ({c['value_seen']})" for c in cells if c["status"] == "outdated"})
     confirmed = sorted({labels.get(c["party"], c["party"]) for c in cells if c["status"] in ("ack", "receipt")})
+    anns = [a for a in svc.store.annotations(sid, asof) if a["key"] == key or a["kind"] == "withdraw"]
+    eff = effective(anns)
+    expert = [{"id": a["id"], "kind": a["kind"], "label": expert_label(a), "note": a.get("note"), "value": a.get("value"),
+               "at": hm(a["t"]), "withdrawn": a["id"] in eff["withdrawn"]}
+              for a in anns if a["key"] == key and a["kind"] != "withdraw"]
+    cur = eff["by_key"].get(key)
     return {"key": key, "label": label(f), "value": sv(ref), "status": st, "status_text": st_text,
+            "expert": expert, "expert_now": ({"kind": cur["kind"], "label": expert_label(cur), "value": cur.get("value"),
+                                              "note": cur.get("note")} if cur else None),
             "explanation": " ".join(parts), "confidence": conf, "sources": sources, "history": hist,
             "up_to_date": up, "outdated": old, "confirmed_receipt": confirmed,
             "note": "'Up to date' means the current value reached them (sent, posted or told); "

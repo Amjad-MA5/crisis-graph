@@ -65,6 +65,12 @@ def _first_timestamp(root: Path) -> datetime | None:
 
 
 def _scenario_id(root: Path) -> str:
+    inc = root / "incident.json"
+    if inc.exists():
+        try:
+            return json.loads(inc.read_text(encoding="utf-8"))["id"]
+        except (ValueError, KeyError):
+            pass
     readme = root / "README.md"
     if readme.exists():
         m = re.search(r"\b(SYN-\d{4}-[A-Z0-9]+)\b", readme.read_text(encoding="utf-8", errors="replace"))
@@ -79,6 +85,11 @@ def _scenario_id(root: Path) -> str:
 
 def build_context(root: Path, date_arg: str | None = None, utc_offset: str | None = None) -> Context:
     root = Path(root)
+    inc = root / "incident.json"            # live incidents describe themselves
+    if inc.exists():
+        meta = json.loads(inc.read_text(encoding="utf-8"))
+        date_arg = date_arg or meta.get("date")
+        utc_offset = utc_offset or meta.get("utc_offset")
     first = _first_timestamp(root)
     if utc_offset:
         sign = -1 if utc_offset.startswith("-") else 1

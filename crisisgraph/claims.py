@@ -91,7 +91,7 @@ class Claim:
     span_start: int
     span_end: int
     extraction_confidence: float
-    qualifiers: list[str] = field(default_factory=list)   # approximate, question, hearsay, inferred-subject...
+    qualifiers: list[str] = field(default_factory=list)   # approximate, question, hearsay, inferred-subject, ai-extracted
     is_correction: bool = False
     corrects_values: list[str] = field(default_factory=list)
     candidates: list[str] = field(default_factory=list)   # for unresolved / ambiguous subjects

@@ -13,7 +13,7 @@ from typing import Any
 # Where the event came from (one adapter each).
 SOURCES = (
     "teams", "jabber", "whatsapp", "email", "call", "transcript", "social", "sms",
-    "eecomm", "logging", "press", "form", "notes",
+    "eecomm", "logging", "press", "form", "notes", "api",
 )
 
 # What kind of record it is.

@@ -8,13 +8,15 @@ import "./simple.css";
 import { postJSON, q, useApi, type Cite, type Scenario } from "../api";
 import HeroMap from "./HeroMap";
 import { Icon, Logo } from "./icons";
-import { AnswerCard, HandoverModal, SourceModal, WhyPanel } from "./Panels";
+import { AnswerCard, ReportsModal, SourceModal, WhyPanel, annotate, useExpert } from "./Panels";
 import { STORIES, type Step } from "./stories";
 
-type Tile = { key: string; label: string; value: string; status: string; status_text: string; icon: string; changed: boolean; previous: string | null };
+type Tile = { key: string; label: string; value: string; status: string; status_text: string; icon: string; changed: boolean; previous: string | null;
+  system_value?: string; expert?: { kind: string; label: string; note?: string } | null };
 type Att = { kind: string; key: string; title: string; text: string; at: string; party: string };
+type Health = { ai?: { provider: string; model: string | null; cloud: boolean; ai: boolean } };
 type Feed = { t: number; at: string; kind: string; key: string; text: string; cite: Cite };
-type Sit = { name: string; clock: string; tiles: Tile[]; attention: Att[]; n_attention: number; feed: Feed[]; messages: number; sources: number; statements: number };
+type Sit = { name: string; clock: string; tiles: Tile[]; attention: Att[]; n_attention: number; n_handled?: number; feed: Feed[]; messages: number; sources: number; statements: number };
 type Replay = { start_t: number; end_t: number; marks: { t: number; type: string }[] };
 type Answer = { q: string; answer: string; citations: Cite[]; mode: string };
 
@@ -29,16 +31,23 @@ function clockToMs(start: number, hhmm: string) {
 }
 
 export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
-  const scen = useApi<Scenario[]>("/api/scenarios");
+  const [tick, setTick] = useState(0);
+  const scen = useApi<(Scenario & { mode?: string })[]>(`/api/scenarios?t=${Math.floor(tick / 6)}`);
+  const health = useApi<Health>("/api/health");
   const params = useMemo(() => new URLSearchParams(location.search), []);
   const [sid, setSid] = useState(params.get("s") || "SYN-2027-S2");
-  const rp = useApi<Replay>(`/api/scenarios/${sid}/replay`);
+  const isLive = scen.data?.find((x) => x.id === sid)?.mode === "live";
+  const [follow, setFollow] = useState(true);
+  useEffect(() => { if (!isLive) return; const id = setInterval(() => setTick((x) => x + 1), 5000); return () => clearInterval(id); }, [isLive]);
+  const rp = useApi<Replay>(`/api/scenarios/${sid}/replay${isLive ? `?t=${tick}` : ""}`);
+  const [expert] = useExpert();
+  const [rev, setRev] = useState(0);
+  const [reports, setReports] = useState<null | "report" | "handover">(null);
   const [asof, setAsof] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(5);
   const [why, setWhy] = useState<string | null>(null);
   const [source, setSource] = useState<Cite | null>(null);
-  const [handover, setHandover] = useState(false);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [demo, setDemo] = useState<{ idx: number; auto: boolean } | null>(null);
@@ -52,16 +61,20 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
   const minute = Math.floor(asof / 60000) * 60000;
   const [qMin, setQMin] = useState(0);
   useEffect(() => { if (!animating.current) setQMin(minute); }, [minute]);
-  const sit = useApi<Sit>(rp.data && qMin ? q(sid, "situation", qMin) : null);
+  const sit = useApi<Sit>(rp.data && qMin ? q(sid, "situation", qMin, `&rev=${rev}${isLive ? `&t=${tick}` : ""}`) : null);
   const story = STORIES[sid];
 
   // start of a scenario: clock at its start, or at ?t=HH:MM
+  const startOf = rp.data?.start_t;
   useEffect(() => {
     if (!rp.data) return;
     const t = params.get("t");
-    setAsof(t && params.get("s") === sid ? clockToMs(rp.data.start_t, t) : rp.data.start_t);
-    setPlaying(false); setWhy(null); setAnswer(null); setFocus(null); setFly(null);
-  }, [rp.data]);
+    if (isLive) setAsof(rp.data.end_t);
+    else setAsof(t && params.get("s") === sid ? clockToMs(rp.data.start_t, t) : rp.data.start_t);
+    setPlaying(false); setWhy(null); setAnswer(null); setFocus(null); setFly(null); setFollow(true);
+  }, [sid, startOf, isLive]);
+  // live: follow the newest message unless the user scrolled back in time
+  useEffect(() => { if (isLive && follow && rp.data) setAsof(rp.data.end_t); }, [isLive, follow, rp.data?.end_t]);
 
   useEffect(() => {
     if (!playing || !rp.data) return;
@@ -123,7 +136,7 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
   }, [rp.data, sid]);
 
   const runStep = (s: Step) => {
-    setPlaying(false); setStepReady(false); setWhy(null); setHandover(false); setAnswer(null); setFocus(null);
+    setPlaying(false); setStepReady(false); setWhy(null); setReports(null); setAnswer(null); setFocus(null);
     const target = clockToMs(rp.data!.start_t, s.t);
     animateTo(target, () => {
       setFocus(s.focus ?? null);
@@ -131,7 +144,7 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
       setStepReady(true);
       if (s.why) setTimeout(() => setWhy(s.why!), 900);
       if (s.ask) { setQuestion(s.ask); setTimeout(() => ask(s.ask!, Math.floor(target / 60000) * 60000), 700); }
-      if (s.handover) setTimeout(() => setHandover(true), 600);
+      if (s.handover) setTimeout(() => setReports("handover"), 600);
     });
   };
   useEffect(() => { if (demo && story && rp.data) runStep(story.steps[demo.idx]); }, [demo?.idx, rp.data]);
@@ -144,7 +157,13 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
   }, [demo, stepReady]);
   const [seen, setSeen] = useState(() => localStorage.getItem("cg-demo-seen") === "1");
   const startDemo = () => { setDemo({ idx: 0, auto: true }); setSeen(true); localStorage.setItem("cg-demo-seen", "1"); };
-  const endDemo = () => { setDemo(null); setFocus(null); setFly(null); setHandover(false); };
+  const endDemo = () => { setDemo(null); setFocus(null); setFly(null); setReports(null); };
+  const markHandled = async (a: Att) => {
+    if (!expert) { setWhy(a.key); return; }       // sign in first (in the panel)
+    await annotate(sid, qMin || minute, { key: a.key, kind: "handled", item: a.title, author: expert.author, role: expert.role });
+    setRev((r) => r + 1);
+  };
+  const ai = health.data?.ai;
 
   const d = sit.data;
   const r = rp.data;
@@ -158,20 +177,26 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
       <header className="sx-head glass">
         <div className="sx-logo"><Logo />CRISIS GRAPH</div>
         <span className="sx-ex" title="All data is synthetic exercise data">EXERCISE</span>
-        <nav className="sx-scen" aria-label="Scenario">
+        <nav className="sx-scen sx-scen-pills" aria-label="Scenario">
           {(scen.data ?? []).map((s) => (
-            <button key={s.id} className={s.id === sid ? "on" : ""} onClick={() => { endDemo(); setSid(s.id); }}>{SHORT[s.id] ?? s.id}</button>
+            <button key={s.id} className={s.id === sid ? "on" : ""} onClick={() => { endDemo(); setSid(s.id); }}>
+              {s.mode === "live" && <span className="livedot" />}{SHORT[s.id] ?? s.id}</button>
           ))}
         </nav>
+        <select className="sx-scen-select" value={sid} onChange={(e) => { endDemo(); setSid(e.target.value); }} aria-label="Scenario">
+          {(scen.data ?? []).map((s) => <option key={s.id} value={s.id}>{s.mode === "live" ? `● LIVE · ${s.id}` : (SHORT[s.id] ?? s.id)}</option>)}
+        </select>
+        {ai && <span className={`aichip ${ai.ai ? "on" : ""}`} title={ai.ai ? `${ai.provider} ${ai.model}${ai.cloud ? " (cloud: exercise text is sent to the provider)" : " (on this machine)"}` : "AI off: rules only"}>
+          {ai.ai ? `✦ AI · ${ai.model}${ai.cloud ? " · cloud" : ""}` : "AI off"}</span>}
         <div className="sx-spacer" />
         <span style={{ position: "relative" }}>
-          <button className="sx-cta" onClick={startDemo} disabled={!story}>▶ Guided demo</button>
+          <button className="sx-cta" onClick={startDemo} disabled={!story}>▶ <span className="lbl">Guided demo</span></button>
           {!seen && !demo && <span className="hint">New here? A 2-minute tour starts here</span>}
         </span>
-        <button className="sx-btn" onClick={() => setHandover(true)}>Handover</button>
-        <button className="sx-btn" onClick={onDetails} title="Full analyst view">Details</button>
+        <button className="sx-btn" onClick={() => setReports("report")}><span className="ico-only">≡</span><span className="lbl">Reports</span></button>
+        <button className="sx-btn hide-s" onClick={onDetails} title="Full analyst view">Details</button>
         <div className="sx-clock"><b>{asof ? HM.format(new Date(minute)) : "--:--"}</b>
-          <small>{playing && <span className="sx-live" />}{asof ? DAY.format(new Date(minute)) : ""}</small></div>
+          <small>{(playing || (isLive && follow)) && <span className="sx-live" />}{isLive && follow ? "LIVE · " : ""}{asof ? DAY.format(new Date(minute)) : ""}</small></div>
       </header>
 
       {/* ---------------------------------------------------------- body */}
@@ -199,14 +224,15 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
               {(d?.tiles ?? []).map((t) => (
                 <button key={t.key} className={`tile${flash.has(t.key) ? " flash" : ""}${fx(t.key)}`} onClick={() => { setWhy(t.key); setAnswer(null); }}>
                   <div className="lab"><Icon name={t.icon} size={16} />{t.label}</div>
-                  <div className="val">{t.value}{t.previous && t.previous !== t.value && t.changed && <span className="was">{t.previous}</span>}</div>
-                  <span className={`chip ${t.status}`}>{t.status_text}</span>
+                  <div className="val">{t.value}{t.previous && t.previous !== t.value && t.changed && !t.system_value && <span className="was">{t.previous}</span>}</div>
+                  {t.system_value && <div className="sysval">sources say: {t.system_value}</div>}
+                  <span className={`chip ${t.status}`}>{["verified", "doubted", "expert", "review"].includes(t.status) ? "👤 " : ""}{t.status_text}</span>
                 </button>
               ))}
               {d && d.tiles.length === 0 && <div className="allgood" style={{ gridColumn: "1 / 3", background: "rgba(255,255,255,.03)", color: "var(--dim)" }}>Waiting for the first reports…</div>}
             </div>
           </div>
-          <div className="sx-sec" style={{ marginBottom: -4 }}><span>Needs attention</span><span>{d?.n_attention ? `${d.n_attention}` : ""}</span></div>
+          <div className="sx-sec" style={{ marginBottom: -4 }}><span>Needs attention</span><span>{d?.n_attention ? `${d.n_attention}` : ""}{d?.n_handled ? ` · ${d.n_handled} handled` : ""}</span></div>
           <div className="sx-att glass">
             {d && d.statements === 0 && <div className="allgood" style={{ background: "rgba(255,255,255,.03)", color: "var(--dim)" }}>Nothing reported yet. Press ▶ to start the clock.</div>}
             {d && d.statements > 0 && d.attention.length === 0 && (
@@ -214,10 +240,13 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
                 <div><b>Everyone has the same picture.</b><br /><span style={{ color: "#9fdcbf", fontSize: 13 }}>No conflicting or outdated information right now.</span></div></div>
             )}
             {d?.attention.map((a, i) => (
-              <button key={i} className={`att ${a.kind}${fx(a.key)}`} onClick={() => { setWhy(a.key); setAnswer(null); }}>
-                <span className="ic"><Icon name={a.kind === "conflict" ? "warn" : "hourglass"} /></span>
-                <span><b>{a.title}</b><span>{a.text}</span><br /><small>since {a.at} · tap for sources</small></span>
-              </button>
+              <div key={i} className={`att ${a.kind}${fx(a.key)}`} role="button" tabIndex={0}
+                   onClick={() => { setWhy(a.key); setAnswer(null); }} onKeyDown={(e) => e.key === "Enter" && setWhy(a.key)}>
+                <span className="ic"><Icon name={a.kind === "conflict" ? "warn" : a.kind === "review" ? "people" : "hourglass"} /></span>
+                <span><b>{a.title}</b><span>{a.text}</span><br />
+                  <small>since {a.at} · tap for sources</small>
+                  <button className="handled" onClick={(e) => { e.stopPropagation(); markHandled(a); }} title={expert ? `Mark as handled by ${expert.author}` : "Sign in to mark as handled"}>✓ Handled</button></span>
+              </div>
             ))}
           </div>
           <div style={{ position: "relative" }}>
@@ -228,13 +257,15 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
               <button className="sx-cta" type="submit">Ask</button>
             </form>
           </div>
-          {why && <WhyPanel sid={sid} asof={qMin || minute} k={why} onClose={() => setWhy(null)} onSource={setSource} onPick={setWhy} />}
+          {why && <WhyPanel sid={sid} asof={qMin || minute} k={why} rev={rev} onClose={() => setWhy(null)} onSource={setSource} onPick={setWhy} onChanged={() => setRev((r) => r + 1)} />}
         </aside>
       </div>
 
       {/* ---------------------------------------------------------- timeline */}
       <footer className="sx-foot glass">
-        <button className="sx-play" onClick={() => { endDemo(); setPlaying((p) => !p); }} aria-label={playing ? "Pause" : "Play"}>{playing ? "❚❚" : "▶"}</button>
+        {isLive
+          ? <button className={`sx-play ${follow ? "livebtn" : ""}`} onClick={() => setFollow(true)} aria-label="Follow live" title="Follow live">●</button>
+          : <button className="sx-play" onClick={() => { endDemo(); setPlaying((p) => !p); }} aria-label={playing ? "Pause" : "Play"}>{playing ? "❚❚" : "▶"}</button>}
         <div>
           <div className="sx-track">
             <div className="rail" />
@@ -243,7 +274,7 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
               style={{ left: `${((m.t - r.start_t) / (r.end_t - r.start_t)) * 100}%` }} title={m.type === "CONFLICTS_WITH" ? "conflict" : "correction"} />)}
             <div className="knob" style={{ left: `${pct}%` }} />
             <input type="range" min={r?.start_t ?? 0} max={r?.end_t ?? 1} step={60000} value={asof}
-                   onChange={(e) => { endDemo(); setPlaying(false); setAsof(+e.target.value); }} aria-label="Time" />
+                   onChange={(e) => { endDemo(); setPlaying(false); setFollow(false); setAsof(+e.target.value); }} aria-label="Time" />
           </div>
           <div className="sx-ticks">
             <span>{r ? HM.format(new Date(r.start_t)) : ""}</span>
@@ -281,7 +312,7 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
             <div className="timer"><div key={demo!.idx} style={{ animation: `grow ${stepMs(step)}ms linear forwards`, width: 0 }} /></div>}
         </div>
       )}
-      {handover && <HandoverModal sid={sid} asof={minute} onClose={() => setHandover(false)} onSource={setSource} />}
+      {reports && <ReportsModal sid={sid} asof={qMin || minute} initial={reports} onClose={() => setReports(null)} onSource={setSource} />}
       {source && <SourceModal sid={sid} asof={minute} cite={source} onClose={() => setSource(null)} />}
       <style>{"@keyframes grow { to { width: 100% } }"}</style>
     </div>

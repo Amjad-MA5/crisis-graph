@@ -256,6 +256,13 @@ def relate(claims: list[Claim], src: dict[str, dict], events: dict[str, dict]) -
             if not st.assertive:
                 st.role = "excluded"
                 continue
+            is_ai = c.method.startswith("ai:")
+            if is_ai and ref is not None and not same_value(c, ref):
+                st.role = "ai-different"          # AI proposes, rules verify: no override, no conflict
+                continue
+            if ref is not None and ref.method.startswith("ai:") and not is_ai and not same_value(c, ref):
+                become_ref(c, ref, "rule-based evidence replaces an AI-extracted value")
+                continue
             if c.modality in ("worst-case", "forecast", "planned", "requested") and pred != "restoration_eta":
                 st.role = "special"
                 continue
@@ -701,13 +708,19 @@ def build_reporting(events: list[dict], acks: list[dict]) -> list[dict]:
 
 # --------------------------------------------------------------------------- one scenario
 
-def analyse(scenario: str, events: list[dict], grid: Grid, roster) -> dict[str, Any]:
+def analyse(scenario: str, events: list[dict], grid: Grid, roster, ai=None, progress=None) -> dict[str, Any]:
     ex = Extractor(grid, scenario, events[0]["sent_at"][:10] if events else "2027-01-01")
     claims: list[Claim] = []
     acks: list[Ack] = []
     for e in events:
         claims += ex.extract(e)
         acks += ex.acks(e)
+    ai_report: dict[str, Any] = {"provider": "rules", "accepted": 0}
+    if ai is not None and getattr(ai, "name", "rules") != "rules":
+        from .ai_extract import extract as ai_extract
+        extra, ai_report = ai_extract(events, claims, ex, ai, progress=progress)
+        pos = {e["id"]: i for i, e in enumerate(events)}
+        claims = sorted(claims + extra, key=lambda c: (pos.get(c.event_id, 0), c.span_start))
     by_id = {e["id"]: e for e in events}
     src = {e["id"]: source_info(e) for e in events}
     rels, states = relate(claims, src, by_id)
@@ -717,4 +730,5 @@ def analyse(scenario: str, events: list[dict], grid: Grid, roster) -> dict[str, 
     actions = build_actions(events, roster)
     reporting = build_reporting(events, ack_recs)
     return {"claims": claims, "states": states, "relations": rels, "incidents": incidents, "assign": assign,
-            "deliveries": deliv, "acks": ack_recs, "actions": actions, "reporting": reporting, "sources": src}
+            "deliveries": deliv, "acks": ack_recs, "actions": actions, "reporting": reporting, "sources": src,
+            "ai": ai_report}

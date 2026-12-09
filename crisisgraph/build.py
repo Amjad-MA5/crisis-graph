@@ -113,6 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--zip", type=Path, help="original dataset ZIP: verified, and extracted if data/ is empty")
     ap.add_argument("--only", help="scenario id fragment, e.g. S2")
     ap.add_argument("--reset", action="store_true", help="delete all CrisisGraph nodes before loading")
+    ap.add_argument("--no-ai", action="store_true", help="rules only, even if an AI provider is configured")
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
     cfg = settings()
@@ -135,31 +136,26 @@ def main(argv: list[str] | None = None) -> int:
     store.load_grid(grid)
     print(f"grid: {len(grid.stations)} sites, {len(grid.circuits)} circuits ({time.time() - t0:.1f}s)")
     cfg.processed_dir.mkdir(parents=True, exist_ok=True)
+    from .llm import RulesProvider, provider
+    from .pipeline import run_scenario
+    ai = RulesProvider() if args.no_ai else provider(cfg)
+    manifest["ai"] = ai.info()
+    print("AI:", ai.info())
+    old = {}
+    mp = cfg.processed_dir / "manifest.json"
+    if mp.exists():
+        old = json.loads(mp.read_text(encoding="utf-8")).get("scenarios", {})
     for folder in find_scenarios(data):
         if args.only and args.only not in folder.name:
             continue
-        t0 = time.time()
-        evs, ctx = ingest(folder)
-        events = []
-        for e in evs:
-            d = e.to_dict()
-            d["content_hash"] = hashlib.sha256(
-                f"{d['source']}|{json.dumps(d.get('locator'), sort_keys=True)}|{d['text']}".encode()).hexdigest()[:20]
-            events.append(d)
-        res = analyse(ctx.scenario, events, grid, ctx.roster)
-        meta = scenario_meta(folder, ctx.scenario, events, ctx)
-        counts = store.load_scenario(meta, events, res)
-        cov = coverage(folder, events, ctx.warnings)
-        with (cfg.processed_dir / f"{ctx.scenario}.events.jsonl").open("w", encoding="utf-8") as fh:
-            for d in events:
-                fh.write(json.dumps(d, ensure_ascii=False) + "\n")
-        manifest["scenarios"][ctx.scenario] = {"meta": meta, "graph": counts, "coverage": cov,
-                                               "claims": len(res["claims"]),
-                                               "relations": dict(Counter(r.type for r in res["relations"])),
-                                               "seconds": round(time.time() - t0, 1)}
-        print(f"{ctx.scenario}: {len(events)} events -> {len(res['claims'])} claims, "
-              f"{dict(Counter(r.type for r in res['relations']))}, {len(res['incidents'])} incidents; "
-              f"files {cov['totals']}; graph {counts} ({time.time() - t0:.1f}s)")
+        r = run_scenario(folder, grid, store, ai=ai, meta_extra={"mode": "replay"}, processed_dir=cfg.processed_dir,
+                         progress=lambda i, n: print(f"  AI {i}/{n} messages", end="\r", flush=True))
+        manifest["scenarios"][r["scenario"]] = {k: r[k] for k in ("meta", "graph", "coverage", "claims", "relations",
+                                                                 "ai", "seconds")}
+        print(f"{r['scenario']}: {r['events']} events -> {r['claims']} claims (AI: {r['ai']}), {r['relations']}, "
+              f"{r['incidents']} incidents; files {r['coverage']['totals']}; graph {r['graph']} ({r['seconds']}s)")
+    for sid, v in old.items():                     # keep entries of scenarios not rebuilt this time
+        manifest["scenarios"].setdefault(sid, v)
     (cfg.processed_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False),
                                                      encoding="utf-8")
     store.close()

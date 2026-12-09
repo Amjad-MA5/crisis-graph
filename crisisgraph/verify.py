@@ -60,23 +60,14 @@ def integrity(cfg, svc: Service, manifest: dict):
         check(f"coverage.{sid}", t["files"] == n and not bad,
               f"{t['files']} files (brief says {n}): {t['parsed']} parsed, {t['reference']} reference; "
               f"{t['records']} records; {len(bad)} files with problems", problems=bad[:10])
-    # idempotent import: load S2 again, counts must be identical
-    from .analysis import analyse
-    from .build import scenario_meta
-    from .ingest import ingest
-    import hashlib
+    # idempotent import: load S2 again (same AI setting, cached answers), counts must be identical
+    from .llm import provider
+    from .pipeline import run_scenario
     sid = "SYN-2027-S2"
     before = svc.store.counts(sid)
     folder = next(p for p in (cfg.data_dir).iterdir() if p.name.startswith(sid))
-    evs, ctx = ingest(folder)
-    events = []
-    for e in evs:
-        d = e.to_dict()
-        d["content_hash"] = hashlib.sha256(
-            f"{d['source']}|{json.dumps(d.get('locator'), sort_keys=True)}|{d['text']}".encode()).hexdigest()[:20]
-        events.append(d)
-    res = analyse(ctx.scenario, events, Grid.load(cfg.data_dir / "grid"), ctx.roster)
-    after = svc.store.load_scenario(scenario_meta(folder, sid, events, ctx), events, res)
+    r = run_scenario(folder, Grid.load(cfg.data_dir / "grid"), svc.store, ai=provider(cfg), meta_extra={"mode": "replay"})
+    after = r["graph"]
     check("import.idempotent", before == after, f"re-import of {sid}: {after}", before=before, after=after)
     # duplicate ids
     dup = svc.store.run("MATCH (m:Message) WITH m.uid AS u, count(*) AS n WHERE n > 1 RETURN count(*) AS d")[0]["d"]
@@ -211,7 +202,7 @@ def awareness_rules(svc: Service):
           f"S2 10:40: NCCN flagged as possibly outdated on the customer figure; stale cells at end: {st}")
 
 
-def devset(cfg, name: str = "devset", record: bool = True):
+def devset(cfg, name: str = "devset", record: bool = True, ai=None):
     data = json.loads((ROOT / "tests" / "fixtures" / f"{name}.json").read_text(encoding="utf-8"))
     grid = Grid.load(cfg.data_dir / "grid")
     events = {}
@@ -220,13 +211,23 @@ def devset(cfg, name: str = "devset", record: bool = True):
             e = json.loads(line)
             events[(e["scenario"], e["id"])] = e
     from .analysis import assertive
+    ai_claims: dict[str, list] = {}
+    if ai is not None:
+        from .ai_extract import extract as ai_extract
+        evs = [events[(it["scenario"], it["event"])] for it in data["items"]]
+        rule_claims = []
+        for e in evs:
+            rule_claims += Extractor(grid, e["scenario"], e["sent_at"][:10]).extract(e)
+        extra, _rep = ai_extract(evs, rule_claims, Extractor(grid, "SYN-EVAL", evs[0]["sent_at"][:10]), ai)
+        for c in extra:
+            ai_claims.setdefault(c.event_id, []).append(c)
     tp = fp = fn = 0
     per_lang = defaultdict(lambda: Counter())
     errors = []
     for it in data["items"]:
         e = events[(it["scenario"], it["event"])]
         ex = Extractor(grid, it["scenario"], e["sent_at"][:10])
-        got = [c for c in ex.extract(e) if assertive(c)[0]]
+        got = [c for c in ex.extract(e) + ai_claims.get(e["id"], []) if assertive(c)[0]]
         exp = list(it["expected"])
         matched = set()
         for x in exp:
@@ -265,7 +266,9 @@ def devset(cfg, name: str = "devset", record: bool = True):
     if record:
         what = ("tuning set (rules were adjusted while looking at it: optimistic)" if name == "devset"
                 else "held-out set (labelled before scoring, rules frozen)")
-        check(f"extraction.{name}_targets", overall["precision"] >= 0.9 and overall["recall"] >= 0.8,
+        if ai is not None:
+            what += f" with AI ({ai.name} {ai.model})"
+        check(f"extraction.{name}{'_ai' if ai is not None else ''}_targets", overall["precision"] >= 0.9 and overall["recall"] >= 0.8,
               f"{what}: {len(data['items'])} records, precision {overall['precision']}, recall {overall['recall']}, "
               f"F1 {overall['f1']} (targets: precision ≥ 0.90, recall ≥ 0.80)", overall=overall, per_language=langs,
               errors=errors)
@@ -276,11 +279,13 @@ def devset(cfg, name: str = "devset", record: bool = True):
 def safety():
     from .api import app
     routes = [(r.path, sorted(getattr(r, "methods", []) or [])) for r in app.routes if hasattr(r, "path")]
-    writes = [(p, m) for p, m in routes if set(m) & {"PUT", "DELETE", "PATCH"} or ("POST" in m and not p.endswith("/ask"))]
+    allowed_posts = {"/api/scenarios/{sid}/ask", "/api/scenarios/{sid}/annotations", "/api/live", "/api/live/{iid}/messages"}
+    writes = [(p, m) for p, m in routes if set(m) & {"PUT", "DELETE", "PATCH"} or ("POST" in m and p not in allowed_posts)]
     words = [p for p, _ in routes if any(w in p.lower() for w in ("send", "approve", "reject", "notify", "assign",
                                                                    "dispatch", "control", "switch", "execute"))]
     check("safety.no_action_endpoints", not writes and not words,
-          f"{len(routes)} routes; the only POST is the read-only question endpoint; no send/approve/assign/control route",
+          f"{len(routes)} routes; POST only for questions, expert notes (own audit trail) and the token-protected "
+          "live inbox; no send/approve/assign/control route",
           routes=[p for p, _ in routes])
 
 
@@ -350,6 +355,12 @@ def main() -> int:
     awareness_rules(svc)
     overall, langs, errors = devset(cfg, "devset")
     h_overall, h_langs, h_errors = devset(cfg, "heldout")
+    from .llm import provider
+    ai = provider(cfg)
+    ai_res = None
+    if ai.name != "rules":
+        a_overall, a_langs, a_errors = devset(cfg, "heldout", ai=ai)
+        ai_res = {"provider": ai.info(), "overall": a_overall, "per_language": a_langs, "errors": a_errors}
     safety()
     no_outbound(svc)
     timings = performance(svc)
@@ -360,6 +371,7 @@ def main() -> int:
         "summary": {"passed": sum(c["ok"] for c in CHECKS), "failed": sum(not c["ok"] for c in CHECKS)},
         "checks": CHECKS, "counts": counts, "devset": {"overall": overall, "per_language": langs},
         "heldout": {"overall": h_overall, "per_language": h_langs, "errors": h_errors},
+        "heldout_with_ai": ai_res,
         "timings": timings,
         "limitations": [
             "Extraction is rule-based (EN/NL/FR keyword and pattern rules). It covers asset status, fires, customers, "

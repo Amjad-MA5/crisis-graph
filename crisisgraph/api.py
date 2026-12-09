@@ -7,12 +7,13 @@ from __future__ import annotations
 
 import json
 import time
+from contextlib import asynccontextmanager
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
@@ -26,8 +27,25 @@ from .llm import provider
 from .service import Service, local
 
 cfg = settings()
-app = FastAPI(title="Crisis Graph (EXERCISE)", version="0.2",
-              description="Read-only crisis intelligence demonstrator on synthetic exercise data.")
+_live = None
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    """Start the live-incident watcher with the server (it only reads local folders)."""
+    global _live
+    from .live import LiveManager
+    from .store import Store
+    cfg.live_dir.mkdir(parents=True, exist_ok=True)
+    _live = LiveManager(cfg, Store(cfg), grid(), llm())
+    _live.start()
+    yield
+    _live.stop()
+
+
+app = FastAPI(title="Crisis Graph (EXERCISE)", version="0.3", lifespan=lifespan,
+              description="Crisis intelligence demonstrator on synthetic exercise data. Informational: it never "
+                          "sends messages or takes decisions; experts can add notes, verifications and corrections.")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["GET", "POST"], allow_headers=["*"])
 _svc: Service | None = None
@@ -111,16 +129,18 @@ def health():
     try:
         info = svc().store.ping()
         n = len(svc().scenarios())
-        return {"ok": True, "neo4j": info, "scenarios": n, "llm": llm().name, "exercise": True,
-                "ms": round((time.time() - t0) * 1000)}
+        live = {k: {kk: v.get(kk) for kk in ("state", "events", "last_ingest", "error")}
+                for k, v in (_live.status.items() if _live else []) if not k.startswith("_")}
+        return {"ok": True, "neo4j": info, "scenarios": n, "llm": llm().name, "ai": llm().info(),
+                "live": live, "exercise": True, "ms": round((time.time() - t0) * 1000)}
     except Exception as exc:
         return JSONResponse({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, status_code=503)
 
 
 @app.get("/api/scenarios")
 def scenarios():
-    return [{k: s[k] for k in ("id", "name", "folder", "date", "start", "end", "start_t", "end_t", "counts")}
-            for s in svc().scenarios()]
+    return [{k: s.get(k) for k in ("id", "name", "folder", "date", "start", "end", "start_t", "end_t", "counts",
+                                   "mode", "last_ingest")} for s in svc().scenarios()]
 
 
 @app.get("/api/scenarios/{sid}/replay")
@@ -248,6 +268,129 @@ def why(sid: str, key: str, as_of: str | None = None):
     return r
 
 
+@app.get("/api/scenarios/{sid}/report")
+def report(sid: str, as_of: str | None = None, since: str | None = None, lang: str = "en",
+           fmt: str = Query("json", pattern="^(json|md)$")):
+    """One-page management report (AI-drafted summary when an AI provider is configured)."""
+    from .report import management_report
+    a = asof_ms(scen(sid), as_of)
+    r = management_report(svc(), sid, a, lang, asof_ms(sid, since) if since else None, llm())
+    if fmt == "md":
+        return PlainTextResponse(r["markdown"], media_type="text/markdown; charset=utf-8")
+    return r
+
+
+class AnnIn(BaseModel):
+    key: str = Field(min_length=1, max_length=300)
+    kind: Literal["verify", "doubt", "correct", "handled", "withdraw"]
+    author: str = Field(min_length=1, max_length=80)
+    role: str | None = Field(None, max_length=80)
+    note: str | None = Field(None, max_length=500)
+    value: str | None = Field(None, max_length=80)
+    item: str | None = Field(None, max_length=200)
+    target: str | None = Field(None, max_length=40)
+    as_of: str | None = None
+
+
+@app.post("/api/scenarios/{sid}/annotations")
+def annotate(sid: str, body: AnnIn):
+    """Expert input (append-only audit trail). Changes nothing at the sources and sends nothing."""
+    from .experts import new_record
+    from .simple import situation, sv
+    s = svc().scenario(scen(sid))
+    live = s.get("mode") == "live"
+    a = asof_ms(sid, body.as_of)
+    t = max(a, int(time.time() * 1000)) if live else a
+    value = body.value
+    if body.kind == "withdraw":
+        if not any(x["id"] == body.target for x in svc().store.annotations(sid)):
+            raise HTTPException(404, "nothing to withdraw")
+    else:
+        snap = svc().snapshot(sid, a)
+        f = snap["facts"].get(body.key)
+        if body.key != "assets" and (not f or not f.get("current")):
+            raise HTTPException(404, "no such fact at this time")
+        if body.kind == "correct" and not (value or "").strip():
+            raise HTTPException(400, "a correction needs a value")
+        if body.kind == "verify" and f:
+            value = sv(snap["claims"][f["current"]["claim"]])
+    rec = new_record(body.key, body.kind, body.author, body.role, body.note, value, t, body.item, body.target)
+    svc().store.add_annotation(sid, rec)
+    return rec
+
+
+@app.get("/api/scenarios/{sid}/annotations")
+def annotations(sid: str, as_of: str | None = None):
+    from .experts import label
+    rows = svc().store.annotations(scen(sid), asof_ms(sid, as_of) if as_of else None)
+    return [dict(r, label=label(r)) for r in rows]
+
+
+# ----------------------------------------------------------------------------- live incidents
+def _token(x_ingest_token: str | None):
+    if not cfg.ingest_token:
+        raise HTTPException(503, "live ingest is disabled: set CRISISGRAPH_INGEST_TOKEN in .env")
+    if x_ingest_token != cfg.ingest_token:
+        raise HTTPException(403, "wrong or missing X-Ingest-Token")
+
+
+class LiveMsg(BaseModel):
+    text: str = Field(min_length=1, max_length=20000)
+    sent_at: str = Field(min_length=10, max_length=40)
+    source: str = Field("teams", max_length=20)
+    channel: str | None = Field(None, max_length=120)
+    author: str | None = Field(None, max_length=120)
+    recipients: list[str] = Field(default_factory=list, max_length=200)
+    reach: str | None = Field(None, max_length=20)
+    title: str | None = Field(None, max_length=300)
+    lang: str | None = Field(None, max_length=5)
+    id: str | None = Field(None, max_length=120)
+    kind: str | None = Field(None, max_length=20)
+    origin: str | None = Field(None, max_length=300)
+    fields: dict | None = None
+
+
+class LiveIncident(BaseModel):
+    id: str = Field(min_length=3, max_length=60, pattern=r"^[A-Za-z0-9-]+$")
+    name: str = Field(min_length=1, max_length=120)
+    date: str | None = None
+    utc_offset: str = "+01:00"
+
+
+@app.get("/api/live")
+def live_status():
+    return {"dir": str(cfg.live_dir), "ingest_enabled": bool(cfg.ingest_token), "poll_s": cfg.live_poll_s,
+            "incidents": {k: v for k, v in (_live.status.items() if _live else []) if not k.startswith("_")}}
+
+
+@app.post("/api/live")
+def live_create(body: LiveIncident, x_ingest_token: str | None = Header(None)):
+    _token(x_ingest_token)
+    from .live import create_incident
+    folder = create_incident(cfg.live_dir, body.id, body.name, body.date, body.utc_offset)
+    _live and _live.poke()
+    return {"created": body.id, "folder": str(folder)}
+
+
+@app.post("/api/live/{iid}/messages")
+def live_messages(iid: str, body: list[LiveMsg] | LiveMsg, x_ingest_token: str | None = Header(None)):
+    """Push messages into a live incident (connectors, scripts). They appear on screen within seconds."""
+    _token(x_ingest_token)
+    from .live import append_messages
+    folder = cfg.live_dir / iid
+    if not (folder / "incident.json").exists():
+        raise HTTPException(404, "unknown live incident; create it first")
+    msgs = body if isinstance(body, list) else [body]
+    for m in msgs:
+        try:
+            datetime.fromisoformat(m.sent_at)
+        except ValueError:
+            raise HTTPException(400, f"sent_at must be ISO 8601: {m.sent_at!r}")
+    n = append_messages(folder, [m.model_dump(exclude_none=True) for m in msgs])
+    _live and _live.poke()
+    return {"accepted": n}
+
+
 @app.get("/api/scenarios/{sid}/quality")
 def quality(sid: str, as_of: str | None = None):
     return svc().quality(scen(sid), asof_ms(sid, as_of))
@@ -298,7 +441,9 @@ if DIST.exists():
 
 def main() -> None:
     import uvicorn
-    uvicorn.run("crisisgraph.api:app", host="127.0.0.1", port=8000, log_level="info")
+    import os
+    uvicorn.run("crisisgraph.api:app", host=os.environ.get("CRISISGRAPH_HOST", "127.0.0.1"),
+                port=int(os.environ.get("CRISISGRAPH_PORT", "8000")), log_level="info")
 
 
 if __name__ == "__main__":

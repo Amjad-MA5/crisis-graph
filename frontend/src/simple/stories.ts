@@ -43,7 +43,7 @@ export const STORIES: Record<string, { title: string; steps: Step[] }> = {
     title: "Winter storm with icing",
     steps: [
       { t: "13:50", title: "Storm Aurel",
-        text: "Wind on the coast, ice in the Ardennes, an evening peak ahead. 560 messages over seven hours, across 11 channels." },
+        text: "Wind on the coast, ice in the Ardennes, an evening peak ahead. 560 messages over seven hours, from 12 kinds of source." },
       { t: "15:01", title: "A big number spreads fast", focus: "topic:offshore-wind|offshore_loss|-",
         text: "The control room reports 2.8 GW of offshore wind lost. Within minutes it is in press drafts and partner updates." },
       { t: "15:06", title: "Corrected — and remembered", focus: "topic:offshore-wind|offshore_loss|-", why: "topic:offshore-wind|offshore_loss|-",

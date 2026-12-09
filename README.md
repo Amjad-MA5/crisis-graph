@@ -25,7 +25,9 @@ python -m crisisgraph.api              # http://127.0.0.1:8000   (health: /api/h
 | --- | --- |
 | Import (all scenarios, idempotent) | `python -m crisisgraph.build` (`--only S2`, `--data <folder>`, `--zip <file>`) |
 | Reset the graph | `python -m crisisgraph.build --reset` (deletes only nodes labelled `:CG`) |
-| Run app + API | `python -m crisisgraph.api` |
+| Run app + API | `python -m crisisgraph.api` (also watches `live/` for live incidents) |
+| Live incident from a scenario | `python -m crisisgraph.live simulate --scenario SYN-2027-S2 --speed 30` |
+| Import without AI | `python -m crisisgraph.build --no-ai` |
 | Health check | `GET /api/health` (Neo4j version, scenarios loaded, LLM mode) |
 | Tests | `python -m pytest` (unit; Neo4j and browser tests run when the DB / app are up) |
 | Verification report | `python -m crisisgraph.verify` → `data/processed/verification.json` (also on the Data quality page) |
@@ -56,6 +58,53 @@ original messages. **▶ Guided demo** tells the story of the selected scenario 
 Also: a map of the synthetic grid (offline, no tiles) with reported statuses and a clickable asset drawer; cited Q&A
 in EN/NL/FR that answers "Insufficient evidence in the exercise data." when it cannot; a data-quality page with import
 coverage, time quality, ambiguous assets, time anomalies and the verification report.
+
+## AI, expert input, reports, live data, devices
+
+**AI (Gemini or local).** Set `CRISISGRAPH_LLM=gemini` and `GEMINI_API_KEY=...` in `.env` (or `ollama` + a local
+model for an on-premise setup; `rules` = no AI). Then `python -m crisisgraph.build` once: the AI reads the messages the
+rules found nothing in (batches of 12) and proposes extra facts. Every AI fact must quote the message verbatim, its
+numbers must be in the quote and its asset must exist on the grid; it is labelled "AI-extracted" and gets a lower
+confidence. The AI also answers free-form questions from retrieved messages only (with sources; no new numbers),
+phrases answers in NL/FR, and drafts the management-report summary (marked "drafted by AI — check before use").
+All results are cached in `data/processed/ai_cache.sqlite`. **With Gemini, exercise text is sent to Google**; the app
+shows "AI · <model> · cloud" in the header. For Elia's controlled environment use the local provider.
+
+*Measured (Dec 2026, `gemini-3.5-flash-lite`, falls back to `gemini-3.1-flash-lite` when busy; larger flash models were
+overloaded or took 10–70 s per call):* report summaries and free-form explanations work in ~1–16 s with sources.
+AI extraction is deliberately limited to "AI proposes, rules verify": an AI fact may fill a gap or agree, never
+override a rule-based fact or raise a conflict. A first unguarded run produced wrong facts (e.g. "ransomware detected"
+read as a confirmed attack on the PV fleet, reconnection MW read as losses, "> 500,000" read as a count), creating 31
+false conflicts; after the guards, 30 AI facts remain across the three scenarios and **held-out recall did not improve
+(0.38 → 0.38)**. Gemini's proposals also vary between runs. Better prompts plus a fresh held-out set are the next step.
+
+**Experts stay in control.** In any "why" panel an expert (name + role, remembered on that device) can **verify** a
+value, **doubt** it, **correct** it with a note, or mark a warning **handled**; any input can be withdrawn. Inputs are
+an append-only audit trail in Neo4j (survive re-imports and live reloads), appear on the tiles with a 👤 badge, and in
+both reports. A correction is shown next to what the sources say, never instead of it; if new evidence arrives after
+a correction or verification, a "please review" item appears. Nothing is sent, approved or executed.
+
+**Reports.** *Reports* opens a one-page **management report** (status, key figures with certainty and trend, changes
+since the last report, open issues, authorities and partners informed, expected milestones and open actions, expert
+input, numbered sources) and the **shift handover**; EN/NL/FR, download or print.
+
+**Live data.** Each live incident is a folder `live/<ID>/` with `incident.json`, a roster, the usual channel folders
+(drop Teams/WhatsApp/e-mail exports in) and an `api/` inbox. The server watches the folders (every 5 s) and rebuilds the
+incident in the graph when anything changes; the UI shows it with a red LIVE dot and follows the newest message.
+```powershell
+python -m crisisgraph.live simulate --scenario SYN-2027-S2 --speed 30      # replay S2 as if it happened now
+python -m crisisgraph.live new LIVE-2027-001 --name "Storm north" --roster path\to\roster.csv
+# connectors push messages (token from .env: CRISISGRAPH_INGEST_TOKEN)
+curl -X POST http://127.0.0.1:8000/api/live/LIVE-2027-001/messages -H "X-Ingest-Token: <token>" ^
+     -H "Content-Type: application/json" -d "{\"text\":\"Courcelles 380 kV back in service\",\"sent_at\":\"2027-03-01T10:05:00+01:00\",\"source\":\"teams\",\"author\":\"Michiel De Smet\"}"
+```
+**Devices.** The main screen adapts to laptop, tablet (single column, sticky timeline) and phone (map, facts, warnings,
+question box; panels open full-screen). Tested at 1600×950, 820×1180 and 390×844.
+
+**Deploying.** `docker compose up -d --build` starts Neo4j and the app (both bound to 127.0.0.1); then
+`docker compose run --rm app python -m crisisgraph.build`. Mount `data/` and `live/`; keep `.env` (secrets) out of git.
+For a shared deployment put a reverse proxy with single sign-on in front of port 8000 and use the local AI provider.
+(The Dockerfile and compose file were written but not run on the development laptop, where Docker was not started.)
 
 ## How it works
 

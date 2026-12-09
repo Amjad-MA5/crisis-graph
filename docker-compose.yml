@@ -1,14 +1,32 @@
-# Local Neo4j for teammates who do not run Neo4j Desktop. Bound to 127.0.0.1 only.
-#   docker compose up -d        then set NEO4J_PASSWORD in .env to the value below
+# Crisis Graph on one machine or server. Everything binds to 127.0.0.1 on the host; put a reverse proxy with
+# single sign-on in front of port 8000 for a shared deployment (see README, "Deploying").
+#   docker compose up -d --build                       start Neo4j + app
+#   docker compose run --rm app python -m crisisgraph.build   import the exercise scenarios (once)
 services:
   neo4j:
     image: neo4j:5-community
-    ports:
-      - "127.0.0.1:7474:7474"
-      - "127.0.0.1:7687:7687"
+    ports: ["127.0.0.1:7474:7474", "127.0.0.1:7687:7687"]
     environment:
       NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-change-me-please}
+    volumes: [neo4j-data:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 || exit 1"]
+      interval: 10s
+      retries: 12
+  app:
+    build: .
+    depends_on:
+      neo4j: { condition: service_healthy }
+    ports: ["127.0.0.1:8000:8000"]
+    env_file: .env
+    environment:
+      NEO4J_URI: neo4j://neo4j:7687
+      CRISISGRAPH_ALLOWED_HOSTS: neo4j,ollama
+      CRISISGRAPH_DATA: /app/data
+      CRISISGRAPH_PROCESSED: /app/data/processed
+      CRISISGRAPH_LIVE: /app/live
     volumes:
-      - neo4j-data:/data
+      - ./data:/app/data
+      - ./live:/app/live
 volumes:
   neo4j-data:

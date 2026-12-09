@@ -102,10 +102,37 @@ def test_evidence_not_before_its_time(client):
     assert r.status_code == 200 and "ONE fire" in r.json()["message"]["text"]
 
 
-def test_read_only_api(client):
+def test_no_send_or_control_api(client):
+    """Writes are limited to questions, expert notes (own store) and the token-protected live inbox."""
     from crisisgraph.api import app
-    posts = [r.path for r in app.routes if "POST" in (getattr(r, "methods", None) or [])]
-    assert posts == ["/api/scenarios/{sid}/ask"]
+    posts = sorted(r.path for r in app.routes if "POST" in (getattr(r, "methods", None) or []))
+    assert posts == ["/api/live", "/api/live/{iid}/messages", "/api/scenarios/{sid}/annotations",
+                     "/api/scenarios/{sid}/ask"]
+    assert client.post("/api/live/X/messages", json={"text": "x", "sent_at": "2027-01-01T00:00:00+01:00"}).status_code in (403, 503)
+
+
+def test_expert_input_roundtrip(client, svc):
+    k = "topic:customers|customers_affected|total"
+    r = client.post("/api/scenarios/SYN-2027-S2/annotations", json={"key": k, "kind": "verify", "author": "pytest",
+                                                                     "as_of": "2027-02-11T10:40"}).json()
+    try:
+        s = client.get("/api/scenarios/SYN-2027-S2/situation", params={"as_of": "2027-02-11T10:41"}).json()
+        tile = next(t for t in s["tiles"] if t["key"] == k)
+        assert tile["status"] == "verified" and "pytest" in tile["status_text"]
+        before = client.get("/api/scenarios/SYN-2027-S2/situation", params={"as_of": "2027-02-11T10:39"}).json()
+        assert next(t for t in before["tiles"] if t["key"] == k)["status"] != "verified"     # not before it was given
+        client.post("/api/scenarios/SYN-2027-S2/annotations", json={"key": k, "kind": "withdraw", "target": r["id"],
+                                                                    "author": "pytest", "as_of": "2027-02-11T10:42"})
+        s = client.get("/api/scenarios/SYN-2027-S2/situation", params={"as_of": "2027-02-11T10:43"}).json()
+        assert next(t for t in s["tiles"] if t["key"] == k)["status"] != "verified"
+    finally:
+        svc.store.run("MATCH (a:Annotation) WHERE a.author = 'pytest' DELETE a")
+
+
+def test_management_report(client):
+    r = client.get("/api/scenarios/SYN-2027-S2/report", params={"as_of": "2027-02-11T10:31", "lang": "fr"}).json()
+    assert r["markdown"].startswith("# Rapport de direction") and r["citations"]
+    assert "NCCN" in r["markdown"]
 
 
 def test_simple_situation_and_why(client):

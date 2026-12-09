@@ -10,7 +10,8 @@ from typing import Callable, Iterator
 
 from ..context import Context
 from ..schema import MessageEvent
-from . import calls, eecomm, email_eml, forms, jabber, logging_xlsx, notes, press, social, teams, transcripts, whatsapp
+from . import (api_jsonl, calls, eecomm, email_eml, forms, jabber, logging_xlsx, notes, press, social, teams,
+               transcripts, whatsapp)
 
 ADAPTERS: dict[str, Callable[[Context], Iterator[MessageEvent]]] = {
     "teams": teams.read,
@@ -25,4 +26,5 @@ ADAPTERS: dict[str, Callable[[Context], Iterator[MessageEvent]]] = {
     "press": press.read,
     "forms": forms.read,
     "notes": notes.read,
+    "api": api_jsonl.read,       # live inbox (ingest API / connectors)
 }

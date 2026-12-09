@@ -22,11 +22,11 @@ SOURCE_ORDER = {name: i for i, name in enumerate(
     ("teams", "jabber", "whatsapp", "call", "email", "transcript", "logging", "eecomm", "notes", "form",
      "press", "social", "sms"))}
 CHANNEL_FOLDERS = {"teams", "jabber", "whatsapp", "email", "calls", "transcripts", "social", "eecomm",
-                   "logging", "press", "forms", "notes"}
+                   "logging", "press", "forms", "notes", "api"}
 
 
 def is_scenario(folder: Path) -> bool:
-    return folder.is_dir() and any((folder / name).is_dir() for name in CHANNEL_FOLDERS)
+    return folder.is_dir() and ((folder / "incident.json").exists() or any((folder / name).is_dir() for name in CHANNEL_FOLDERS))
 
 
 def find_scenarios(root: Path) -> list[Path]:

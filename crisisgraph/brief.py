@@ -175,6 +175,21 @@ def ask(svc: Service, grid: Grid, sid: str, asof: int, question: str, lang: str 
     t = T[lang]
     snap = svc.snapshot(sid, asof)
     intents = [name for name, rx in INTENTS if re.search(rx, q, re.I)]
+    explain = re.search(r"\b(why|how come|what happened|explain|waarom|hoe komt|wat is er gebeurd|pourquoi|"
+                        r"comment|que s'est-il passé|expliqu)\b", q, re.I)
+    if explain and llm is not None:
+        words = [w for w in re.findall(r"[\wÀ-ÿ.-]{3,}", q) if w.lower() not in _STOP]
+        hits = svc.search(sid, asof, " OR ".join(words[:8])) if words else []
+        if hits:
+            evidence = [{"text": m["text"] or "", "who": m.get("party_label") or m.get("author_person") or "",
+                         "at": m["at"][11:16]} for m in hits[:8]]
+            ai_text = llm.answer(q, evidence, lang)
+            if ai_text:
+                cites = [{"event": m["id"], "at": m["at"], "source": m["source"], "span": (m["text"] or "")[:200]}
+                         for m in hits[:8]]
+                return {"answer": ai_text, "citations": cites, "lang": lang, "mode": f"ai:{llm.model}",
+                        "as_of": local(asof), "caveat": T[lang]["caveat"].format(t=local(asof)[11:16]) +
+                        " Answer written by AI from the cited messages only."}
     mentions = grid.find_mentions(q)
     subjects = set()
     for m in mentions:
@@ -237,6 +252,16 @@ def ask(svc: Service, grid: Grid, sid: str, asof: int, question: str, lang: str 
     if not lines:
         words = [w for w in re.findall(r"[\wÀ-ÿ.-]{3,}", q) if w.lower() not in _STOP]
         hits = svc.search(sid, asof, " OR ".join(words[:8])) if words else []
+        if hits and llm is not None:
+            evidence = [{"text": m["text"] or "", "who": m.get("party_label") or m.get("author_person") or "",
+                         "at": m["at"][11:16]} for m in hits[:8]]
+            ai_text = llm.answer(q, evidence, lang)
+            if ai_text:
+                cites = [{"event": m["id"], "at": m["at"], "source": m["source"], "span": (m["text"] or "")[:200]}
+                         for m in hits[:8]]
+                return {"answer": ai_text, "citations": cites, "lang": lang, "mode": f"ai:{llm.model}",
+                        "as_of": local(asof), "caveat": t["caveat"].format(t=local(asof)[11:16]) +
+                        " Answer written by AI from the cited messages only."}
         if hits:
             mode = "search"
             lines.append(t["related"])
@@ -247,14 +272,15 @@ def ask(svc: Service, grid: Grid, sid: str, asof: int, question: str, lang: str 
     if not lines:
         return {"answer": INSUFFICIENT[lang], "citations": [], "lang": lang, "mode": "none", "as_of": local(asof)}
     answer = "\n".join(lines)
-    if llm is not None:
+    if llm is not None and mode == "graph" and lang != "en":
         phrased = llm.phrase(q, answer, cites, lang)
         if phrased:
-            answer, mode = phrased, mode + "+local-llm"
+            answer, mode = phrased, f"graph+ai:{llm.model}"
     return {"answer": answer, "citations": cites, "lang": lang, "mode": mode, "as_of": local(asof),
             "caveat": t["caveat"].format(t=local(asof)[11:16])}
 
 
 _STOP = {"what", "wat", "quoi", "the", "het", "les", "des", "and", "een", "une", "est", "is", "are", "zijn", "sont",
          "how", "hoe", "comment", "many", "veel", "combien", "who", "wie", "qui", "was", "were", "did", "does", "now",
-         "nu", "maintenant", "there", "er", "van", "for", "voor", "pour", "with", "met", "avec", "about", "over"}
+         "nu", "maintenant", "there", "er", "van", "for", "voor", "pour", "with", "met", "avec", "about", "over",
+         "why", "waarom", "pourquoi", "explain", "happened", "problem", "probleem", "problème", "come"}
