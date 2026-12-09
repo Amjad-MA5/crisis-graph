@@ -1,0 +1,79 @@
+{
+  "description": "Hand-labelled development set (NOT the jury answer key). 42 records drawn with a fixed seed (2027), stratified per scenario by language (EN 6, NL 4, FR 4) and by whether the text contains crisis keywords. Labels list the statements a careful reader would extract under the Crisis Graph schema; texts with no such statement have an empty list. Subjects are matched case-insensitively against the claim's subject label or scope.",
+  "labelled_by": "Crisis Graph team (assistant-drafted from the message text; to be reviewed by a second person)",
+  "items": [
+    {"scenario": "SYN-2027-S1", "event": "teams/general#180036750000011", "lang": "en", "expected": [
+      {"predicate": "offshore_loss", "value": "1900"}, {"predicate": "installed_capacity", "value": "2800"}]},
+    {"scenario": "SYN-2027-S1", "event": "notes/1820-synoptic-post-its-export-ccp-w#L8", "lang": "en", "expected": []},
+    {"scenario": "SYN-2027-S1", "event": "email/1447-re-exercise-request-for-emergency-import", "lang": "en", "expected": []},
+    {"scenario": "SYN-2027-S1", "event": "transcript/1400-transcript-main-crisis-room#T4", "lang": "en", "expected": []},
+    {"scenario": "SYN-2027-S1", "event": "logging/acties#R18", "lang": "en", "expected": []},
+    {"scenario": "SYN-2027-S1", "event": "logging/sud-bastogne-220-kv#R10", "lang": "fr", "expected": []},
+    {"scenario": "SYN-2027-S1", "event": "teams/general#180037350000031", "lang": "nl", "expected": [
+      {"predicate": "customers_affected", "value": "38000", "subject": "Fluvius"}]},
+    {"scenario": "SYN-2027-S1", "event": "teams/general#180038118000053", "lang": "nl", "expected": [
+      {"predicate": "asset_status", "value": "in_service", "subject": "150.158"},
+      {"predicate": "asset_status", "value": "in_service", "subject": "Balen-Noord"}]},
+    {"scenario": "SYN-2027-S1", "event": "logging/kempen-150-157-158#R12", "lang": "nl", "expected": [
+      {"predicate": "customers_without_power", "value": "21000", "subject": "Fluvius"}]},
+    {"scenario": "SYN-2027-S1", "event": "logging/acties#R25", "lang": "nl", "expected": []},
+    {"scenario": "SYN-2027-S1", "event": "whatsapp/dso-liaison#L6", "lang": "fr", "expected": [
+      {"predicate": "customers_affected", "value": "6500", "subject": "RESA"},
+      {"predicate": "asset_status", "value": "out", "subject": "Herstal-Zoning"}]},
+    {"scenario": "SYN-2027-S1", "event": "social/social-media-export#L15", "lang": "fr", "expected": []},
+    {"scenario": "SYN-2027-S1", "event": "email/1736-exercise-pr-paration-tranches-7-et-8-du", "lang": "fr", "expected": [
+      {"predicate": "load_shedding", "value": "not_activated"}]},
+    {"scenario": "SYN-2027-S1", "event": "whatsapp/cc-sud-terrain#L19", "lang": "fr", "expected": [
+      {"predicate": "asset_status", "value": "in_service", "subject": "Herstal"}]},
+
+    {"scenario": "SYN-2027-S2", "event": "teams/ccc#180232902000001", "lang": "en", "expected": []},
+    {"scenario": "SYN-2027-S2", "event": "teams/general#180233652000041", "lang": "en", "expected": [
+      {"predicate": "customers_affected", "value": "120000", "subject": "Fluvius"},
+      {"predicate": "customers_affected", "value": "95000", "subject": "Sibelga"},
+      {"predicate": "customers_affected", "value": "310000", "subject": "ORES"},
+      {"predicate": "customers_affected", "value": "525000", "subject": "total"}]},
+    {"scenario": "SYN-2027-S2", "event": "eecomm/v03#communication-or-ccc", "lang": "en", "expected": [
+      {"predicate": "customers_affected", "value": "650000", "subject": "total"},
+      {"predicate": "restoration_eta", "value": "11:00", "subject": "Charleroi"}]},
+    {"scenario": "SYN-2027-S2", "event": "logging/ccp-system-overview#R4", "lang": "en", "expected": [
+      {"predicate": "customers_affected", "value": "650000", "subject": "total"}]},
+    {"scenario": "SYN-2027-S2", "event": "teams/general#180233160000021", "lang": "nl", "expected": []},
+    {"scenario": "SYN-2027-S2", "event": "logging/acties#R22", "lang": "nl", "expected": []},
+    {"scenario": "SYN-2027-S2", "event": "email/0902-exercise-az-zennedal-halle-status-noodvo", "lang": "nl", "expected": []},
+    {"scenario": "SYN-2027-S2", "event": "logging/infrabel-tractie#R4", "lang": "nl", "expected": []},
+    {"scenario": "SYN-2027-S2", "event": "teams/general#180233526000037", "lang": "nl", "expected": [
+      {"predicate": "asset_status", "value": "in_service", "subject": "Brussels-Sud"}]},
+    {"scenario": "SYN-2027-S2", "event": "whatsapp/woordvoerders#L5", "lang": "nl", "expected": []},
+    {"scenario": "SYN-2027-S2", "event": "logging/sud-courcelles-380#R8", "lang": "fr", "expected": [
+      {"predicate": "asset_status", "value": "in_service", "subject": "380.326"},
+      {"predicate": "asset_status", "value": "in_service", "subject": "Courcelles"}]},
+    {"scenario": "SYN-2027-S2", "event": "social/social-media-export#L23", "lang": "fr", "expected": []},
+    {"scenario": "SYN-2027-S2", "event": "teams/ccc#180233904000022", "lang": "fr", "expected": [
+      {"predicate": "customers_without_power", "value": "80000", "subject": "ORES"}]},
+    {"scenario": "SYN-2027-S2", "event": "teams/ccc#180233484000016", "lang": "fr", "expected": []},
+
+    {"scenario": "SYN-2027-S3", "event": "transcript/1300-transcript-main-crisis-room#T3", "lang": "en", "expected": [
+      {"predicate": "security_event", "value": "suspected", "subject": "Seraing"},
+      {"predicate": "asset_status", "value": "out", "subject": "220.47"}]},
+    {"scenario": "SYN-2027-S3", "event": "email/1325-exercise-sunlink-cloud-command-channel-d", "lang": "en", "expected": []},
+    {"scenario": "SYN-2027-S3", "event": "eecomm/v03#situation-report", "lang": "en", "expected": []},
+    {"scenario": "SYN-2027-S3", "event": "teams/general#180355020000016", "lang": "en", "expected": []},
+    {"scenario": "SYN-2027-S3", "event": "eecomm/v06#situation-report", "lang": "en", "expected": [
+      {"predicate": "asset_status", "value": "out", "subject": "150.87"},
+      {"predicate": "asset_status", "value": "out", "subject": "150.88"},
+      {"predicate": "asset_status", "value": "out", "subject": "220.47"}]},
+    {"scenario": "SYN-2027-S3", "event": "transcript/1300-transcript-main-crisis-room#T1", "lang": "en", "expected": [
+      {"predicate": "pv_loss", "value": "1100"}]},
+    {"scenario": "SYN-2027-S3", "event": "social/social-media-export#L16", "lang": "nl", "expected": []},
+    {"scenario": "SYN-2027-S3", "event": "social/social-media-export#L13", "lang": "nl", "expected": []},
+    {"scenario": "SYN-2027-S3", "event": "jabber/syn-s3-crisis#L52", "lang": "nl", "expected": []},
+    {"scenario": "SYN-2027-S3", "event": "whatsapp/elia-brandweer-politie-zwijndrecht#L5", "lang": "nl", "expected": []},
+    {"scenario": "SYN-2027-S3", "event": "press/1600-published-incidents-sur-le-r-seau-situat", "lang": "fr", "expected": []},
+    {"scenario": "SYN-2027-S3", "event": "whatsapp/cc-sud-terrain#L5", "lang": "fr", "expected": []},
+    {"scenario": "SYN-2027-S3", "event": "whatsapp/elia-pompiers-police-novacloud#L5", "lang": "fr", "expected": []},
+    {"scenario": "SYN-2027-S3", "event": "email/1230-re-exercise-novacloud-urgence-carburant", "lang": "fr", "expected": [
+      {"predicate": "asset_status", "value": "out", "subject": "150.1529"},
+      {"predicate": "asset_status", "value": "out", "subject": "150.1530"},
+      {"predicate": "restoration_eta", "value": "14:00", "subject": "150.1529"}]}
+  ]
+}

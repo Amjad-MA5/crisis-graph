@@ -1,0 +1,216 @@
+CRISISGRAPH - WHAT ELIA'S WORLD LOOKS LIKE, AND HOW WE CHANGE THE APPROACH
+Research notes, 9 December 2026
+
+==========================================================================
+SHORT ANSWER
+==========================================================================
+
+Keep the graph, but stop treating the crisis as only a messaging problem.
+For Elia, a crisis has three layers:
+  1. what people say            (our messages - already built)
+  2. what the grid measures     (load, wind, solar, balancing)
+  3. what the rules require     (plans, notifications, market rules)
+Right now we only model the first.
+
+New pitch line:
+  "One picture of what people say, what the grid measures and what the
+   rules require, and who still needs to know."
+
+==========================================================================
+WHAT THE SOURCES SAY
+==========================================================================
+
+1. ELIA GROUP
+- Listed holding company. It owns:
+    * Elia Transmission Belgium - the Belgian grid operator (TSO)
+    * 80% of Eurogrid, which owns 50Hertz - the grid operator for
+      northern and eastern Germany (KfW, the German state bank, holds 20%)
+    * Elia Grid International - consultancy
+- Reference shareholder: Publi-T (Belgian municipalities), through
+  NextGrid Holding, about 45% of the votes.
+- Each of the two grid operators has its own full governance.
+- So: two operators, two countries, different regulators, crisis
+  authorities and languages (NL, FR, DE, EN).
+
+2. CRISIS RULES IN BELGIUM
+- Elia runs crises under formal plans required by the EU network code on
+  emergency and restoration (NC ER, Regulation 2017/2196):
+    * System Defence Plan (version 2.0, January 2024)
+    * Restoration Plan (2024)
+    * Test Plan (version 2.1, August 2025)
+- Under the 2019 Federal Grid Code, the federal energy minister approves
+  these plans.
+- The restoration plan was drawn up with the distribution companies,
+  large grid users, CREG (the regulator), the ministry's energy department
+  and neighbouring grid operators.
+- NC ER also sets:
+    * a formal communication procedure (Article 38)
+    * an information-exchange duty (Article 40)
+    * a "resynchronisation leader" role (Article 33)
+    * a procedure for suspending market activities (Articles 35-37)
+- Elia's rules for suspending and restoring market activities need CREG's
+  approval. CREG rejected the first version in 2019; Elia resubmitted a
+  narrower one in 2023.
+
+3. ENTSO-E (European network of grid operators)
+- 40 member grid operators in 36 countries.
+- Its system-operation rules define the official grid states:
+  normal, alert, emergency, blackout, restoration.
+- Regional coordination centres - Coreso in Brussels for Elia - run
+  security analysis, capacity calculation and outage coordination.
+- Two Elia experts and two CREG experts sat on the panel that
+  investigated the April 2025 Spain-Portugal blackout. The panel
+  recommended "closer coordination and data exchange among power system
+  actors".
+- On the European incident scale, a scale-3 incident (blackout) triggers
+  such an expert panel.
+
+4. BALANCING IS NOW EUROPEAN
+- Elia buys its fast reserves through two shared European platforms:
+    * PICASSO - automatic reserves (aFRR); running since June 2022;
+      Elia joined in November 2024
+    * MARI - manual reserves (mFRR); Elia connected on 23 May 2025
+- MARI has 29 member operators, including 50Hertz, RTE, TenneT and Creos.
+- Operators can be disconnected: Italy's Terna suspended its PICASSO
+  operations in March 2024 and reconnected in December 2025.
+- So "800 MW of manual reserves activated" in S3 is a European event,
+  not just a Belgian one.
+
+5. CREG (Belgian energy regulator)
+- Independent of government and industry; reports to the federal
+  Parliament; member of ACER (EU agency of energy regulators).
+- Publishes studies on Elia, e.g. on cross-border capacity compliance
+  (December 2025), and a note on a record day-ahead price of
+  EUR 1,038.25/MWh on 24 June 2026.
+- Crises have market and regulatory consequences, not only operational
+  ones.
+
+6. ELIA OPEN DATA
+- Near-real-time data on an open platform (opendata.elia.be) with a
+  public API, handling about a million API calls a day.
+- Includes wind and solar output (measured and forecast, every 15
+  minutes), load, balancing, imbalance and congestion.
+
+7. MARKET DISCLOSURE RULES (REMIT)
+- Under the EU market-integrity rules, information that could move
+  prices - such as a transmission asset out for weeks - must be
+  published publicly as an "urgent market message", for example on
+  ENTSO-E's transparency platform.
+
+==========================================================================
+HOW WE CHANGE THE APPROACH
+==========================================================================
+
+1. CHECK HUMAN CLAIMS AGAINST MEASUREMENTS
+- Add a data feed in the same format as Elia's open-data API.
+- The tool can then test claims against data. Two planted problems get
+  caught by evidence instead of argument:
+    * S3: "2.5 GW worst case reported as actual" - measured solar shows
+      1.1 GW.
+    * S1: offshore wind "2.8 vs 1.9 GW" - measured wind output settles it.
+- For the demo, the 2027 scenarios need simulated feeds in the real API
+  format, so going live means changing one web address.
+- Keep the planned switching feed alongside it (switching events are not
+  public data).
+
+2. ADD AN OBLIGATIONS LAYER: WHAT ELIA MUST DO
+- Each event creates the duties it triggers, with a deadline and an
+  owner. The tool checks whether each was done, like the action list:
+    * long asset outage (Pepingen out for weeks)
+        -> urgent market message
+    * cyber incident (S3)
+        -> early warning to Belgium's cyber authority within 24 hours
+    * market suspension
+        -> notify market parties under the CREG-approved rules
+    * change in grid state
+        -> the formal communication procedure
+- Together with who-knows-what, this is the governance story the
+  challenge asks for.
+
+3. WIDEN "WHO MUST BE TOLD"
+- Today: crisis partners (fire brigade, distribution companies, rail).
+- Add the European and market layer: neighbouring operators, Coreso, the
+  two balancing platforms, market parties and large grid users, CREG and
+  the ministry.
+- The scenarios already plant this: "who informs Creos?" (S1) and RTE's
+  redispatch question (S2).
+- Extra rule: if price-moving information is shared privately with one
+  party before it is published, flag it for the compliance team.
+  (Not a legal conclusion - just "someone should check".)
+
+4. TAKE THE RULES FROM ELIA'S OWN DOCUMENTS
+- The public versions of the defence and restoration plans define roles
+  and authority (who orders re-energisation, who leads resynchronisation).
+- Build our authority table from them instead of our own judgement.
+- Pitch line: "the rules come from Elia's approved plans."
+
+5. BUILD FOR ELIA GROUP, NOT ONLY BELGIUM
+- Make the operator, regulator, crisis authority and languages
+  configurable; add German.
+- That puts 50Hertz in scope.
+
+6. MAKE THE INVESTIGATION PACK A HEADLINE OUTPUT
+- Investigators spend months rebuilding timelines; Elia and CREG staff
+  sit on those panels.
+- Our record of who knew what and when, plus measurements and
+  obligations, is that pack - produced from the first message.
+
+WHAT STAYS THE SAME
+- The graph, the sources on every fact, and human approval.
+
+==========================================================================
+LIMITS OF THIS RESEARCH
+==========================================================================
+- Elia's open-data page refused the fetch (403 Forbidden). Those details
+  come from search results and third-party mirrors.
+- The Energinet MARI page came back empty. MARI details come from
+  ENTSO-E's page.
+- CREG's English site is a lighter version of its Dutch and French sites.
+- Not confirmed: whether CREG approved Elia's 2023 market-suspension
+  rules.
+
+==========================================================================
+SOURCES
+==========================================================================
+ENTSO-E
+  https://www.entsoe.eu/about/
+  https://www.entsoe.eu/network_codes/sys-ops/
+  https://www.entsoe.eu/network_codes/er/
+  https://www.entsoe.eu/regions/
+  https://www.entsoe.eu/publications/blackout/28-april-2025-Iberian-blackout/
+
+Balancing platforms
+  https://www.entsoe.eu/network_codes/eb/picasso/
+  https://www.entsoe.eu/network_codes/eb/mari/
+  https://en.energinet.dk/electricity/balancing-and-ancillary-services/overview-of-market-changes/mari-european-energy-activation-market/  (returned no content)
+
+CREG
+  https://www.creg.be/en
+  https://www.creg.be/en/presentation-creg
+  https://www.creg.be/en/publications
+
+Elia open data
+  https://www.elia.be/grid-data/open-data  (blocked)
+  https://opendata.elia.be/explore/dataset/ods031/
+  https://opendatasoft.com/wp-content/uploads/2024/04/Success-story_Elia.pdf
+  https://docs.opinum.com/user-manual/open-data/elia-open-data.html
+
+Elia Group
+  https://investor.eliagroup.eu/en/elia-group-share/shareholder-structure
+  https://en.wikipedia.org/wiki/Elia_Transmission_Belgium
+
+Elia crisis plans
+  System Defence Plan 2024:
+  https://www.elia.be/-/media/project/elia/elia-site/electricity-market-and-system---document-library/restoration-services---rsp-and-emergency-situations/2024/20240301_system_defence_plan_non-confidential-website_en.pdf
+  Restoration Plan 2024:
+  https://www.elia.be/-/media/project/elia/elia-site/electricity-market-and-system---document-library/restoration-services---rsp-and-emergency-situations/2024/20240301_restoration-plan_non-confidential_website_en.pdf
+  IEA - Belgium electricity security policy:
+  https://www.iea.org/articles/belgium-electricity-security-policy
+
+Market suspension rules
+  https://elia.be/public-consultation/20230407_rules-for-suspension-and-restoration-of-market-activities
+  https://www.elia.be/-/media/project/elia/elia-site/company/legal-framework/20231201_230717---ncer--market-rules---en---v2023---final-submission.pdf
+
+REMIT
+  https://swissgrid.ch/en/home/customers/remit.html
+  https://acer.europa.eu/news/acer-updates-its-remit-manual-and-faqs-report-inside-information

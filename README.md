@@ -1,101 +1,163 @@
-# CrisisGraph
+# Crisis Graph — one crisis, one consistent picture, every team informed
 
-Turns messy multi-channel crisis messages into one sourced, time-aware picture, and tracks who has been told what. Built for Elia's Challenge 3, "Crisis Response Intelligence".
+A locally runnable, **read-only** demonstrator for Elia AI Hackathon 2026, Challenge 3 "Crisis Response Intelligence".
+It turns the multilingual, multi-channel crisis records of the three synthetic scenarios into a time-aware, sourced
+common operating picture stored in **Neo4j**, and shows it in a web app with a replay clock.
 
-The team explainer (what it is, the design, the data, the plan) lives in the shared doc "CrisisGraph — Project Explainer". This README covers only the code.
-
-## Status
-
-| Stage | State |
-| --- | --- |
-| 1. Adapters: raw channel exports to one event stream per scenario | Done, tested on S1, S2, S3 |
-| Grid loader: stations, circuits, name lookup, mentions in text | Done |
-| Answer-key format and our dev key for S2 | Done; S1 and S3 keys to write |
-| 2. Claim extraction (LLM, structured output) | Next |
-| 3. Graph in Neo4j (Cypher), rules, authority table | Next |
-| 4. Who-knows-what, alerts, timers | Planned |
-| 5. Drafts, handover, Q&A, UI, replay | Planned |
-
-## Data
-
-`data/` holds the organisers' package: three scenarios and the synthetic grid.
-
-| Folder | Scenario | Events after ingest |
-| --- | --- | --- |
-| `SYN-2027-S1_Winter_storm_icing` | Winter storm with icing, Tue 19 Jan 2027, 13:45-21:00 | 564 |
-| `SYN-2027-S2_Substation_fire_380kV` | Transformer fire at Pepingen, Thu 11 Feb 2027, 07:35-13:00 | 542 |
-| `SYN-2027-S3_Cyber_and_sabotage` | Cyber incident and sabotage, Thu 25 Feb 2027, 08:50-16:30 (Teams down 11:20-14:05, Jabber backup) | 508 |
-| `grid/` | 1,641 sites, 2,424 circuits; names and circuit ids are synthetic | |
+**Scope: information only.** There is no approval workflow, no button that sends, assigns or approves anything, no
+outgoing message of any kind and no grid-control action. The system interprets evidence and shows findings,
+uncertainty and gaps. All data is **EXERCISE** data (synthetic), marked as such everywhere.
 
 ## Quick start
 
-```bash
+Requirements: Python 3.11+, Node 20+ (only to rebuild the web app), and a local Neo4j 5.x/2025+ (Neo4j Desktop, or
+`docker compose up -d` with the included `docker-compose.yml`).
+
+```powershell
 pip install -r requirements.txt
-python -m crisisgraph.ingest data --out out                 # one events file per scenario
-python -m crisisgraph.grid data/grid --find "SPL-West 380 back via 380.231"
-python -m crisisgraph.grid data/grid --events out/SYN-2027-S2_Substation_fire_380kV.jsonl
-python -m crisisgraph.answer_key answer_key/SYN-2027-S2.dev.json --events out/SYN-2027-S2_Substation_fire_380kV.jsonl
-python -m pytest
+copy .env.example .env                 # then set NEO4J_PASSWORD (URI must be 127.0.0.1/localhost)
+python -m crisisgraph.build --zip "C:\path\to\1_dataset_for_teams(1).zip"   # verify ZIP, import all 3 scenarios
+cd frontend; npm install; npm run build; cd ..   # only needed after UI changes (frontend/dist is served)
+python -m crisisgraph.api              # http://127.0.0.1:8000   (health: /api/health, API docs: /docs)
 ```
 
-Ingest prints counts per source, the time range, unresolved senders and warnings per scenario. All three run with no warnings and every sender resolved.
+| Task | Command |
+| --- | --- |
+| Import (all scenarios, idempotent) | `python -m crisisgraph.build` (`--only S2`, `--data <folder>`, `--zip <file>`) |
+| Reset the graph | `python -m crisisgraph.build --reset` (deletes only nodes labelled `:CG`) |
+| Run app + API | `python -m crisisgraph.api` |
+| Health check | `GET /api/health` (Neo4j version, scenarios loaded, LLM mode) |
+| Tests | `python -m pytest` (unit; Neo4j and browser tests run when the DB / app are up) |
+| Verification report | `python -m crisisgraph.verify` → `data/processed/verification.json` (also on the Data quality page) |
+| Frontend dev server | `cd frontend; npm run dev` (http://localhost:5173, proxies `/api`) |
+| Deep link | `http://127.0.0.1:8000/?s=SYN-2027-S2&t=10:40#conflicts` |
+
+Replay ("reset/replay") is in the app: play / pause / speed (1–30 min per second) / reset / jump to end. Every view
+is computed **as of** the replay clock.
+
+## What it does (the seven gaps)
+
+| Gap | What the app shows | Where |
+| --- | --- | --- |
+| Prioritisation | Incidents ranked by severity described in the evidence (fire, security, customers, MW, assets out), recency, unresolved conflicts and team gaps, with every point of the score explained. Filters: level, reporting team, region. | Overview |
+| Conflicting information | Both claims side by side with source, time and exact text; why it was flagged (contradiction, repeated corrected figure, worst-case/installed figure reported as observed); resolution time and reason; all versions kept. | Conflicts, asset drawer |
+| Accountability | ACTIES rows and incident-tab actions with the source-reported owner ("Unknown (not stated)" when absent) and status. A status without its own time is only shown from the workbook export time. Nothing is assigned. | Actions |
+| Communication confirmation | Team × fact matrix: stated it / addressed / broadcast / public (no proof of receipt) vs explicit receipt (phone call) vs explicit acknowledgment; "possibly outdated" when a team's latest evidence carries an older value. | Team awareness |
+| Freshness | As-of time, last statement, age per fact, freshness in the confidence score, superseded values struck through. | everywhere |
+| Handover | Brief generated at the replay time: situation, priorities, corroborated vs uncertain, conflicts, corrections, actions, team gaps, reporting, changes since, numbered citations. EN/NL/FR headings. Export Markdown/JSON/print-to-PDF. | Handover |
+| Regulatory obligations | Only what the data says: notification forms, e-mails/calls to authorities, "NCCN notified 16:58"-type mentions, acknowledgments, and time anomalies. Requirement and due time are "not stated in the exercise data" unless a source states them. | Reporting |
+
+**Two views.** The default is a one-screen view for anyone: a map, four key facts in plain words, at most four
+"needs attention" items, a timeline and a question box. Click anything to see why it is believed, who has it and the
+original messages. **▶ Guided demo** tells the story of the selected scenario in 6–10 steps on the real data
+(S2 is the flagship: fire, a wrong estimate, a partner with an old figure, the correction, a question, the handover).
+**Details** opens the analyst view with every page below.
+
+Also: a map of the synthetic grid (offline, no tiles) with reported statuses and a clickable asset drawer; cited Q&A
+in EN/NL/FR that answers "Insufficient evidence in the exercise data." when it cannot; a data-quality page with import
+coverage, time quality, ambiguous assets, time anomalies and the verification report.
+
+## How it works
+
+```
+data/ (or the ZIP) ─► adapters (12 channels) ─► MessageEvents ─► rule-based claim extraction (EN/NL/FR)
+      ─► forward-only analysis (supersedes / conflicts / corroborates, incidents, deliveries, acks, actions, reporting)
+      ─► Neo4j (:CG nodes, every node/edge has time t)  ─► as-of Cypher queries ─► FastAPI ─► React + MapLibre
+```
+
+**Graph model (Neo4j).** `(:Message)` is one record from any channel. `(:Claim)-[:EVIDENCED_BY]->(:Message)` with the
+exact span. `(:Claim)-[:ABOUT]->(:Site|:Circuit|:Topic)`, `[:CANDIDATE]` for ambiguous names.
+`(:Claim)-[:SUPERSEDES|CONFLICTS_WITH|CORROBORATES|REPEATS {t, reason, resolved_t}]->(:Claim)`.
+`(:Message)-[:SENT_BY|DELIVERED_TO {evidence, reach}]->(:Party)`, `(:Party)-[:ACKNOWLEDGED]->(:Message)`,
+`(:Claim)-[:PART_OF]->(:Incident)-[:CONCERNS]->(:Site|:Circuit)`, `(:Action)-[:OWNED_BY]->(:Party)`,
+`(:Report)-[:TO]->(:Party)`, `(:Circuit)-[:CONNECTS]->(:Site)` for the synthetic grid. Scenarios never share an edge.
+
+**No future leakage.** Relations are derived by walking each fact forward in time; each carries the time `t` it became
+derivable. Every query filters `t <= as_of`; a later resolution is only shown once the replay clock has passed it.
+
+**Claims.** One statement about one thing: subject (site, circuit or topic), predicate, value (+unit, range), modality
+(observed / estimate / forecast / worst-case / planned / …), polarity, reported time, valid-from time when stated,
+qualifiers (question, hearsay, reported speech, speech-to-text, draft, secondary source, approximate). Questions,
+quotes of other people's claims, hearsay and ambiguous asset names are kept as evidence but never counted as facts.
+
+**Current value and confidence.** For each fact the "current reference" is the latest value from the most
+authoritative source for that kind of fact (authority is per predicate: DSOs for customer counts, the fire brigade for
+fires, CCB for cyber qualification, CCP/NCC for grid state…). Explicit corrections and estimate→reported refinements
+supersede; a different value from a weaker source is a conflict, never a silent replacement. Confidence is a
+transparent 0–100 heuristic: role 35 %, evidence 25 %, freshness 20 %, independent corroboration 20 %, with the
+missing indicators listed. It is not a probability.
+
+**Local and offline.** Only the local Neo4j is contacted (URIs must be localhost). An optional local model
+(Ollama-compatible, e.g. Qwen/Mistral) can phrase answers or propose extra claims; its output is schema-validated,
+must be grounded in the exact text, is cached, and falls back to rules when unavailable. The demo runs rule-only.
+
+## Verification (measured on this machine, 9 Dec 2026)
+
+`python -m crisisgraph.verify`: **21 of 22 checks pass**; the one failure is reported, not hidden.
+
+| Check | Result |
+| --- | --- |
+| ZIP integrity, file coverage | 309 entries, CRC OK, identical to `data/`; 105 / 107 / 90 files per scenario all accounted for (parsed or reference); 0 problems |
+| Idempotent import, unique ids | re-import gives identical counts; 0 duplicate ids |
+| Traceability | 100 % of claims link to message, file and locator; every span is the exact original text |
+| Correction fixtures | S1 18:32 prepared vs activated · S1 offshore 1.9 GW vs 2.8 GW installed · S2 10:52 one fire / 525,000 · S3 13:58 1.1 GW observed vs 2.5 GW worst case, attack not confirmed — all pass, history retained |
+| Isolation | 0 cross-scenario edges; 0 future records at 15 random replay times; evidence cannot be opened before its time; no export-time action status shown early |
+| Awareness rules | addressed/broadcast/public never shown as received; acks/receipts only with explicit evidence |
+| Safety | only POST is the read-only question endpoint; no send/approve/assign/control route; no non-local connection while computing every view |
+| Performance | cold overview 0.06–0.09 s, new replay time ≤ 0.07 s (local Neo4j, laptop) |
+| Extraction — tuning set (42 records, rules adjusted on it) | precision 0.97, recall 0.93, F1 0.95 (optimistic) |
+| Extraction — **held-out set** (30 records, labelled before scoring, rules frozen) | **precision 0.91, recall 0.38, F1 0.54 — recall target (≥ 0.80) not met** |
+
+Held-out misses are mostly statuses written as nouns before the asset ("perte des liaisons 220.142 et 220.143"),
+statuses implied in summary tables ("expected recovery time: weeks"), "fed via", false alarms without a security word
+("rien constaté") and "1 100 MW" written with a space. FR recall is weakest (0.10 on the held-out set). These are the
+next rules to add, after which a new held-out sample must be labelled. Tests: `python -m pytest` → 46 passed
+(unit, Neo4j integration and an Edge browser smoke test).
+
+Graph sizes: S1 564 messages / 209 claims / 22 incidents; S2 542 / 239 / 20; S3 508 / 124 / 22 (≈ 2,200–2,500
+relationships each).
+
+## Demo script (≈ 8 minutes)
+
+Fastest: open http://127.0.0.1:8000 and press **▶ Guided demo** (Substation fire, about 2 minutes, auto-advances;
+pause, back and next at any time). The manual script below uses **Details** (analyst view) for depth.
+
+1. In Details, S1 at 13:45. Press ▶ at 10 min/s; watch the attention feed fill.
+2. Stop at 15:10 (S1). Conflicts: offshore loss 2.8 GW was corrected to 1.9 GW at 15:05 ("2.8 GW is installed").
+   Move to 18:20: FOD Economie still says 2.8 GW → open conflict "repeats a figure corrected at 15:05"; CCC's 17:00
+   e-mail with 2.8 GW shows as resolved at 17:25, when CCC itself switched to 1.9 GW. The 83,000 newspaper figure vs
+   38,000 (Fluvius) is open too.
+3. 18:31: NCCN "tranche 7 activated" vs CCP "prepared, NOT activated" — open conflict. 18:33: resolved by NCCN.
+4. Team awareness at 18:31: who has 1.9 vs 2.8 GW; "addressed" is not "received"; acknowledgments shown only when explicit.
+5. Switch to S2, 10:40: Map — Pepingen, Courcelles, Brussels-Sud; click an asset → statuses, confidence breakdown, history.
+   Overview: NCCN still has "650,000" and "two fires"; 10:53 both resolved.
+6. Handover at 10:53 in NL; Ask "Hoeveel branden zijn er?" and "Qui sait que 525.000 clients sont touchés ?" — cited.
+7. S3, 13:57: PV 1.1 GW observed vs 2.5 GW worst case reported as observed by NCCN; cyber attack "not confirmed" (CCB)
+   vs Cabinet tweet. Jabber/WhatsApp backup traffic during the IT outage is in the evidence like any other channel.
+8. Data quality: import coverage, time anomalies (e.g. S3 "notified 11:18" written at 11:14), verification report.
 
 ## Layout
 
 ```
 crisisgraph/
-  schema.py         MessageEvent, Party, Recipient: the one format every adapter produces
-  context.py        scenario folder, date, timezone, roster; inferred from the data
-  roster.py         names, emails, roles, cells, orgs and social handles -> who is who
-  timeparse.py      '07u42', '08h45', Excel fractions, ISO, RFC 2822, WhatsApp, EECOMM dates
-  textutil.py       cleaning, slugs, HTML stripping, Dutch/French/English guess
-  office.py         .xlsx and .docx readers (stdlib): hidden rows, tab colours, fills, sensitivity labels
-  adapters/         one module per channel (incl. Jabber); register new ones in adapters/__init__.py
-  grid.py           CLI + library: stations, circuits, aliases ("SPL-West"), direct links, mentions in text
-  ingest.py         CLI: scenario folder (or folder of scenarios) -> time-ordered <scenario>.jsonl
-  answer_key.py     CLI: validate an answer key against its schema and the events
-answer_key/
-  schema.json            the answer-key format (JSON Schema)
-  SYN-2027-S2.dev.json   our own key for S2: 17 variations, 8 traps
-tests/test_ingest.py     16 tests on all three scenarios and the grid
-data/                    the organisers' scenarios and grid (synthetic)
+  adapters/, ingest.py, schema.py, context.py, roster.py, timeparse.py, textutil.py, office.py   ingestion (12 channels)
+  grid.py        synthetic grid: names, aliases, circuits, mentions in text
+  claims.py      rule-based multilingual claim extraction (EN/NL/FR), corrections, acknowledgments
+  analysis.py    forward-only relations, authority, incidents, deliveries, acks, actions, reporting
+  store.py       Neo4j schema, loader, as-of Cypher queries
+  service.py     as-of views: facts, confidence, conflicts, priority, awareness, actions, reporting, map, quality
+  brief.py       handover brief and cited Q&A
+  llm.py         optional local model provider (Ollama-compatible), validated and grounded
+  api.py         FastAPI (read-only) + serves frontend/dist
+  build.py       import CLI (ZIP check, coverage manifest)
+  verify.py      verification report
+frontend/        React + TypeScript + Vite + MapLibre (offline style)
+tests/           unit, Neo4j integration, browser smoke; fixtures/devset.json, fixtures/heldout.json
+answer_key/      our own S2 answer-key format and draft (not the jury's)
 ```
 
-## The grid
+## Not in scope / next
 
-`crisisgraph.grid.Grid` groups the per-voltage nodes of `stations.csv` into sites and reads `circuits.csv`. It resolves "Bastogne 220 kV", "SPL-West" or "Sint-Pieters-Leeuw West" to a site, expands "380.231/232" or "150.87/88/89" to circuits, lists sites one line away (`neighbours`) and finds asset mentions in text. Mentions whose name is also a municipality ("Halle", "Sint-Pieters-Leeuw") are flagged `place_name`, because they may mean the town.
-
-The coordinates are synthetic and can contradict the messages: S2 says SPL-West is 600 m from Pepingen, the grid says 3.9 km but links them directly by 380.270/271. Safety rules should use stated distances and direct links, not map distance alone.
-
-## The event format
-
-Every input becomes a `MessageEvent` (see `crisisgraph/schema.py`):
-
-| Field | Meaning |
-| --- | --- |
-| `id` | Stable and readable: `whatsapp/elia-brandweer-pepingen#L13`, `logging/acties#R11`, `eecomm/v03#infrastructure-or-cci` |
-| `source`, `kind` | Which adapter; message, system, publication, snapshot_section, log_entry or form |
-| `sent_at`, `time_quality` | When it entered the record (ISO with offset), and how reliable that time is |
-| `author`, `logged_by` | Who said it and who wrote it down (secretary, speech-to-text), resolved through the roster |
-| `recipients` | Who received it and how: direct, cc, channel, broadcast or public |
-| `text`, `lang`, `title` | Cleaned text with the exercise label removed |
-| `reply_to` | The event this answers, when known |
-| `sensitivity` | Microsoft sensitivity label, e.g. "Restricted" |
-| `locator` | File plus line, row, sheet, page or section: the traceability link |
-| `fields` | Source-specific extras: EECOMM table rows with "Info validated", logging status and tab colour, etc. |
-
-Design choices worth knowing:
-
-- **No future leaks in replay.** Logging rows are released at their own time. Tabs without times (overview, feedback) are released at the workbook's last time. A news article's later update becomes its own event.
-- **Snapshots stay snapshots.** Each EECOMM version emits every section, with `fields.duplicate_of` set when the text did not change, so a stale section that survived into a newer export stays visible.
-- **Group posts list members.** Teams and WhatsApp recipients are the channel plus everyone seen posting in it (`reach: channel`, meaning "probably saw it").
-
-## Adding a channel
-
-1. Create `crisisgraph/adapters/<name>.py` with `read(ctx) -> Iterator[MessageEvent]`.
-2. Read files from `ctx.root / "<folder>"`; resolve people with `ctx.roster.resolve(...)`; parse times with `ctx.dt(...)` or `timeparse.parse_clock`.
-3. Register it in `crisisgraph/adapters/__init__.py`.
-
-## Answer keys
-
-`answer_key/schema.json` defines the format. Each item has a type (or a `benign_*` trap type), severity, the entity and property it is about, when it became detectable and when it was resolved, its evidence as event ids with roles (outdated, current, correction, question, context, derived), and who should have been told by when. `SYN-2027-S2.dev.json` is our own reading of S2, not the jury's key; `key_confidence` says how sure we are about each item. Keys for S1 and S3, and our own scenario's key, will use the same format.
+Live messaging, approval workflows, task assignment, grid control and automated legal determinations are out of scope
+by design. Next: the held-out recall gaps above, a second annotator for the labelled sets, multilingual embeddings for
+paraphrase matching, role-based access, and secure ingest from authorised offline exports.

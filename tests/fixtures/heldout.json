@@ -1,0 +1,64 @@
+{
+  "description": "Held-out labelled set (NOT the jury answer key). 30 records drawn with seed 99 after the extraction rules were tuned on devset.json, excluding devset records; stratified per scenario (EN 4, NL 3, FR 3). Labelled from the text before scoring; the rules were not changed after scoring. Implied statuses a careful reader would record (e.g. 'expected recovery time: weeks') are included.",
+  "labelled_by": "Crisis Graph team (assistant-drafted from the message text; to be reviewed by a second person)",
+  "items": [
+    {"scenario": "SYN-2027-S1", "event": "call/1733-call-cabinet-to-main-crisis-room", "lang": "en", "expected": [
+      {"predicate": "load_shedding", "value": "not_activated"}]},
+    {"scenario": "SYN-2027-S1", "event": "logging/acties#R16", "lang": "en", "expected": [
+      {"predicate": "load_shedding", "value": "not_activated"}]},
+    {"scenario": "SYN-2027-S1", "event": "logging/soc-security#R2", "lang": "en", "expected": [
+      {"predicate": "security_event", "value": "false_alarm", "subject": "Balen-Noord"}]},
+    {"scenario": "SYN-2027-S1", "event": "logging/acties#R13", "lang": "en", "expected": []},
+    {"scenario": "SYN-2027-S1", "event": "call/1741-call-ccno-to-fire-rescue", "lang": "nl", "expected": [
+      {"predicate": "asset_status", "value": "out", "subject": "380.141"}]},
+    {"scenario": "SYN-2027-S1", "event": "logging/acties#R19", "lang": "nl", "expected": [
+      {"predicate": "asset_status", "value": "out", "subject": "380.141"}]},
+    {"scenario": "SYN-2027-S1", "event": "whatsapp/elia-brandweer-e40-nevele#L7", "lang": "nl", "expected": [
+      {"predicate": "fire_status", "value": "burning"}]},
+    {"scenario": "SYN-2027-S1", "event": "logging/overview#R5", "lang": "fr", "expected": [
+      {"predicate": "asset_status", "value": "out", "subject": "220.135"}]},
+    {"scenario": "SYN-2027-S1", "event": "email/1531-exercise-situation-n-0-sud-luxembourg", "lang": "fr", "expected": [
+      {"predicate": "asset_status", "value": "out", "subject": "220.142"},
+      {"predicate": "asset_status", "value": "out", "subject": "220.143"},
+      {"predicate": "asset_status", "value": "in_service", "subject": "220.149"},
+      {"predicate": "asset_status", "value": "in_service", "subject": "220.150"}]},
+    {"scenario": "SYN-2027-S1", "event": "whatsapp/woordvoerders#L6", "lang": "fr", "expected": []},
+
+    {"scenario": "SYN-2027-S2", "event": "logging/sud-courcelles-380#R12", "lang": "en", "expected": [
+      {"predicate": "asset_status", "value": "in_service", "subject": "Courcelles"}]},
+    {"scenario": "SYN-2027-S2", "event": "logging/overview#R7", "lang": "en", "expected": [
+      {"predicate": "asset_status", "value": "out", "subject": "380.284"},
+      {"predicate": "asset_status", "value": "out", "subject": "380.285"},
+      {"predicate": "asset_status", "value": "out", "subject": "380.286"}]},
+    {"scenario": "SYN-2027-S2", "event": "form/1245-nccn-end-of-federal-phase", "lang": "en", "expected": []},
+    {"scenario": "SYN-2027-S2", "event": "logging/ccp-herstelsequentie#R5", "lang": "en", "expected": []},
+    {"scenario": "SYN-2027-S2", "event": "call/1040-call-province-to-ccno", "lang": "nl", "expected": []},
+    {"scenario": "SYN-2027-S2", "event": "logging/brussels-sud-150#R11", "lang": "nl", "expected": [
+      {"predicate": "asset_status", "value": "in_service", "subject": "Brussels-Sud"}]},
+    {"scenario": "SYN-2027-S2", "event": "teams/ccc#180233130000008", "lang": "nl", "expected": []},
+    {"scenario": "SYN-2027-S2", "event": "logging/sud-courcelles-380#R10", "lang": "fr", "expected": [
+      {"predicate": "asset_status", "value": "in_service", "subject": "Charleroi"}]},
+    {"scenario": "SYN-2027-S2", "event": "email/1215-exercise-sambre-steel-demande-de-reprise", "lang": "fr", "expected": []},
+    {"scenario": "SYN-2027-S2", "event": "social/social-media-export#L17", "lang": "fr", "expected": []},
+
+    {"scenario": "SYN-2027-S3", "event": "teams/general#180356100000022", "lang": "en", "expected": [
+      {"predicate": "security_event", "value": "confirmed", "subject": "Seraing-Zoning"}]},
+    {"scenario": "SYN-2027-S3", "event": "logging/pv-herinschakeling#R4", "lang": "en", "expected": []},
+    {"scenario": "SYN-2027-S3", "event": "logging/ccp-system-overview#R3", "lang": "en", "expected": [
+      {"predicate": "pv_loss", "value": "1100"}]},
+    {"scenario": "SYN-2027-S3", "event": "jabber/syn-s3-crisis#L4", "lang": "en", "expected": []},
+    {"scenario": "SYN-2027-S3", "event": "logging/zwijndrecht-intrusie#R12", "lang": "nl", "expected": [
+      {"predicate": "asset_status", "value": "in_service", "subject": "150.89"},
+      {"predicate": "asset_status", "value": "in_service", "subject": "Zwijndrecht-Kanaal"}]},
+    {"scenario": "SYN-2027-S3", "event": "logging/sud-seraing-220-tirs#R9", "lang": "nl", "expected": [
+      {"predicate": "asset_status", "value": "in_service", "subject": "Seraing"}]},
+    {"scenario": "SYN-2027-S3", "event": "call/1130-call-ccno-to-grid-user", "lang": "nl", "expected": []},
+    {"scenario": "SYN-2027-S3", "event": "social/social-media-export#L24", "lang": "fr", "expected": [
+      {"predicate": "pv_loss", "value": "1100"}]},
+    {"scenario": "SYN-2027-S3", "event": "logging/sud-seraing-220-tirs#R5", "lang": "fr", "expected": [
+      {"predicate": "security_event", "value": "false_alarm", "subject": "Seraing"}]},
+    {"scenario": "SYN-2027-S3", "event": "jabber/syn-s3-crisis#L26", "lang": "fr", "expected": [
+      {"predicate": "asset_status", "value": "out", "subject": "150.1529"},
+      {"predicate": "asset_status", "value": "out", "subject": "150.1530"}]}
+  ]
+}

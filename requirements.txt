@@ -1,4 +1,11 @@
-# Ingestion needs only the standard library, plus a PDF reader for EECOMM exports.
-pypdf>=4.0
-# Development
+# Crisis Graph — Python 3.11+
+neo4j>=5.20            # graph store (local Neo4j 5.x / 2025+)
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2.6
+pypdf>=4.0             # EECOMM PDF exports (PyPDF2 also works)
+tzdata>=2024.1         # Europe/Brussels on Windows
+# development / verification
 pytest>=8.0
+httpx>=0.27            # FastAPI TestClient
+playwright>=1.45       # optional: browser smoke test using the installed Microsoft Edge
