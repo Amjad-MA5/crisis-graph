@@ -1,0 +1,8 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+CALL NOTE  —  2027-02-11 08:52
+From: Nicolas Delvaux (CCC lead (Communication), Elia)
+To:   Yasmine Benali (SOC operator (security operations), Elia)
+Medium: phone
+Logged by: Hanne Wouters
+------------------------------------------------------------
+CCC asks SOC: can we exclude sabotage? SOC: no evidence, but not formally excluded until police check.

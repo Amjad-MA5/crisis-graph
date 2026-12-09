@@ -1,0 +1,17 @@
+11/02/2027, 00:00 - Messages and calls are end-to-end encrypted. [SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+11/02/2027, 07:51 - Crisis secretary created group "DSO liaison"
+11/02/2027, 07:51 - Thomas Wyns: Sibelga: Anderlecht, Vorst, Sint-Gillis deels zonder stroom. Hoe lang?
+11/02/2027, 07:53 - Pierre Gilson: ORES: Charleroi complet dans le noir, estimation 300.000 à 320.000 clients.
+11/02/2027, 07:59 - Ellen Goris: Fluvius: Halle, Pepingen, Beersel, SPL, Lennik zonder stroom. Telling volgt.
+11/02/2027, 08:10 - Kim Vermeiren: Sibelga: herstel Brussels-Sud verwacht rond 09u00.
+11/02/2027, 08:11 - Thomas Wyns: Ok, wij communiceren 09u00 aan de gemeenten.
+11/02/2027, 08:31 - Ellen Goris: Fluvius: ca. 120.000 klanten.
+11/02/2027, 08:35 - Thomas Wyns: Sibelga: ca. 95.000 klanten.
+11/02/2027, 08:51 - Pierre Gilson: ORES: 120.000 réalimentés.
+11/02/2027, 09:04 - Ellen Goris: AZ Zennedal belde ons: autonomie 4u? Klopt dat?
+11/02/2027, 09:08 - Thomas Wyns: 09u00 voorbij en nog steeds geen spanning Brussels-Sud. Wat is de stand?
+11/02/2027, 09:31 - Kim Vermeiren: Sibelga: herinschakeling 08u56 mislukt (kabelfout). Nieuwe ETA 09u45. Sorry voor de late melding.
+11/02/2027, 09:56 - Thomas Wyns: Sibelga: alle klanten terug sinds 09u55.
+11/02/2027, 10:02 - Pierre Gilson: ORES: 230.000 réalimentés. Fin estimée 13h.
+11/02/2027, 10:36 - Ellen Goris: Fluvius: alle klanten terug (10u35).
+11/02/2027, 12:40 - Pierre Gilson: ORES: tous les clients réalimentés.

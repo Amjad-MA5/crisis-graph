@@ -1,0 +1,162 @@
+{
+ "label": "[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]",
+ "team": "All crisis teams Emergency Plan",
+ "channel": "SYN-2027-S2 - Regions",
+ "exportedBy": "Crisis secretary",
+ "messages": [
+  {
+   "id": "180232848000001",
+   "createdDateTime": "2027-02-11T07:48:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Kim Vermeiren"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "CC Noord: Pepingen, SPL-West, Linkebeek deels, Halle-Zuid, Brussels-Sud/Zoning spanningsloos."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232854000002",
+   "createdDateTime": "2027-02-11T07:49:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Céline Hubert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "CC Sud: Courcelles 380 + toute la boucle 150 Charleroi hors tension."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233010000003",
+   "createdDateTime": "2027-02-11T08:15:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Céline Hubert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Agent de manoeuvre en route vers Courcelles, ETA 08h25."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233094000004",
+   "createdDateTime": "2027-02-11T08:29:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Céline Hubert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Agent sur place Courcelles."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233160000005",
+   "createdDateTime": "2027-02-11T08:40:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Kim Vermeiren"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Schakelagent Linkebeek ter plaatse."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233286000006",
+   "createdDateTime": "2027-02-11T09:01:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Céline Hubert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "ORES: paliers de 50 MW toutes les 5 min, ça marche bien."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233358000007",
+   "createdDateTime": "2027-02-11T09:13:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Kim Vermeiren"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Sibelga nog niet verwittigd van mislukte herinschakeling. Doe ik nu."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233460000008",
+   "createdDateTime": "2027-02-11T09:30:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Kim Vermeiren"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Sibelga verwittigd: nieuwe ETA 09u45. Ze hadden al 09u00 gecommuniceerd naar Brusselse gemeenten."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233754000009",
+   "createdDateTime": "2027-02-11T10:19:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Céline Hubert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "ORES: réarmement manuel des cabines MT, fin vers 13h."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233766000010",
+   "createdDateTime": "2027-02-11T10:21:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Kim Vermeiren"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Halle-Zuid onder spanning."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234186000011",
+   "createdDateTime": "2027-02-11T11:31:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Céline Hubert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "ORES 290.000."
+   },
+   "importance": "normal"
+  }
+ ]
+}

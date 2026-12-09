@@ -1,0 +1,10 @@
+11/02/2027, 00:00 - Messages and calls are end-to-end encrypted. [SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+11/02/2027, 07:56 - Crisis secretary created group "CC Sud terrain"
+11/02/2027, 07:56 - Céline Hubert: Quentin, Courcelles prioritaire. Tu es où?
+11/02/2027, 08:01 - Quentin Delhaye: À Gosselies, j'arrive vers 08h25. Les feux de signalisation sont éteints partout, ça bouchonne.
+11/02/2027, 08:28 - Quentin Delhaye: Sur place Courcelles. Prêt.
+11/02/2027, 08:32 - Quentin Delhaye: 380 sous tension. Je commence les départs 150 selon la séquence.
+11/02/2027, 08:47 - Quentin Delhaye: Charleroi 150 OK.
+11/02/2027, 09:42 - Quentin Delhaye: 380.327 aussi en service. 380.284/285/286 restent ouverts (Pepingen).
+11/02/2027, 10:16 - Céline Hubert: ORES envoie des équipes réarmer les cabines MT. Ça va durer.
+11/02/2027, 12:41 - Céline Hubert: Fin de reprise ORES. Merci Quentin.

@@ -1,0 +1,23 @@
+From: NCCN duty officer <nccn.duty.officer@nccn.example>
+To: DG Energie duty officer <dg.energie.duty.officer@fod_economie.example>,
+ Cabinet Energy advisor
+ <cabinet.energy.advisor@federal_cabinet_energy.example>,
+ Crisis cell Governor Flemish Brabant
+ <crisis.cell.governor.flemish.brabant@gouverneur_vlaams_brabant.example>
+Cc: Glenn Hermans <glenn.hermans@elia.example>
+Subject: [EXERCISE] NCCN situation report 10:30 - power outage
+Date: Thu, 11 Feb 2027 10:30:00 +0100
+X-Synthetic-Data: [SYNTHETIC =?utf-8?b?4oCT?= EXERCISE // OEFENING //
+ EXERCICE]
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+- Two substation fires (Pepingen and Sint-Pieters-Leeuw) caused a large power=
+ outage.
+- Approx. 650,000 customers affected; restoration ongoing.
+- BE-Alert for smoke (Pepingen, Halle, Beersel) active.
+- Rail traffic Brussels-Halle suspended.
+
+--
+[SYNTHETIC =E2=80=93 EXERCISE // OEFENING // EXERCICE]

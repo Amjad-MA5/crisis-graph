@@ -1,0 +1,778 @@
+{
+ "label": "[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]",
+ "team": "All crisis teams Emergency Plan",
+ "channel": "SYN-2027-S2 - General",
+ "exportedBy": "Crisis secretary",
+ "messages": [
+  {
+   "id": "180232842000001",
+   "createdDateTime": "2027-02-11T07:47:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Michiel De Smet"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!Major incident: fire TR2 Pepingen 380 kV, busbar protection tripped all 380 bays 07:42. Courcelles 380 lost 07:44 (overload trip 380.326/327). Large outage Charleroi + Brussels south + Halle."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180232860000002",
+   "createdDateTime": "2027-02-11T07:50:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Ann Lemmens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Full emergency plan activated. All cells to crisis rooms. Channel SYN-2027-S2."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232866000003",
+   "createdDateTime": "2027-02-11T07:51:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Sarah El Amrani"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Logging file: Files tab. One tab per incident please."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232878000004",
+   "createdDateTime": "2027-02-11T07:53:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Load lost approx. 1.5 GW. Frequency went to 50.25 Hz, generation reduced, system stable. No risk of further cascade at this moment."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232884000005",
+   "createdDateTime": "2027-02-11T07:54:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Michiel De Smet"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Imports adjusted, generation reduced 1.2 GW. Frequency back to 50.02 Hz."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232896000006",
+   "createdDateTime": "2027-02-11T07:56:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "First estimate based on MW: ~650,000 customers without power. DSOs to confirm."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232908000007",
+   "createdDateTime": "2027-02-11T07:58:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Brandweer ter plaatse in Pepingen. Volgens OVD grote oliebrand in kuip TR2. Wij hebben bevestigd dat de post volledig spanningsloos is."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232926000008",
+   "createdDateTime": "2027-02-11T08:01:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Damien Lhoest"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Courcelles 380 hors tension, toute la région de Charleroi dans le noir. ORES estime 300 à 320.000 clients."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232944000009",
+   "createdDateTime": "2027-02-11T08:04:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jasper Wuyts"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Restoration plan: SOUTH via Fleurus -> Courcelles 380 -> Charleroi 150. NORTH: abort maintenance 380.231/232, feed SPL-West 380 from Dilbeek, then Linkebeek -> Brussels-Sud/Zoning, Halle via 150 kV Dilbeek."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232956000010",
+   "createdDateTime": "2027-02-11T08:06:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Ann Lemmens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Go for both. Safety check with fire brigade before anything near Pepingen."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232962000011",
+   "createdDateTime": "2027-02-11T08:07:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Bart Vanderlinden"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "SPL-West is 600 m from Pepingen, separate site. Fire brigade is only at Pepingen."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232974000012",
+   "createdDateTime": "2027-02-11T08:09:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Damien Lhoest"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Agent de manoeuvre en route Courcelles, ETA 08h25. Feux de signalisation éteints à Charleroi, ça ralentit."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232992000013",
+   "createdDateTime": "2027-02-11T08:12:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Hanne Wouters"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NCCN notified 08:12. They will consider federal phase."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232998000014",
+   "createdDateTime": "2027-02-11T08:13:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Rookpluim richting Halle. Gouverneur vraagt advies, CCI antwoordt."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233010000015",
+   "createdDateTime": "2027-02-11T08:15:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Yasmine Benali"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "SOC: camera 07:30 showed a person near Pepingen fence. Reviewing. No evidence of intrusion so far."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233028000016",
+   "createdDateTime": "2027-02-11T08:18:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nicolas Delvaux"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Press is asking about sabotage. Line: \"cause under investigation, first indications point to a technical failure of a transformer\"."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233052000017",
+   "createdDateTime": "2027-02-11T08:22:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Gouverneur Vlaams-Brabant vraagt advies over rookpluim. Ons advies: ramen sluiten in Pepingen en Halle."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233088000018",
+   "createdDateTime": "2027-02-11T08:28:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Isabelle Moreau"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "380.231: earthing removed, team released. Ready to energise."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233106000019",
+   "createdDateTime": "2027-02-11T08:31:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Damien Lhoest"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!Courcelles 380 sous tension via Fleurus (380.326) à 08h31."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180233130000020",
+   "createdDateTime": "2027-02-11T08:35:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "SPL-West 380 back under voltage via 380.231 (08:35). Next: Linkebeek."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233160000021",
+   "createdDateTime": "2027-02-11T08:40:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Schakelagent Linkebeek ter plaatse."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233172000022",
+   "createdDateTime": "2027-02-11T08:42:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "BE-Alert verstuurd door gouverneur 08u41: ramen en deuren sluiten in Pepingen, Halle, Beersel."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233208000023",
+   "createdDateTime": "2027-02-11T08:48:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Linkebeek 380 terug via SPL-West."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233214000024",
+   "createdDateTime": "2027-02-11T08:49:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Damien Lhoest"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Charleroi 150 kV sous tension. ORES reprend par paliers de 50 MW."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233250000025",
+   "createdDateTime": "2027-02-11T08:55:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!Brussels-Sud 150 back."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180233262000026",
+   "createdDateTime": "2027-02-11T08:57:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Correctie: herinschakeling Brussels-Sud mislukt (08u56), kabelbeveiliging. Onderzoek loopt."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233280000027",
+   "createdDateTime": "2027-02-11T09:00:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Ann Lemmens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NCCN declared federal phase at 08:55. Our liaison Glenn is on his way."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233298000028",
+   "createdDateTime": "2027-02-11T09:03:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Brussels-Sud: 1 van 2 kabels defect. Wordt geïsoleerd vanuit Linkebeek, 2e poging 09u40."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233316000029",
+   "createdDateTime": "2027-02-11T09:06:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Bart Vanderlinden"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Security guard says fire at Pepingen is out."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233346000030",
+   "createdDateTime": "2027-02-11T09:11:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Brussels-Zoning terug onder spanning (09u10)."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233376000031",
+   "createdDateTime": "2027-02-11T09:16:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "OVD Pepingen pas om 09u15 op de hoogte dat SPL-West terug onder spanning staat. Was niet gemeld. Zij dachten dat alles rond de post dood was."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233382000032",
+   "createdDateTime": "2027-02-11T09:17:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Ann Lemmens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "That must not happen. From now on any switching within 1 km of Pepingen only after OK of the OVD via CC Noord."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233406000033",
+   "createdDateTime": "2027-02-11T09:21:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "OVD: brand onder controle, NIET geblust. Nablussen nog 1-2u."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233406000034",
+   "createdDateTime": "2027-02-11T09:21:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Infrabel tractie Halle terug beschikbaar via 150 kV Dilbeek."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233430000035",
+   "createdDateTime": "2027-02-11T09:25:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Yasmine Benali"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "SOC: police identified the person at the fence 07:30: local resident with dog. Nothing suspicious."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233496000036",
+   "createdDateTime": "2027-02-11T09:36:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Damien Lhoest"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "ORES: 175.000 clients réalimentés."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233526000037",
+   "createdDateTime": "2027-02-11T09:41:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!Brussels-Sud 150 kV terug onder spanning (09u40) via tweede kabel."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180233544000038",
+   "createdDateTime": "2027-02-11T09:44:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Brussels-Sud back. Remaining: Halle-Zuid (~10:15) and ORES feeders Charleroi."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233622000039",
+   "createdDateTime": "2027-02-11T09:57:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Sibelga: alle klanten Brussel terug."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233646000040",
+   "createdDateTime": "2027-02-11T10:01:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Damien Lhoest"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "ORES: 230.000 réalimentés."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233652000041",
+   "createdDateTime": "2027-02-11T10:02:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "DSO figures now: Fluvius 120k, Sibelga 95k, ORES 310k = 525,000 customers affected in total. Please stop using 650,000."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233694000042",
+   "createdDateTime": "2027-02-11T10:09:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nicolas Delvaux"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Infrabel only now informed that Halle traction is back since 09:20. 50 minutes of trains stopped for nothing."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233766000043",
+   "createdDateTime": "2027-02-11T10:21:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Halle-Zuid terug. Fluvius herstelt laatste klanten."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233772000044",
+   "createdDateTime": "2027-02-11T10:22:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Damien Lhoest"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "ORES: fin de reprise estimée vers 13h00, les cabines MT doivent être réarmées sur place."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233856000045",
+   "createdDateTime": "2027-02-11T10:36:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Brand Pepingen geblust (10u35). Fluvius: alle klanten terug."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233928000046",
+   "createdDateTime": "2027-02-11T10:48:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Bart Vanderlinden"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Burgemeester Pepingen asks about extinguishing water in the stream. Samples requested, nothing visible."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233952000047",
+   "createdDateTime": "2027-02-11T10:52:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Bart Vanderlinden"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "First damage assessment Pepingen: TR2 total loss, busbar 1 heat damage, busbar 2 visually OK. Station out for weeks."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234012000048",
+   "createdDateTime": "2027-02-11T11:02:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Evening peak without Pepingen: N-1 OK with south import limited to 1,100 MW."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234186000049",
+   "createdDateTime": "2027-02-11T11:31:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Damien Lhoest"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "ORES: 290.000 réalimentés."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234198000050",
+   "createdDateTime": "2027-02-11T11:33:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "BE-Alert opgeheven 11u32."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234246000051",
+   "createdDateTime": "2027-02-11T11:41:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Bart Vanderlinden"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "No oil seen in the Zuunbeek. Lab analysis follows."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234438000052",
+   "createdDateTime": "2027-02-11T12:13:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Damien Lhoest"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Sambre Steel autorisé à reprendre 30 MW."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234486000053",
+   "createdDateTime": "2027-02-11T12:21:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Bart Vanderlinden"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Retention basin Pepingen emptied."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234606000054",
+   "createdDateTime": "2027-02-11T12:41:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Damien Lhoest"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!ORES: tous les clients réalimentés (12h40)."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180234630000055",
+   "createdDateTime": "2027-02-11T12:45:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Ann Lemmens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "All customers back. Thanks all. Handover + debrief preparation. Open: Pepingen out for weeks, N-1 limits south, environmental follow-up."
+   },
+   "importance": "normal"
+  }
+ ]
+}

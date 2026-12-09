@@ -1,0 +1,12 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+AUTOMATIC TRANSCRIPT (speech-to-text, unedited) — Main crisis room — 2027-02-11 08:00
+
+[08:00:00] Ann Lemmens: Okay, first round. Michiel from NCC, what happened?
+[08:00:17] Michiel De Smet: Seven thirty-eight Buchholz alarm on transformer two Pepingen, seven forty-one fire, seven forty-two busbar protection opens everything at three eighty. Two minutes later Courcelles goes, overload on three twenty-six and three twenty-seven.
+[08:00:55] Frédéric Gobert: We lost about one and a half gigawatt of load. Frequency fifty point two five. System is stable. First estimate six hundred fifty thousand customers, that's from megawatts, not from the DSOs.
+[08:01:28] Bart Vanderlinden: Fire brigade on site in Pepingen since seven fifty-four. We confirmed the station is completely dead.
+[08:01:51] Ann Lemmens: Restoration?
+[08:02:04] Frédéric Gobert: South via Fleurus to Courcelles, then Charleroi. North we abort the maintenance on three eighty two thirty-one and feed Sint-Pieters-Leeuw West from Dilbeek, then Linkebeek, then Brussels.
+[08:02:37] Ann Lemmens: Sint-Pieters-Leeuw is close to the fire?
+[08:02:53] Bart Vanderlinden: Six hundred metres, separate site. Fire brigade is only in Pepingen.
+[08:03:12] Ann Lemmens: Fine but tell the fire brigade before you energise. Next round eight forty-five.

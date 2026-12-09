@@ -1,0 +1,20 @@
+11/02/2027, 00:00 - Messages and calls are end-to-end encrypted. [SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+11/02/2027, 07:52 - Crisis secretary created group "Elia - Brandweer Pepingen"
+11/02/2027, 07:52 - Jeroen Pauwels: Groep voor afstemming brand Pepingen. Elia CC Noord, CCI, OVD HVZ Vlaams-Brabant West, politie Pajottenland.
+11/02/2027, 07:54 - Kapt. Dirk Stevens: OVD ter plaatse. Transfo in brand, olie in kuip. Is alles spanningsloos?
+11/02/2027, 07:55 - Jeroen Pauwels: Ja. Post Pepingen volledig spanningsloos sinds 07u42. Niets in de buurt onder spanning.
+11/02/2027, 07:57 - Kapt. Dirk Stevens: Ok. We starten schuim- en waterinzet. Rookpluim richting Halle.
+11/02/2027, 08:02 - Insp. Sven Coppens: Omgeving afgesloten: Ninoofsesteenweg ter hoogte van de post.
+11/02/2027, 08:11 - Wouter Lauwers: Wouter, Elia technieker, aan de poort. Ik ben jullie contactpersoon.
+11/02/2027, 08:19 - Kapt. Dirk Stevens: Vraag gouverneur: rook toxisch? Advies?
+11/02/2027, 08:21 - Jeroen Pauwels: Transformatorolie, geen PCB. Advies: ramen en deuren sluiten in windrichting.
+11/02/2027, 08:47 - Kapt. Dirk Stevens: Onze verkenning wil de kabelgoot langs de oostkant volgen richting Sint-Pieters-Leeuw. Alles nog steeds dood?
+11/02/2027, 09:14 - Kapt. Dirk Stevens: Graag antwoord op vorige vraag. Ploeg staat aan de kabelgoot.
+11/02/2027, 09:15 - Jeroen Pauwels: Opgelet: post Sint-Pieters-Leeuw-West (600 m oostelijk) staat terug onder spanning sinds 08u35. Pepingen zelf blijft spanningsloos. Kabelgoot oostkant NIET betreden voorbij de omheining van SPL-West.
+11/02/2027, 09:16 - Kapt. Dirk Stevens: Dat hadden we moeten weten om 08u35. Ploeg teruggetrokken.
+11/02/2027, 09:20 - Kapt. Dirk Stevens: Brand onder controle. Niet geblust. Nablussen 1 à 2 uur.
+11/02/2027, 09:47 - Kapt. Dirk Stevens: Schuimaanval op de kuip.
+11/02/2027, 10:35 - Kapt. Dirk Stevens: Brand geblust. Bluswater met olie staat in opvangbekken.
+11/02/2027, 10:38 - Wouter Lauwers: Bedankt. Milieudienst Elia komt voor het bluswater.
+11/02/2027, 11:30 - Insp. Sven Coppens: Ninoofsesteenweg terug open.
+11/02/2027, 11:45 - Kapt. Dirk Stevens: Wij verlaten de site. Rapport volgt.

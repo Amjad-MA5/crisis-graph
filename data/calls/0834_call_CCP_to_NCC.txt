@@ -1,0 +1,8 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+CALL NOTE  —  2027-02-11 08:34
+From: Frédéric Gobert (CCP lead (Transmission), Elia)
+To:   Michiel De Smet (NCC shift lead (national dispatching), Elia)
+Medium: phone
+Logged by: Sarah El Amrani
+------------------------------------------------------------
+Order: close 380.231 to energise SPL-West. NCC executes 08:35.

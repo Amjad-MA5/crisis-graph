@@ -1,0 +1,218 @@
+{
+ "label": "[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]",
+ "team": "All crisis teams Emergency Plan",
+ "channel": "SYN-2027-S2 - CCP-CCI",
+ "exportedBy": "Crisis secretary",
+ "messages": [
+  {
+   "id": "180232914000001",
+   "createdDateTime": "2027-02-11T07:59:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Bart, 380.231/232 Dilbeek-SPL-West were open for maintenance. Can they be closed now?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232938000002",
+   "createdDateTime": "2027-02-11T08:03:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Bart Vanderlinden"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "380.231 yes, works not started (earthing still to be applied). 380.232 no, team on tower."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232950000003",
+   "createdDateTime": "2027-02-11T08:05:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "OK 380.231 only. Please confirm earthing removed."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233040000004",
+   "createdDateTime": "2027-02-11T08:20:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Isabelle Moreau"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "380.231: earthing removed, team released, OK to energise."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233064000005",
+   "createdDateTime": "2027-02-11T08:24:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Energising SPL-West via 380.231 at ~08:35. Anything to tell fire brigade?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233076000006",
+   "createdDateTime": "2027-02-11T08:26:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Bart Vanderlinden"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "SPL-West is separate site. CC Noord to inform OVD anyway."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233148000007",
+   "createdDateTime": "2027-02-11T08:38:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Courcelles: how fast can ORES take load? We limit to 50 MW steps."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233166000008",
+   "createdDateTime": "2027-02-11T08:41:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Isabelle Moreau"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "ORES dit OK paliers de 50 MW, une reprise toutes les 5 minutes."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233268000009",
+   "createdDateTime": "2027-02-11T08:58:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Brussels-Sud failed. Cable fault? Need cable team."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233298000010",
+   "createdDateTime": "2027-02-11T09:03:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Isabelle Moreau"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Cable team on the way. Faulty cable can be isolated remotely from Linkebeek, then 2nd attempt."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233448000011",
+   "createdDateTime": "2027-02-11T09:28:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Ready for second attempt Brussels-Sud 09:40."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233610000012",
+   "createdDateTime": "2027-02-11T09:55:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Bart Vanderlinden"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Pepingen: we will need a mobile transformer? Or wait for spare TR?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233682000013",
+   "createdDateTime": "2027-02-11T10:07:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Isabelle Moreau"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "No spare 380/150 available short term. Busbar 2 repair first, min 3 weeks."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233916000014",
+   "createdDateTime": "2027-02-11T10:46:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Sambre Steel wants 60 MW back. Not before 12:00 given N-1 south."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234432000015",
+   "createdDateTime": "2027-02-11T12:12:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Frédéric Gobert"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Sambre Steel may take 30 MW now."
+   },
+   "importance": "normal"
+  }
+ ]
+}

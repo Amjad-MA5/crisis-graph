@@ -1,0 +1,372 @@
+{
+ "label": "[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]",
+ "team": "All crisis teams Emergency Plan",
+ "channel": "SYN-2027-S2 - CCC",
+ "exportedBy": "Crisis secretary",
+ "messages": [
+  {
+   "id": "180232902000001",
+   "createdDateTime": "2027-02-11T07:57:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nicolas Delvaux"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Holding statement: \"Major power outage in Brussels region, Hainaut and Flemish Brabant following a fire in a high-voltage substation. Elia and DSOs working on restoration.\""
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232920000002",
+   "createdDateTime": "2027-02-11T08:00:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Evelien Maes"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Belga vraagt aantal getroffen klanten."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232932000003",
+   "createdDateTime": "2027-02-11T08:02:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nicolas Delvaux"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Use \"about 650,000 customers\" for now (CCP estimate)."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232980000004",
+   "createdDateTime": "2027-02-11T08:10:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Aurélie Dubois"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Le Courrier du Pays Noir demande quand Charleroi sera réalimenté."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180232992000005",
+   "createdDateTime": "2027-02-11T08:12:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nicolas Delvaux"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "No timing yet. Step-by-step restoration, first customers within the hour."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233100000006",
+   "createdDateTime": "2027-02-11T08:30:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Hanne Wouters"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Twitter/X: rumours of an attack on the substation."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233118000007",
+   "createdDateTime": "2027-02-11T08:33:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nicolas Delvaux"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "We stay with \"technical failure, cause under investigation\". Do not say \"sabotage excluded\" until SOC/police confirm."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233130000008",
+   "createdDateTime": "2027-02-11T08:35:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Evelien Maes"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "HLN wil drone-beelden van Pepingen gebruiken. Geen bezwaar?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233142000009",
+   "createdDateTime": "2027-02-11T08:37:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nicolas Delvaux"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "No objection, but no Elia comment on images."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233328000010",
+   "createdDateTime": "2027-02-11T09:08:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Evelien Maes"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Kunnen we zeggen dat de brand geblust is? Bewaker zegt dat."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233340000011",
+   "createdDateTime": "2027-02-11T09:10:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nicolas Delvaux"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "No. Only fire brigade confirms. Say \"fire brigade on site\"."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233358000012",
+   "createdDateTime": "2027-02-11T09:13:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Hanne Wouters"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Tweet 09:07 'fire is out' was wrong, correction tweeted 09:12."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233424000013",
+   "createdDateTime": "2027-02-11T09:24:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Hanne Wouters"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Press release 09:30 draft uses 650,000. Keep?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233436000014",
+   "createdDateTime": "2027-02-11T09:26:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nicolas Delvaux"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Keep, DSO figures not yet complete."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233466000015",
+   "createdDateTime": "2027-02-11T09:31:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Hanne Wouters"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Press release 09:30 published (NL/FR/EN)."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233484000016",
+   "createdDateTime": "2027-02-11T09:34:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Aurélie Dubois"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Le Courrier: ORES dit \"tout le monde vers 13h\", nous on a dit 11h dans le communiqué?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233502000017",
+   "createdDateTime": "2027-02-11T09:37:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nicolas Delvaux"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "CCP said 11:00 for Charleroi at 08:50 briefing. Check with CC-Sud."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233580000018",
+   "createdDateTime": "2027-02-11T09:50:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Evelien Maes"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "VRT vraagt wanneer Pepingen terug in dienst is. Antwoord: \"enkele weken\", geen datum."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233670000019",
+   "createdDateTime": "2027-02-11T10:05:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nicolas Delvaux"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "New total from DSOs: 525,000. Use that from now on."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233790000020",
+   "createdDateTime": "2027-02-11T10:25:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Aurélie Dubois"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "CC-Sud confirme: ORES vise 13h00. On corrige."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233904000021",
+   "createdDateTime": "2027-02-11T10:44:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Evelien Maes"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Burgemeester Pepingen vraagt of het bluswater gevaarlijk is. CCI checkt."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233904000022",
+   "createdDateTime": "2027-02-11T10:44:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Aurélie Dubois"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "RTBF demande combien de clients encore sans courant à Charleroi. ORES: environ 80.000 à 10h45."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234030000023",
+   "createdDateTime": "2027-02-11T11:05:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nicolas Delvaux"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NCCN sitrep 10:30 still says \"two substation fires (Pepingen and Sint-Pieters-Leeuw)\". Liaison please correct."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234090000024",
+   "createdDateTime": "2027-02-11T11:15:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Hanne Wouters"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Police tweet: no indication of sabotage. We can now say it in our final release."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234330000025",
+   "createdDateTime": "2027-02-11T11:55:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nicolas Delvaux"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Minister visit Pepingen at 14:00 confirmed. Safety briefing by CCI on site."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234660000026",
+   "createdDateTime": "2027-02-11T12:50:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nicolas Delvaux"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Final press release 13:00 in preparation."
+   },
+   "importance": "normal"
+  }
+ ]
+}

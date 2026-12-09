@@ -1,0 +1,148 @@
+{
+ "label": "[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]",
+ "team": "All crisis teams Emergency Plan",
+ "channel": "SYN-2027-S2 - NCCN liaison",
+ "exportedBy": "Crisis secretary",
+ "messages": [
+  {
+   "id": "180233352000001",
+   "createdDateTime": "2027-02-11T09:12:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Glenn Hermans"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Arrived at NCCN. Present: NCCN, FOD Economie, Governor Flemish Brabant liaison, Sibelga, Fluvius, ORES, Infrabel, Defence."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233394000002",
+   "createdDateTime": "2027-02-11T09:19:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Glenn Hermans"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Governor's office thinks there are two fires: Pepingen and Sint-Pieters-Leeuw. Is that right?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233412000003",
+   "createdDateTime": "2027-02-11T09:22:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Nee, één brand: Pepingen. SPL-West is een andere post 600 m verder, die staat net terug onder spanning."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233478000004",
+   "createdDateTime": "2027-02-11T09:33:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Glenn Hermans"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Infrabel here: they keep trains stopped south of Brussels because \"Elia said at least 4h for Halle traction\"."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233490000005",
+   "createdDateTime": "2027-02-11T09:35:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jeroen Pauwels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Tractie Halle is sinds 09u20 terug beschikbaar! CCC moet Infrabel verwittigen."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233586000006",
+   "createdDateTime": "2027-02-11T09:51:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Glenn Hermans"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "MetroBXL asks for a guarantee line 6 power stays on. I said no guarantee but N-1 is restored in Brussels."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233826000007",
+   "createdDateTime": "2027-02-11T10:31:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Glenn Hermans"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NCCN sitrep 10:30 lists \"two substation fires\". I asked correction."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180233934000008",
+   "createdDateTime": "2027-02-11T10:49:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Glenn Hermans"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Corrected in NCCN tool: one fire (Pepingen), SPL-West mentioned only as restored substation."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234240000009",
+   "createdDateTime": "2027-02-11T11:40:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Glenn Hermans"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NCCN proposes to end federal phase when ORES is complete."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180234624000010",
+   "createdDateTime": "2027-02-11T12:44:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Glenn Hermans"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Federal phase ended 12:45."
+   },
+   "importance": "normal"
+  }
+ ]
+}

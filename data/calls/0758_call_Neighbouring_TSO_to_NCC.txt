@@ -1,0 +1,8 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+CALL NOTE  —  2027-02-11 07:58
+From: TenneT NL control room (Operator on duty, TenneT)
+To:   Michiel De Smet (NCC shift lead (national dispatching), Elia)
+Medium: phone
+Logged by: Sarah El Amrani
+------------------------------------------------------------
+TenneT: observed the frequency deviation, asks if BE needs support. NCC: no, system stable, load loss not generation loss.
