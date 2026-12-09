@@ -1,0 +1,554 @@
+{
+ "label": "[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]",
+ "team": "All crisis teams Emergency Plan",
+ "channel": "SYN-2027-S3 - General",
+ "exportedBy": "Crisis secretary",
+ "messages": [
+  {
+   "id": "180354426000001",
+   "createdDateTime": "2027-02-25T09:31:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Karen Van Hove"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Pre-alert. CCB warns of a campaign against European energy companies (cyber + physical). Cells on standby, SOC on high alert."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180354456000002",
+   "createdDateTime": "2027-02-25T09:36:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Elke Vermeersch"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "CCB mentions possible compromise of a PV inverter cloud vendor (SunLink). We are assessing the grid impact with CCP."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180354492000003",
+   "createdDateTime": "2027-02-25T09:42:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Driss Amrani"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "SOC high alert: 3 operators on alarms and cameras only."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180354540000004",
+   "createdDateTime": "2027-02-25T09:50:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Olivier Jacquet"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "No grid issues. PV forecast 3.4 GW at 13:00. Reserves standard."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180354624000005",
+   "createdDateTime": "2027-02-25T10:04:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Raf Michiels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "All vendor remote access to OT suspended until further notice."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180354678000006",
+   "createdDateTime": "2027-02-25T10:13:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Driss Amrani"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!Drone above Stabroek-Heide 380 kV, approx. 60 m altitude. Police called."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180354726000007",
+   "createdDateTime": "2027-02-25T10:21:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Driss Amrani"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Drone gone, direction north."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180354792000008",
+   "createdDateTime": "2027-02-25T10:32:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Lien De Backer"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Worst case PV: up to 2.5 GW residential PV is on cloud-controlled inverters at noon."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180354834000009",
+   "createdDateTime": "2027-02-25T10:39:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Kristof Aerts"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Inbraakalarm Zwijndrecht-Noord 150 kV. SOC kijkt camera."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180354846000010",
+   "createdDateTime": "2027-02-25T10:41:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Driss Amrani"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Zwijndrecht-Noord: nothing on camera, probably wind. False alarm."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180354882000011",
+   "createdDateTime": "2027-02-25T10:47:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Kristof Aerts"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Politie Stabroek: niets gevonden, drone weg."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180354918000012",
+   "createdDateTime": "2027-02-25T10:53:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Kristof Aerts"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!150.87/88/89 Zwijndrecht uit. Zwijndrecht-Kanaal spanningsloos: Scheldechem (Seveso) + ca. 6.000 Fluvius-klanten."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180354936000013",
+   "createdDateTime": "2027-02-25T10:56:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Karen Van Hove"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Crisis cells to full activation. Physical incident Antwerp + cyber warning. CCC notifies NCCN."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180354966000014",
+   "createdDateTime": "2027-02-25T11:01:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Olivier Jacquet"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Zwijndrecht-Kanaal load ~45 MW lost. Grid otherwise normal."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180354996000015",
+   "createdDateTime": "2027-02-25T11:06:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Kristof Aerts"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Politie: omheining doorgeknipt, inbraak BEVESTIGD. Niemand binnen tot sporenonderzoek klaar is."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180355020000016",
+   "createdDateTime": "2027-02-25T11:10:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Elke Vermeersch"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Indicators of a ransomware campaign on our office network. IT evaluating."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180355044000017",
+   "createdDateTime": "2027-02-25T11:14:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Sanne Peeters"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NCCN and CCB notified 11:18 by phone + mail."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180355074000018",
+   "createdDateTime": "2027-02-25T11:19:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Lars Dewaele"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!Ransomware detected on office file servers. We will shut down Teams, SharePoint and Pulse in 1 minute as precaution. Switch to Jabber room \"SYN-S3 crisis\" and phones. OT/EMS not affected."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180356076000019",
+   "createdDateTime": "2027-02-25T14:06:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Lars Dewaele"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Teams is back on a clean segment. SharePoint read-only. Please re-post critical info here. Jabber stays open as backup."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356088000020",
+   "createdDateTime": "2027-02-25T14:08:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Ines Ferreira"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "[repost 12:50] Decision CM/CCP/CISO: block automatic PV reconnection + vendor cloud cut."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356094000021",
+   "createdDateTime": "2027-02-25T14:09:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Ines Ferreira"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "[repost 13:40] 150.89 back in service, Zwijndrecht-Kanaal live."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356100000022",
+   "createdDateTime": "2027-02-25T14:10:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Ines Ferreira"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "[repost 13:41] Damage at Seraing-Zoning 220 kV, not Seraing 220. Police redirected."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356106000023",
+   "createdDateTime": "2027-02-25T14:11:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Ines Ferreira"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "[repost 12:31] 150.1529/1530 earthed 12:30."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356112000024",
+   "createdDateTime": "2027-02-25T14:12:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Olivier Jacquet"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!New decision 14:10: staged PV reconnection allowed, 10% per 15 min. DSOs to be informed."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180356124000025",
+   "createdDateTime": "2027-02-25T14:14:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Raf Michiels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Local logging copies: secretaries please merge into the SharePoint file once write access is back."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356166000026",
+   "createdDateTime": "2027-02-25T14:21:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Antoine Degraeve"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "150.1529 remis en service. NovaCloud repasse sur le réseau."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356232000027",
+   "createdDateTime": "2027-02-25T14:32:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Ward Coppens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Defence offers counter-drone team for Stabroek tonight. CCI?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356256000028",
+   "createdDateTime": "2027-02-25T14:36:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Antoine Degraeve"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "150.1530 aussi en service."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356268000029",
+   "createdDateTime": "2027-02-25T14:38:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Raf Michiels"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Yes, accepted. SOC coordinates."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356286000030",
+   "createdDateTime": "2027-02-25T14:41:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Driss Amrani"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Second short drone sighting Stabroek-Heide. Police informed."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356340000031",
+   "createdDateTime": "2027-02-25T14:50:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Olivier Jacquet"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Did anyone call the DSOs about the staged reconnection? Fluvius still asks."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356376000032",
+   "createdDateTime": "2027-02-25T14:56:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Ines Ferreira"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "DSOs informed 14:55 (Fluvius, ORES, RESA, Sibelga)."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356412000033",
+   "createdDateTime": "2027-02-25T15:02:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Kristof Aerts"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "150.87/88: nieuwe eindsluitingen besteld, herstel min. 1 week."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356472000034",
+   "createdDateTime": "2027-02-25T15:12:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Elke Vermeersch"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "CCB: PV event linked to vendor cloud compromise. Attribution and \"attack\" qualification still under investigation. Do NOT say \"confirmed cyberattack\"."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356520000035",
+   "createdDateTime": "2027-02-25T15:20:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Marie Lejeune"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Wording aligned with CCB: \"cyber incident at a supplier, under investigation\"."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356580000036",
+   "createdDateTime": "2027-02-25T15:30:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Driss Amrani"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "High alert maintained overnight on all 380 kV sites."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356646000037",
+   "createdDateTime": "2027-02-25T15:41:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Antoine Degraeve"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "220.47: réparation des isolateurs demain 08h. Police scientifique terminée."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356772000038",
+   "createdDateTime": "2027-02-25T16:02:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Olivier Jacquet"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "PV back to forecast except SunLink inverters (forced local mode). System normal."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356850000039",
+   "createdDateTime": "2027-02-25T16:15:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Karen Van Hove"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Handover 16:30. Open: 150.87/88 (1 week), 220.47 (tomorrow), IT forensics, CCB follow-up, debrief."
+   },
+   "importance": "normal"
+  }
+ ]
+}

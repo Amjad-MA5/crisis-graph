@@ -1,0 +1,18 @@
+From: Elke Vermeersch <elke.vermeersch@elia.example>
+To: CCB incident handler
+ <ccb.incident.handler@centre_for_cybersecurity_belgium.example>
+Subject: [EXERCISE] TLP:AMBER - Elia incident report + IOCs
+Date: Thu, 25 Feb 2027 11:45:00 +0100
+X-Synthetic-Data: [SYNTHETIC =?utf-8?b?4oCT?= EXERCISE // OEFENING //
+ EXERCICE]
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Ransomware detected 11:15 on office file servers. Office IT (Teams/SharePoint=
+/Pulse) shut down 11:20 as a precaution. OT/EMS segregated, no indication of =
+compromise. IOCs attached (hashes, IPs, domains). Possible link with SunLink =
+under investigation.
+
+--
+[SYNTHETIC =E2=80=93 EXERCISE // OEFENING // EXERCICE]

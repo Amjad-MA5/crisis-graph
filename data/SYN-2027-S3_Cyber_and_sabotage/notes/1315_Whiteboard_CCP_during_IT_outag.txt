@@ -1,0 +1,6 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+Whiteboard CCP during IT outage — 2027-02-25 13:15 — Ines Ferreira
+
+PV -1.1 GW 12:38 (worst case 2.5!!)
+12:50 DECISION: block PV reconnection (DSOs) + SunLink cloud off
+EECOMM not updated yet (no laptop access) -> update after Teams back

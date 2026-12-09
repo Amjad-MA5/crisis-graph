@@ -1,0 +1,8 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+CALL NOTE  —  2027-02-25 10:30
+From: Lien De Backer (CCP balancing & PV expert, Elia)
+To:   Olivier Jacquet (CCP lead (Transmission), Elia)
+Medium: phone
+Logged by: Ines Ferreira
+------------------------------------------------------------
+Worst-case analysis PV: up to 2.5 GW on cloud-controlled inverters at 12:30-13:30. Reserves cover 1.2 GW; beyond that imports and mFRR.

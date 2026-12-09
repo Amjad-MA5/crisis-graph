@@ -1,0 +1,10 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+AUTOMATIC TRANSCRIPT (speech-to-text, unedited) — Main crisis room — 2027-01-19 15:30
+
+[15:30:00] Hilde Vanroose: Round. Thomas.
+[15:30:13] Thomas Lemaire: Offshore loss, eh, correction, it's one point nine gigawatt not two point eight. Two point eight is installed. Imports OK for now. In the south, Arlon Bastogne both circuits tripped at twelve past three, south Luxembourg is N minus zero.
+[15:30:51] Hilde Vanroose: What does that mean concretely?
+[15:31:06] Thomas Lemaire: If we lose one more line there, the whole region Arlon is at zero kV. Creos is informed.
+[15:31:27] Koenraad Verbist: And in Bastogne the disconnectors are frozen, we cannot switch. Heat guns are coming from Namur. Also two twenty one thirty five tripped, Bastogne La Roche, quarter to four.
+[15:31:58] Laure Dethier: Do we communicate on the south?
+[15:32:13] Hilde Vanroose: Not yet, no customer impact. Reactive only. Next round sixteen thirty.

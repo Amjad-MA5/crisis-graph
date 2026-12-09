@@ -1,0 +1,8 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+CALL NOTE  —  2027-02-25 12:50
+From: Karen Van Hove (Crisis Manager, Elia)
+To:   Olivier Jacquet (CCP lead (Transmission), Elia)
+Medium: phone
+Logged by: Ines Ferreira
+------------------------------------------------------------
+Phone conference CM/CCP/CISO: decision to block automatic PV reconnection via DSOs and ask SunLink to cut its cloud channel.

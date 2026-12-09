@@ -1,0 +1,13 @@
+# Cisco Jabber persistent chat export - room: SYN-S3 CCP-CCI - [SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+[2027-02-25 11:36:00] <Olivier Jacquet> Side room for CCP-CCI technical topics during Teams outage.
+[2027-02-25 11:40:00] <Sébastien Noël> Zwijndrecht: we wait for police release, then measure 150.89 first.
+[2027-02-25 11:58:00] <Olivier Jacquet> NovaCloud: earthing 150.1529/1530 ok for us, no grid impact beyond the datacenter.
+[2027-02-25 12:06:00] <Raf Michiels> Earthing requested 12:05, CC-Sud executes.
+[2027-02-25 12:44:00] <Olivier Jacquet> mFRR 800 MW activated, reserves restored by 13:05 expected.
+[2027-02-25 12:57:00] <Raf Michiels> Do we know how much PV is blocked at DSO level? For restart planning.
+[2027-02-25 13:01:00] <Lien De Backer> The 1.1 GW that dropped. Nothing else is blocked; other inverters keep producing.
+[2027-02-25 13:09:00] <Olivier Jacquet> 220.47 tripped. Loop Liège OK, no congestion.
+[2027-02-25 13:42:00] <Sébastien Noël> Seraing-Zoning: 3 insulators. Replacement tomorrow, line stays open tonight.
+[2027-02-25 13:44:00] <Olivier Jacquet> OK. 150.89 back too. Good hour.
+[2027-02-25 14:03:00] <Olivier Jacquet> Proposal: staged PV reconnection from 14:10, 10% per 15 min. CM agrees?
+[2027-02-25 14:09:00] <Karen Van Hove> Agreed. Inform DSOs.

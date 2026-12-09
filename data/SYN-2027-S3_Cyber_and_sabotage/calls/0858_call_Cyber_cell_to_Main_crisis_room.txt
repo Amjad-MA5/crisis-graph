@@ -1,0 +1,8 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+CALL NOTE  —  2027-02-25 08:58
+From: Elke Vermeersch (CISO on duty (cyber), Elia)
+To:   Karen Van Hove (Crisis Manager, Elia)
+Medium: phone
+Logged by: Ines Ferreira
+------------------------------------------------------------
+CISO informs CM of CCB TLP:AMBER warning. Proposes pre-alert.

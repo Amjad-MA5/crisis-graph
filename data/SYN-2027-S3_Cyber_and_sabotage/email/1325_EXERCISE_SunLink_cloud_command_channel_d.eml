@@ -1,0 +1,16 @@
+From: SunLink support desk <sunlink.support.desk@sunlink_energy.example>
+To: Elke Vermeersch <elke.vermeersch@elia.example>
+Subject: [EXERCISE] SunLink - cloud command channel disabled
+Date: Thu, 25 Feb 2027 13:25:00 +0100
+X-Synthetic-Data: [SYNTHETIC =?utf-8?b?4oCT?= EXERCISE // OEFENING //
+ EXERCICE]
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+SunLink confirms that the remote command channel of its cloud platform has be=
+en disabled at 13:20. Inverters fall back to local mode with default grid set=
+tings. Investigation ongoing with our CSIRT.
+
+--
+[SYNTHETIC =E2=80=93 EXERCISE // OEFENING // EXERCICE]

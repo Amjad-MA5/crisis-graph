@@ -1,0 +1,19 @@
+From: CCB incident handler
+ <ccb.incident.handler@centre_for_cybersecurity_belgium.example>
+To: Elke Vermeersch <elke.vermeersch@elia.example>
+Subject: [EXERCISE] TLP:AMBER - Campaign targeting European energy sector
+Date: Thu, 25 Feb 2027 08:50:00 +0100
+X-Synthetic-Data: [SYNTHETIC =?utf-8?b?4oCT?= EXERCISE // OEFENING //
+ EXERCICE]
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+CCB has received information on an ongoing campaign targeting energy companie=
+s in several EU member states: spear-phishing, ransomware on office IT and po=
+ssible physical actions on infrastructure. A PV inverter cloud vendor (SunLin=
+k Energy) may be compromised. Please increase vigilance and report any incide=
+nt.
+
+--
+[SYNTHETIC =E2=80=93 EXERCISE // OEFENING // EXERCICE]

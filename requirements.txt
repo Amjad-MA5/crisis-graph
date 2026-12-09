@@ -1,0 +1,4 @@
+# Ingestion needs only the standard library, plus a PDF reader for EECOMM exports.
+pypdf>=4.0
+# Development
+pytest>=8.0

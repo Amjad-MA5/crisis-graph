@@ -1,0 +1,232 @@
+{
+ "label": "[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]",
+ "team": "All crisis teams Emergency Plan",
+ "channel": "SYN-2027-S1 - NCCN liaison",
+ "exportedBy": "Crisis secretary",
+ "messages": [
+  {
+   "id": "180037584000001",
+   "createdDateTime": "2027-01-19T17:24:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Pieter-Jan Dewitte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Arrived at NCCN crisis room. Present: NCCN, FOD Economie, Defence liaison, Fluvius, ORES, Belgian Red Cross."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037614000002",
+   "createdDateTime": "2027-01-19T17:29:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Pieter-Jan Dewitte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NCCN wants the text for the consumption call within 10 min. Do we have it?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037620000003",
+   "createdDateTime": "2027-01-19T17:30:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Laure Dethier"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Sent by mail at 17:27 to NCCN + FOD. 3 languages."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037704000004",
+   "createdDateTime": "2027-01-19T17:44:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Pieter-Jan Dewitte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NCCN asks if they should also send BE-Alert to Luxembourg province about a possible blackout Arlon. My answer: no, not at this stage. Correct?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037716000005",
+   "createdDateTime": "2027-01-19T17:46:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Hilde Vanroose"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Correct. No BE-Alert for Arlon. Risk exists but no outage."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037788000006",
+   "createdDateTime": "2027-01-19T17:58:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Pieter-Jan Dewitte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "FOD here still uses 2.8 GW offshore in their notes. I told them 1.9 but they say they got 2.8 in the 17:00 update from us."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037800000007",
+   "createdDateTime": "2027-01-19T18:00:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jolien Van Acker"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Will check what went out at 17:00."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037914000008",
+   "createdDateTime": "2027-01-19T18:19:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Pieter-Jan Dewitte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Red Cross asks if any hospitals in Kempen are affected. Fluvius says Mol hospital is on its own backup, no issue."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037944000009",
+   "createdDateTime": "2027-01-19T18:24:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Pieter-Jan Dewitte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Here they think tranche 7 is activated. NCCN situation report 18:00 says so. Please confirm officially."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037962000010",
+   "createdDateTime": "2027-01-19T18:27:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NOT activated. Prepared only. CCC is calling NCCN."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038106000011",
+   "createdDateTime": "2027-01-19T18:51:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Pieter-Jan Dewitte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NCCN asks for the next update at 19:00 and if they can end the consumption call at 20:00."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038136000012",
+   "createdDateTime": "2027-01-19T18:56:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Yes, call can end at 20:00 as planned."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038358000013",
+   "createdDateTime": "2027-01-19T19:33:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Pieter-Jan Dewitte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Defence liaison offers 4x4 vehicles for Ardennes patrols tomorrow. Useful?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038382000014",
+   "createdDateTime": "2027-01-19T19:37:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Yes for 380.345 and 220.135 patrols tomorrow morning. Please give them CC-Sud contact."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038730000015",
+   "createdDateTime": "2027-01-19T20:35:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Pieter-Jan Dewitte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NCCN proposes to end federal coordination at 21:00. Any objection?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038742000016",
+   "createdDateTime": "2027-01-19T20:37:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Hilde Vanroose"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "No objection from Elia."
+   },
+   "importance": "normal"
+  }
+ ]
+}

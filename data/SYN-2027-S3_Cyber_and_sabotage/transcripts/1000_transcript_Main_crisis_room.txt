@@ -1,0 +1,8 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+AUTOMATIC TRANSCRIPT (speech-to-text, unedited) — Main crisis room — 2027-02-25 10:00
+
+[10:00:00] Karen Van Hove: Pre-alert round. Elke, the CCB warning?
+[10:00:16] Elke Vermeersch: Campaign against European utilities, phishing plus possibly physical. And a PV inverter cloud vendor, SunLink, may be compromised. We postponed all vendor remote access to OT.
+[10:00:47] Lien De Backer: Worst case if all cloud-controlled inverters go off at noon: up to two point five gigawatt. That's a worst case, not a forecast.
+[10:01:13] Driss Amrani: SOC on high alert, three operators on cameras only.
+[10:01:30] Karen Van Hove: Okay. Communication stays internal. Next round eleven.

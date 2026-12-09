@@ -1,0 +1,44 @@
+name,role,crisis_cell,organisation,email,phone,label
+Hilde Vanroose,Crisis Manager,Main crisis room,Elia,hilde.vanroose@elia.example,+32 000 10 10 10,fictional
+Thomas Lemaire,CCP lead (Transmission),CCP,Elia,thomas.lemaire@elia.example,+32 000 11 47 63,fictional
+Sofie De Wulf,CCP adequacy & balancing expert,CCP,Elia,sofie.de.wulf@elia.example,+32 000 12 84 26,fictional
+Nadia Bouhali,CCP secretary,CCP,Elia,nadia.bouhali@elia.example,+32 000 13 31 79,fictional
+Koenraad Verbist,CCI lead (Infrastructure),CCI,Elia,koenraad.verbist@elia.example,+32 000 14 68 42,fictional
+Mathieu Collard,CCI overhead lines expert,CCI,Elia,mathieu.collard@elia.example,+32 000 15 15 95,fictional
+Eline Moerman,CCI secretary,CCI,Elia,eline.moerman@elia.example,+32 000 16 52 58,fictional
+Laure Dethier,CCC lead (Communication),CCC,Elia,laure.dethier@elia.example,+32 000 17 89 21,fictional
+Bram Hendrickx,Spokesperson NL,CCC,Elia,bram.hendrickx@elia.example,+32 000 18 36 74,fictional
+Camille Renard,Spokesperson FR,CCC,Elia,camille.renard@elia.example,+32 000 19 73 37,fictional
+Jolien Van Acker,CCC secretary,CCC,Elia,jolien.van.acker@elia.example,+32 000 20 20 90,fictional
+Stijn Goossens,Regional crisis cell lead North,CCNO,Elia,stijn.goossens@elia.example,+32 000 21 57 53,fictional
+Dries Martens,Regional dispatcher North,CCNO,Elia,dries.martens@elia.example,+32 000 22 94 16,fictional
+Julien Lambotte,Regional crisis cell lead South,CC-Sud,Elia,julien.lambotte@elia.example,+32 000 23 41 69,fictional
+Amélie Masson,Regional dispatcher South,CC-Sud,Elia,am.lie.masson@elia.example,+32 000 24 78 32,fictional
+Arnaud Wauters,NCC shift lead (national dispatching),NCC,Elia,arnaud.wauters@elia.example,+32 000 25 25 85,fictional
+Kevin Dupont,SOC operator (security operations),SOC,Elia,kevin.dupont@elia.example,+32 000 26 62 48,fictional
+Ruben Cools,IT on-call EMS/SCADA,IT,Elia,ruben.cools@elia.example,+32 000 27 99 11,fictional
+Tom Vervoort,Line patroller North,Field North,Elia,tom.vervoort@elia.example,+32 000 28 46 64,fictional
+Yannick Thys,Line patroller Kempen,Field North,Elia,yannick.thys@elia.example,+32 000 29 83 27,fictional
+Maxime Gillet,Substation technician Bastogne,Field South,Elia,maxime.gillet@elia.example,+32 000 30 30 80,fictional
+Gilles Halleux,Switching agent Herstal,Field South,Elia,gilles.halleux@elia.example,+32 000 31 67 43,fictional
+Benoît Remacle,Line patroller Ardennes,Field South,Elia,beno.t.remacle@elia.example,+32 000 32 14 96,fictional
+NCCN duty officer,Crisis Centre duty officer,NCCN,NCCN,nccn.duty.officer@nccn.example,+32 000 33 51 59,fictional
+DG Energie duty officer,DG Energie liaison,FOD Economie,FOD Economie,dg.energie.duty.officer@fod_economie.example,+32 000 34 88 22,fictional
+Cabinet Energy advisor,Advisor federal Energy minister,Cabinet,Federal Cabinet Energy,cabinet.energy.advisor@federal_cabinet_energy.example,+32 000 35 35 75,fictional
+Lt. Ilse Baert,Officer on duty (OVD),Fire & rescue,Brandweerzone Centrum,lt.ilse.baert@brandweerzone_centrum.example,+32 000 36 72 38,fictional
+Cpt. Marc Thiry,Officier de garde,Fire & rescue,Zone de secours Luxembourg,cpt.marc.thiry@zone_de_secours_luxembourg.example,+32 000 37 19 91,fictional
+Lt. Sarah Leloup,Officier de garde,Fire & rescue,Zone de secours Liège 2 IILE-SRI,lt.sarah.leloup@zone_de_secours_li_ge_2_iile_sri.example,+32 000 38 56 54,fictional
+Insp. Jan Wouters,Highway police dispatch,Police,Federale Wegpolitie Oost-Vlaanderen,insp.jan.wouters@federale_wegpolitie_oost_vlaanderen.example,+32 000 39 93 17,fictional
+Kris Jacobs,DSO dispatcher Kempen,DSO,Fluvius,kris.jacobs@fluvius.example,+32 000 40 40 70,fictional
+Nathalie Pirard,DSO dispatcher Luxembourg,DSO,ORES,nathalie.pirard@ores.example,+32 000 41 77 33,fictional
+Olivier Close,DSO dispatcher Liège,DSO,RESA,olivier.close@resa.example,+32 000 42 24 86,fictional
+Luc Weber,Control room operator,Neighbouring TSO,Creos Luxembourg,luc.weber@creos_luxembourg.example,+32 000 43 61 49,fictional
+TenneT NL control room,Operator on duty,Neighbouring TSO,TenneT,tennet.nl.control.room@tennet.example,+32 000 44 98 12,fictional
+RTE Lille dispatcher,Operator on duty,Neighbouring TSO,RTE,rte.lille.dispatcher@rte.example,+32 000 45 45 65,fictional
+KMI forecaster on duty,Meteorologist,KMI,KMI-IRM,kmi.forecaster.on.duty@kmi_irm.example,+32 000 46 82 28,fictional
+Plant manager Polaris Chemicals,Industrial grid user (fictional),Grid user,Polaris Chemicals Balen,plant.manager.polaris.chemicals@polaris_chemicals_balen.example,+32 000 47 29 81,fictional
+North Sea Wind Ops control,Offshore wind operator control room (fictional),Grid user,North Sea Wind Operations,north.sea.wind.ops.control@north_sea_wind_operations.example,+32 000 48 66 44,fictional
+Ruth Smets,Journalist,Press,Belga,ruth.smets@belga.example,+32 000 49 13 97,fictional
+Journalist De Dagelijkse Stroom,Journalist (fictional outlet),Press,De Dagelijkse Stroom,journalist.de.dagelijkse.stroom@de_dagelijkse_stroom.example,+32 000 50 50 60,fictional
+Pieter-Jan Dewitte,Elia liaison officer at NCCN,NCCN liaison,Elia,pieter.jan.dewitte@elia.example,+32 000 51 87 23,fictional
+Kevin Dupont SOC,SOC operator (security operations),SOC,Elia,kevin.dupont.soc@elia.example,+32 000 52 34 76,fictional

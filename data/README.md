@@ -1,33 +1,27 @@
-# SYN-2027-S2 — Transformer fire at a 380 kV substation, large outage and step-by-step restoration
+# Elia AI Hackathon 2026 — Challenge 3: Crisis Response Intelligence
+## Synthetic crisis dataset (for teams)
 
 [SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
 
-**Everything in this folder is synthetic.** People, phone numbers, e-mail addresses, customers, hospitals and news outlets are fictional. Public bodies (NCCN, FOD Economie, DSOs, Infrabel, fire and police zones, the Governor's crisis cell, neighbouring TSOs) are named for realism only — none of these messages were ever written by them. Station and line names come from the synthetic grid in `../grid/` and do not correspond to real Elia assets.
+This package contains three fully synthetic federal-level grid crises, a synthetic grid to put them on a map, and a cleaned sample from real crisis exercises. Use it to build and test your demonstrator.
 
-## Starting situation (Thursday 11 February 2027, 07:35)
+| Folder | Scenario | Date / time window | Items |
+|---|---|---|---|
+| `SYN-2027-S1_Winter_storm_icing` | Winter storm with offshore wind shutdown, iced 220 kV lines in the south, conductor on a motorway in the north, EMS failover, evening-peak adequacy | Tue 19 Jan 2027, 13:45–21:00 | ~490 |
+| `SYN-2027-S2_Substation_fire_380kV` | Transformer fire in a 380 kV substation, large outage in Brussels / Flemish Brabant / Hainaut, step-by-step restoration | Thu 11 Feb 2027, 07:35–13:00 | ~470 |
+| `SYN-2027-S3_Cyber_and_sabotage` | Cyber incident (office IT down, PV inverter vendor) combined with physical sabotage in the port of Antwerp, Hainaut and Liège | Thu 25 Feb 2027, 08:50–16:30 | ~450 |
 
-- Normal winter morning, morning peak building up (about 11.8 GW national load), dry weather, light easterly wind.
-- Maintenance is ongoing on the 380 kV circuits 380.231/232 Dilbeek - Sint-Pieters-Leeuw-West (both open).
-- At 07:38 the national dispatching receives a transformer alarm in a 380 kV substation. What follows is a large outage touching Brussels, Flemish Brabant and Hainaut, and a restoration that lasts until early afternoon.
-- The crisis runs from about 07:40 to 13:00.
+Each scenario folder has its own `README.md` with the starting situation and a description of every file type (EECOMM exports, logging workbook, Teams/WhatsApp/Jabber exports, e-mails, call notes, briefing transcripts, press, social media, NCCN forms, notes) and a fictional contact roster.
 
-## What you get
+## Grid (`grid/`)
 
-| Folder / file | What it is |
-|---|---|
-| `eecomm/` | Successive exports (PDF) of the central crisis tool EECOMM. Each cell overwrites its section, so every version is a snapshot. |
-| `logging/Crisis_Logging_*.xlsx` | Detailed logging workbook of the crisis cells and regional cells: one tab per incident, an `ACTIES` action list and an `overview`. Mixed time formats, NL/FR/EN, hidden rows and tab colours are part of the realism (blue = South, green = solved). |
-| `teams/*.json` | Teams channel exports (one file per channel). |
-| `whatsapp/*.txt` | WhatsApp group exports (Android format) with field staff and partners. |
-| `email/*.eml` | E-mails (open with any mail client or parse as RFC 822). |
-| `calls/*.txt` | Call notes written by secretaries during phone calls. |
-| `transcripts/*.txt` | Unedited speech-to-text transcripts of briefing rounds in the main crisis room. |
-| `press/` | Press releases (.docx, published or draft) and articles from fictional news outlets (.html). |
-| `social/` | Social media monitoring export (official and public posts) and the internal SMS broadcast log. |
-| `forms/` | Notification forms exchanged with NCCN (.docx). |
-| `notes/` | Whiteboard notes and exports of the synoptic post-its. |
-| `roster_crisis_contacts.csv` | Fictional contact list: who has which role, in which cell, for which organisation. |
+- `Belgium.geo.json` — the original synthetic network (Map2Grid, based on public OSM data).
+- `Belgium_synthetic_named.geo.json` — the same network with extra properties: station names derived from the nearest municipality (`display_name`, `station`), voltage, country and region on nodes; Elia-style circuit IDs (`circuit_id`, e.g. `220.142`; parallel circuits share a `circuit_group`, e.g. `150.157/158`), voltage, length and end-station names on branches.
+- `stations.csv`, `circuits.csv` — the same information as tables.
 
-Every message carries a time (Europe/Brussels, CET) and a sender. Use `roster_crisis_contacts.csv` to resolve sender names to roles and cells. Locations can be placed on the map with `../grid/stations.csv`, `../grid/circuits.csv` and `../grid/Belgium_synthetic_named.geo.json` (station names and line numbers such as `220.142` are in the GeoJSON properties).
+All names in the messages (e.g. "Bastogne 220 kV", "380.141 Nevele - Waarschoot") can be resolved with these files. **Names and circuit numbers are synthetic** and do not correspond to real Elia assets; some substations near the border carry the name of the nearest French or Dutch town.
 
-Expect what you would see in a real crisis: duplicates, different languages for the same fact, figures that are corrected later, partners who are not told everything, and contradictions. An answer key exists, but it is held by the jury.
+## Rules
+
+- Everything is synthetic or anonymised. People, phone numbers (+32 000 …), e-mail addresses (`*.example`), companies, hospitals, activists and news outlets are fictional. Public bodies are named for realism only.
+- The answer key (planted conflicts, outdated partners, false alarms) is held by the jury.

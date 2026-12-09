@@ -1,0 +1,11 @@
+25/02/2027, 00:00 - Messages and calls are end-to-end encrypted. [SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+25/02/2027, 10:54 - Crisis secretary created group "DSO liaison"
+25/02/2027, 10:54 - Tine Wouters: Fluvius: Zwijndrecht-Kanaal weg, ca. 6.000 klanten + Scheldechem.
+25/02/2027, 12:40 - Tine Wouters: Fluvius ziet massale uitval PV in Antwerpen en Limburg. Iets van jullie?
+25/02/2027, 12:41 - Grégory Hanquet: ORES voit la même chose. Les onduleurs SunLink se déconnectent.
+25/02/2027, 12:58 - Ines Ferreira: All DSOs: please block automatic PV reconnection on your side until further notice (Elia decision 12:50).
+25/02/2027, 13:02 - Céline Thonon: RESA: bloqué. Aussi: coups de feu entendus à Seraing près d'un poste Elia, on vous appelle.
+25/02/2027, 13:54 - Tine Wouters: Fluvius: alle klanten Zwijndrecht terug.
+25/02/2027, 14:35 - Tine Wouters: PV blijft geblokkeerd bij ons, klopt dat nog? Klanten klagen.
+25/02/2027, 14:55 - Ines Ferreira: Sorry for the delay: since 14:10 staged reconnection allowed, 10% per 15 min.
+25/02/2027, 14:58 - Grégory Hanquet: ORES: on lance la reconnexion par paliers.

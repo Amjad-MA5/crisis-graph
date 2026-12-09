@@ -1,0 +1,8 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+CALL NOTE  —  2027-02-25 15:05
+From: TenneT NL control room (Operator on duty, TenneT)
+To:   Olivier Jacquet (CCP lead (Transmission), Elia)
+Medium: phone
+Logged by: Ines Ferreira
+------------------------------------------------------------
+TenneT asks whether SunLink inverters in NL may be affected. CCP: contact your national CSIRT; vendor disabled cloud channel 13:20.

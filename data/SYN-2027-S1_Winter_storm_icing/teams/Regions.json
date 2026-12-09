@@ -1,0 +1,148 @@
+{
+ "label": "[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]",
+ "team": "All crisis teams Emergency Plan",
+ "channel": "SYN-2027-S1 - Regions",
+ "exportedBy": "Crisis secretary",
+ "messages": [
+  {
+   "id": "180036450000001",
+   "createdDateTime": "2027-01-19T14:15:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "CC Noord bemand. Wind kust 95 km/u, geen incidenten tot nu."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036456000002",
+   "createdDateTime": "2027-01-19T14:16:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Julien Lambotte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "CC Sud en place. Pluie verglaçante dans les Ardennes depuis 13h30."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036882000003",
+   "createdDateTime": "2027-01-19T15:27:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Amélie Masson"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Routes très glissantes, N4 et E411. Les patrouilles mettent 2x plus de temps."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037038000004",
+   "createdDateTime": "2027-01-19T15:53:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Dries Martens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Foutlokalisatie 380.141: 7,9 km van Nevele."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037140000005",
+   "createdDateTime": "2027-01-19T16:10:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Dries Martens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Correctie: patrouilleur zegt 1,8 km van Nevele, aan E40. Fault locator zat ernaast."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037242000006",
+   "createdDateTime": "2027-01-19T16:27:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Amélie Masson"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Sous-station Bastogne-Sud: aucun souci, en service normal. Seul Bastogne 220 (principal) est gelé."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037434000007",
+   "createdDateTime": "2027-01-19T16:59:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Dries Martens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Schakelagenten onderweg naar Zomergem en Temse. Zuienkerke: SA staat vast op A11."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037662000008",
+   "createdDateTime": "2027-01-19T17:37:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Amélie Masson"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Accès La Roche difficile, 25 cm de neige."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037842000009",
+   "createdDateTime": "2027-01-19T18:07:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Dries Martens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Zuienkerke-Oost nu bemand."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038346000010",
+   "createdDateTime": "2027-01-19T19:31:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Amélie Masson"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Risque de regel cette nuit, technicien reste à Bastogne."
+   },
+   "importance": "normal"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+CALL NOTE  —  2027-02-25 12:40
+From: TenneT NL control room (Operator on duty, TenneT)
+To:   Hans Verlinden (NCC shift lead (national dispatching), Elia)
+Medium: phone
+Logged by: Ines Ferreira
+------------------------------------------------------------
+TenneT sees frequency dip 49.86 Hz, asks cause. NCC: sudden PV loss approx. 1.1 GW in BE, under investigation.

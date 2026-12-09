@@ -1,0 +1,16 @@
+19/01/2027, 00:00 - Messages and calls are end-to-end encrypted. [SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+19/01/2027, 15:10 - Crisis secretary created group "Woordvoerders"
+19/01/2027, 15:10 - Bram Hendrickx: Belga Engelstalige desk heeft 2,8 GW gekregen om 15u02. Zal ik bellen?
+19/01/2027, 15:12 - Laure Dethier: Yes, call them and give 1.9.
+19/01/2027, 15:30 - Bram Hendrickx: Belga EN gebeld, ze passen aan in hun volgende update.
+19/01/2027, 16:42 - Camille Renard: La RTBF régionale demande pour Herstal et Bastogne. Je réponds en réactif.
+19/01/2027, 16:54 - Bram Hendrickx: Ik heb van Fluvius 83.000 gehoord, Jolien in de log 38.000. Wie heeft gelijk?
+19/01/2027, 16:56 - Laure Dethier: Don't use any number until confirmed in writing by Fluvius.
+19/01/2027, 17:21 - Bram Hendrickx: De Dagelijkse Stroom zet 83.000 online "volgens Elia". Wij hebben dat niet gezegd.
+19/01/2027, 17:23 - Laure Dethier: Call them, give 38,000 (Fluvius written figure in DSO WhatsApp 16:43).
+19/01/2027, 17:52 - Camille Renard: Pour info: rumeur sur les réseaux d'une explosion à Herstal. Démenti publié 17h14.
+19/01/2027, 18:10 - Camille Renard: L'Écho de l'Ardenne veut savoir si délestage. Dit non.
+19/01/2027, 18:38 - Bram Hendrickx: VRT-journaal 19u wil live-interview over de avondpiek. Wie gaat?
+19/01/2027, 18:40 - Laure Dethier: Bram goes. Key messages: thank you for limiting use, no load shedding, Kempen almost all back.
+19/01/2027, 19:24 - Camille Renard: Le communiqué 19h00 disait Arlon-Bastogne hors service, c'est corrigé en v2. Rien n'est parti.
+19/01/2027, 20:25 - Bram Hendrickx: Final persbericht NL klaar voor 20u30.

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "crisisgraph/answer_key/schema.json",
+  "title": "CrisisGraph answer key",
+  "description": "Planted variations in a synthetic crisis scenario, and traps that must NOT be flagged. Evidence points at MessageEvent ids produced by crisisgraph.ingest, so every item is traceable to a file and line, row or page.",
+  "type": "object",
+  "required": ["scenario", "key_version", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "scenario": {"type": "string", "description": "Scenario id, e.g. SYN-2027-S2"},
+    "key_version": {"type": "string"},
+    "authored_by": {"type": "string"},
+    "note": {"type": "string"},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/item"}}
+  },
+  "$defs": {
+    "time": {"type": "string", "format": "date-time", "description": "ISO 8601 with UTC offset"},
+    "item": {
+      "type": "object",
+      "required": ["id", "type", "severity", "expect_flag", "title", "entity", "property", "detectable_from", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Z][0-9]{2}[a-z]?$"},
+        "type": {
+          "enum": [
+            "stale_recipient", "superseded_figure", "superseded_forecast", "entity_confusion",
+            "authority_conflict", "garbled_relay", "stale_snapshot", "snapshot_regression",
+            "stale_action_status", "anachronism", "premature_claim",
+            "benign_time_jitter", "benign_progress", "benign_state_change", "benign_forecast_met"
+          ],
+          "description": "benign_* types are traps: normal crisis behaviour the tool must not flag."
+        },
+        "severity": {"enum": ["safety", "high", "medium", "low", "none"]},
+        "expect_flag": {"type": "boolean", "description": "true = the tool should raise it; false = flagging it is a false alarm"},
+        "key_confidence": {"enum": ["high", "medium", "low"], "description": "How sure we are that this is a planted variation (for keys written from someone else's data)"},
+        "title": {"type": "string"},
+        "entity": {"type": "string", "description": "What it is about: an asset, incident, area, critical site or action"},
+        "property": {"type": "string", "description": "Which property of the entity, e.g. energised, customers_affected, status"},
+        "description": {"type": "string"},
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {"description": "The correct value or state"},
+            "authority": {"type": "string", "description": "Whose word settles it"},
+            "rationale": {"type": "string"}
+          }
+        },
+        "early_warning_from": {"$ref": "#/$defs/time", "description": "When a plan or forecast already allowed a warning"},
+        "detectable_from": {"$ref": "#/$defs/time", "description": "First moment the tool could know"},
+        "resolved_at": {"oneOf": [{"$ref": "#/$defs/time"}, {"type": "null"}], "description": "When it was resolved in the scenario; null if never"},
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["event", "role"],
+            "additionalProperties": false,
+            "properties": {
+              "event": {"type": "string", "description": "MessageEvent id from crisisgraph.ingest"},
+              "role": {"enum": ["outdated", "current", "correction", "question", "context", "derived"],
+                       "description": "derived = a copy of an outdated claim made by another party"}
+            }
+          }
+        },
+        "should_inform": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["party", "by"],
+            "additionalProperties": false,
+            "properties": {
+              "party": {"type": "string", "description": "Roster name or organisation"},
+              "by": {"$ref": "#/$defs/time"},
+              "informed_at": {"oneOf": [{"$ref": "#/$defs/time"}, {"type": "null"}]},
+              "via": {"type": ["string", "null"], "description": "MessageEvent id of the message that informed them"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

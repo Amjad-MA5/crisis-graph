@@ -1,0 +1,8 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+CALL NOTE  —  2027-01-19 14:23
+From: North Sea Wind Ops control (Offshore wind operator control room (fictional), North Sea Wind Operations)
+To:   Thomas Lemaire (CCP lead (Transmission), Elia)
+Medium: phone
+Logged by: Nadia Bouhali
+------------------------------------------------------------
+Offshore control: all farms going into high-wind shutdown progressively. "Whole fleet" will be affected. Installed capacity 2.8 GW mentioned. No restart before wind drops below 25 m/s, earliest 19:00.

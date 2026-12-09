@@ -1,0 +1,17 @@
+From: Ruben Cools <ruben.cools@elia.example>
+To: Arnaud Wauters <arnaud.wauters@elia.example>,
+ Thomas Lemaire <thomas.lemaire@elia.example>
+Subject: [EXERCISE] EMS incident - cooling failure data room
+Date: Tue, 19 Jan 2027 16:30:00 +0100
+X-Synthetic-Data: [SYNTHETIC =?utf-8?b?4oCT?= EXERCISE // OEFENING //
+ EXERCICE]
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Main EMS servers shut down automatically at 16:04 due to cooling failure in d=
+ata room A. Switch-over to back-up EMS started 16:05, expected usable ~16:45 =
+after tests. Main restore requires cooling repair + ~6h.
+
+--
+[SYNTHETIC =E2=80=93 EXERCISE // OEFENING // EXERCICE]

@@ -1,0 +1,890 @@
+{
+ "label": "[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]",
+ "team": "All crisis teams Emergency Plan",
+ "channel": "SYN-2027-S1 - General",
+ "exportedBy": "Crisis secretary",
+ "messages": [
+  {
+   "id": "180036276000001",
+   "createdDateTime": "2027-01-19T13:46:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Hilde Vanroose"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Crisis channel SYN-2027-S1 created. Storm Aurel: KMI code orange wind (coast) from 14:00 and code orange freezing rain/wet snow (Ardennes, Luxembourg) from 14:00. All cells activated 14:00."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036294000002",
+   "createdDateTime": "2027-01-19T13:49:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Nadia Bouhali"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Logging file is in Files tab of this channel. Please one tab per incident, regional cells too."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036348000003",
+   "createdDateTime": "2027-01-19T13:58:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Situation at start: load 12.1 GW, offshore 2.3 GW, imports 1.2 GW. Evening peak forecast 13.9 GW (cold, -4°C Brussels)."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036396000004",
+   "createdDateTime": "2027-01-19T14:06:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Offshore farms starting high-wind shutdown. Expect strong drop next 30-45 min."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036432000005",
+   "createdDateTime": "2027-01-19T14:12:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "CCI: all planned works postponed. Asking regions which elements in maintenance can come back."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036510000006",
+   "createdDateTime": "2027-01-19T14:25:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!Offshore loss expected 2.8 GW. Imports requested from TenneT and RTE."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180036522000007",
+   "createdDateTime": "2027-01-19T14:27:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Laure Dethier"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Noted 2.8 GW for the holding statement."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036594000008",
+   "createdDateTime": "2027-01-19T14:39:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Julien Lambotte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "220.142 Arlon-Bastogne a déclenché et réenclenché OK. On surveille, risque de galop des conducteurs."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036642000009",
+   "createdDateTime": "2027-01-19T14:47:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "TenneT offers 900 MW extra BE-NL until 22:00. RTE 600 MW until 20:00."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036672000010",
+   "createdDateTime": "2027-01-19T14:52:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Sofie De Wulf"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Offshore injection now stable. Will confirm exact figure after check with operator."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036750000011",
+   "createdDateTime": "2027-01-19T15:05:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Sofie De Wulf"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!CORRECTION: offshore loss is 1.9 GW, not 2.8 GW. 2.8 GW is installed capacity, not what we lost. Please update everywhere."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180036756000012",
+   "createdDateTime": "2027-01-19T15:06:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Thanks Sofie. 1.9 GW is the figure."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036798000013",
+   "createdDateTime": "2027-01-19T15:13:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Julien Lambotte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!220.142 ET 220.143 déclenchés, réenclenchement échoué. Sud-Luxembourg en N-0."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180036810000014",
+   "createdDateTime": "2027-01-19T15:15:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "South Luxembourg on N-0 via 220.149/150. Next N-1 = region on 0 kV. Priority 1: get one Arlon-Bastogne circuit back."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036876000015",
+   "createdDateTime": "2027-01-19T15:26:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Julien Lambotte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Bastogne 220 kV: sectionneurs gelés, pas de manoeuvre possible à distance. Technicien en route."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036918000016",
+   "createdDateTime": "2027-01-19T15:33:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "CCI organising heat guns + generator for Bastogne. Will confirm ETA."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036936000017",
+   "createdDateTime": "2027-01-19T15:36:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Laure Dethier"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NL press release published (1.900 MW). FR follows."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036978000018",
+   "createdDateTime": "2027-01-19T15:43:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Julien Lambotte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "220.135 Bastogne-La Roche aussi déclenché, WI échoué."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037026000019",
+   "createdDateTime": "2027-01-19T15:51:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!380.141 Nevele-Waarschoot uit, mislukte WI. Patrouille vertrekt."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180037074000020",
+   "createdDateTime": "2027-01-19T15:59:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Politie meldt kabel op de E40 richting Brugge thv Nevele, voertuig geraakt, brand. Brandweer onderweg."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037086000021",
+   "createdDateTime": "2027-01-19T16:01:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Hilde Vanroose"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Fire on E40 under our line: CCI please be single point of contact for fire brigade + police. Safety first."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037116000022",
+   "createdDateTime": "2027-01-19T16:06:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Arnaud Wauters"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!Main EMS lost (cooling failure in data room). Switching to back-up EMS. AGC off, manual balancing. Regions: expect delays on remote control."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180037134000023",
+   "createdDateTime": "2027-01-19T16:09:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Patrouilleur bevestigt: geleider op de grond aan E40-kruising, 1,8 km van Nevele."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037146000024",
+   "createdDateTime": "2027-01-19T16:11:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Fire brigade informed: line open, not earthed yet, keep 30 m. Earthing team being sent."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037170000025",
+   "createdDateTime": "2027-01-19T16:15:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Kevin Dupont"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "SOC: camera at Balen-Noord shows no intrusion, damage seems weather-related only."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037206000026",
+   "createdDateTime": "2027-01-19T16:21:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Kempen: 150.157 Dessel-Zuid - Balen-Noord uit."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037230000027",
+   "createdDateTime": "2027-01-19T16:25:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!150.158 ook uit -> Balen-Noord spanningsloos. Fluvius meldt MS-posten Mol, Balen, Dessel zonder spanning."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180037248000028",
+   "createdDateTime": "2027-01-19T16:28:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Balen load ~45 MW lost. Polaris Chemicals Balen without supply, on diesel."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037266000029",
+   "createdDateTime": "2027-01-19T16:31:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Julien Lambotte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "380.345 Huy-Trois-Ponts déclenché (givre). 380.346 tient."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037284000030",
+   "createdDateTime": "2027-01-19T16:34:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Ardennes now on a single 380 kV circuit. Monitoring 380.346."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037350000031",
+   "createdDateTime": "2027-01-19T16:45:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Fluvius: ca. 38.000 klanten zonder stroom in Kempen."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037356000032",
+   "createdDateTime": "2027-01-19T16:46:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Mathieu Collard"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "220.135 tripped at 16:42, tower damage suspected."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037410000033",
+   "createdDateTime": "2027-01-19T16:55:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Hilde Vanroose"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Situation is federal-scale now (north + south + EMS). CCC notifies NCCN. Briefing main room 17:00."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037422000034",
+   "createdDateTime": "2027-01-19T16:57:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Sofie De Wulf"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Peak analysis: without extra measures shortfall 500-700 MW at 18:15. With TenneT+RTE margin ~200 MW short."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037428000035",
+   "createdDateTime": "2027-01-19T16:58:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "380.141 geaard aan beide kanten. Brandweer mag blussen."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037476000036",
+   "createdDateTime": "2027-01-19T17:06:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Julien Lambotte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!Herstal-Zoning 150: jeu de barres 1 déclenché, fumée dans le bâtiment GIS. Pompiers appelés."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180037512000037",
+   "createdDateTime": "2027-01-19T17:12:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Evening peak: shortfall up to 700 MW between 18:00 and 19:00 if no extra import. Preparing options."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037566000038",
+   "createdDateTime": "2027-01-19T17:21:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!Decision CM/CCP: PREPARE load-shedding tranches 7 and 8 — NOT activated. Call to reduce consumption via NCCN/FOD."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180037578000039",
+   "createdDateTime": "2027-01-19T17:23:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Hilde Vanroose"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Confirmed. Nobody communicates \"load shedding activated\". It is prepared only."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037626000040",
+   "createdDateTime": "2027-01-19T17:31:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Julien Lambotte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Bastogne: 2 canons à chaleur des pompiers en service. Camion Namur toujours bloqué E411."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037644000041",
+   "createdDateTime": "2027-01-19T17:34:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Wegpolitie vraagt of we de E40 al kunnen vrijgeven. Nee, eerst blussen en geleider weg."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037686000042",
+   "createdDateTime": "2027-01-19T17:41:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Ruben Cools"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!GO: back-up EMS usable by dispatchers."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180037710000043",
+   "createdDateTime": "2027-01-19T17:45:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Arnaud Wauters"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "AGC back on (back-up EMS). aFRR restarted."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037746000044",
+   "createdDateTime": "2027-01-19T17:51:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Julien Lambotte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Herstal: défaut TP du couplage, pas de fuite SF6. JDB 2 ok."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037812000045",
+   "createdDateTime": "2027-01-19T18:02:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Polaris Chemicals: diesel autonomie 6u, geen veiligheidsrisico."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037836000046",
+   "createdDateTime": "2027-01-19T18:06:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Brand E40 geblust (18u07 volgens OVD)."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037896000047",
+   "createdDateTime": "2027-01-19T18:16:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Imports 3.1 GW + demand response 350 MW. Margin restored for the peak. Tranches stay prepared until 20:00."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037926000048",
+   "createdDateTime": "2027-01-19T18:21:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Julien Lambotte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Bastogne: sectionneurs dégelés. On prépare la remise du 220.142."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037986000049",
+   "createdDateTime": "2027-01-19T18:31:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Fluvius: nog ca. 21.000 klanten zonder stroom."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038016000050",
+   "createdDateTime": "2027-01-19T18:36:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Sofie De Wulf"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Load at 18:30: 13.4 GW, lower than forecast thanks to the call. Margin ~600 MW."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038046000051",
+   "createdDateTime": "2027-01-19T18:41:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Julien Lambotte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Herstal: tous les départs remis via JDB 2."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038100000052",
+   "createdDateTime": "2027-01-19T18:50:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Julien Lambotte"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "!220.142 remis en service 18h48. 220.143 reste hors service (entretoises cassées)."
+   },
+   "importance": "high"
+  },
+  {
+   "id": "180038118000053",
+   "createdDateTime": "2027-01-19T18:53:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "150.158 terug in dienst, Balen-Noord onder spanning."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038124000054",
+   "createdDateTime": "2027-01-19T18:54:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Good news x2. South Luxembourg back to partial N-1. Balen back on N-0."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038196000055",
+   "createdDateTime": "2027-01-19T19:06:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Fluvius: alle klanten Kempen terug gevoed (19u02)."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038238000056",
+   "createdDateTime": "2027-01-19T19:13:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "E40: contractor ETA 19:30, then ~40 min work. One lane maybe around 20:00-20:30."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038286000057",
+   "createdDateTime": "2027-01-19T19:21:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Offshore restarting, +450 MW."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038436000058",
+   "createdDateTime": "2027-01-19T19:46:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Evening peak passed. No load shedding was needed. Tranches released at 20:30 unless objection."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038490000059",
+   "createdDateTime": "2027-01-19T19:55:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Ruben Cools"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Main EMS: restore procedure starts 22:00, back-up stays in use overnight."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038616000060",
+   "createdDateTime": "2027-01-19T20:16:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Geleider van de E40 verwijderd. Wachten op wegpolitie voor vrijgave rijstrook."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038700000061",
+   "createdDateTime": "2027-01-19T20:30:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Tranches 7 and 8 released. Regions please inform DSOs."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038766000062",
+   "createdDateTime": "2027-01-19T20:41:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Stijn Goossens"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "E40: 1 rijstrook terug open (20u40). Volledige vrijgave morgenochtend."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038802000063",
+   "createdDateTime": "2027-01-19T20:47:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Hilde Vanroose"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Thanks all. Handover to night shift at 21:00. Secretaries: handover note by 20:55 please."
+   },
+   "importance": "normal"
+  }
+ ]
+}

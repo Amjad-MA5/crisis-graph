@@ -1,0 +1,8 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+CALL NOTE  —  2027-01-19 19:52
+From: Luc Weber (Control room operator, Creos Luxembourg)
+To:   Amélie Masson (Regional dispatcher South, Elia)
+Medium: phone
+Logged by: Amélie Masson
+------------------------------------------------------------
+Creos acknowledges 220.142 back. Asks for an estimate for 220.143. Answer: min 24h.

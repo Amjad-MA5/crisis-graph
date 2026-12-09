@@ -1,0 +1,8 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+CALL NOTE  —  2027-02-25 12:42
+From: SunLink support desk (PV inverter cloud vendor support (fictional company), SunLink Energy)
+To:   Elke Vermeersch (CISO on duty (cyber), Elia)
+Medium: phone
+Logged by: Ines Ferreira
+------------------------------------------------------------
+SunLink: unauthorised "remote shutdown" command sent from their cloud at 12:37. They will disable the command channel.

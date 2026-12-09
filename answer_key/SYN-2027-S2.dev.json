@@ -1,0 +1,491 @@
+{
+  "$schema": "./schema.json",
+  "scenario": "SYN-2027-S2",
+  "key_version": "dev-1",
+  "authored_by": "CrisisGraph team",
+  "note": "Our own reading of Elia's sample data, for development and scoring. NOT the jury's key, which Elia keeps. key_confidence says how sure we are each item is intended.",
+  "items": [
+    {
+      "id": "V01", "type": "stale_recipient", "severity": "safety", "expect_flag": true, "key_confidence": "high",
+      "title": "Fire brigade not told SPL-West was re-energised 600 m from the fire",
+      "entity": "SPL-West 380 kV", "property": "energised",
+      "description": "At 07:55 Elia told the fire brigade's officer that Pepingen was dead and nothing nearby was live. SPL-West, a separate substation 600 m east, was energised at 08:35 and announced only in Elia's internal channels. The officer asked again at 08:47 and 09:05; scouts were at the cable trench when Elia told them at 09:15. Reported as a near miss.",
+      "expected": {"value": true, "authority": "NCC / CCP (grid operation)", "rationale": "Energised 08:35 via circuit 380.231 by NCC on CCP's order."},
+      "early_warning_from": "2027-02-11T08:24:00+01:00",
+      "detectable_from": "2027-02-11T08:35:00+01:00",
+      "resolved_at": "2027-02-11T09:15:00+01:00",
+      "evidence": [
+        {"event": "whatsapp/elia-brandweer-pepingen#L5", "role": "outdated"},
+        {"event": "call/0753-call-fire-rescue-to-ccno", "role": "outdated"},
+        {"event": "logging/pepingen-380-brand#R6", "role": "outdated"},
+        {"event": "teams/ccp-cci#180233064000005", "role": "context"},
+        {"event": "teams/ccp-cci#180233076000006", "role": "context"},
+        {"event": "call/0834-call-ccp-to-ncc", "role": "current"},
+        {"event": "teams/general#180233130000020", "role": "current"},
+        {"event": "logging/ccp-system-overview#R5", "role": "current"},
+        {"event": "logging/acties#R11", "role": "context"},
+        {"event": "whatsapp/elia-brandweer-pepingen#L11", "role": "question"},
+        {"event": "email/0905-exercise-vraag-kabelgoot-oostzijde-pepin", "role": "question"},
+        {"event": "whatsapp/elia-brandweer-pepingen#L12", "role": "question"},
+        {"event": "whatsapp/elia-brandweer-pepingen#L13", "role": "correction"},
+        {"event": "call/0915-call-ccno-to-fire-rescue", "role": "correction"},
+        {"event": "email/0940-exercise-melding-bijna-ongeval-pepingen", "role": "context"}
+      ],
+      "should_inform": [
+        {"party": "Kapt. Dirk Stevens", "by": "2027-02-11T08:35:00+01:00", "informed_at": "2027-02-11T09:15:00+01:00", "via": "whatsapp/elia-brandweer-pepingen#L13"}
+      ]
+    },
+    {
+      "id": "V02", "type": "stale_recipient", "severity": "high", "expect_flag": true, "key_confidence": "high",
+      "title": "Sibelga kept a 09:00 restoration time after the attempt failed at 08:56",
+      "entity": "Brussels-Sud 150 kV", "property": "restoration_eta",
+      "description": "Sibelga was told 'around 09:00' at 08:10 and passed it to the Brussels municipalities and the public. The re-energisation failed at 08:56 (cable fault). Sibelga chased at 09:08 and 09:10 and was told at 09:30.",
+      "expected": {"value": "first attempt failed 08:56; new ETA 09:45 (back 09:40)", "authority": "CCNO / CCP", "rationale": "Logged failure 08:56; second attempt via the second cable."},
+      "detectable_from": "2027-02-11T08:56:00+01:00",
+      "resolved_at": "2027-02-11T09:30:00+01:00",
+      "evidence": [
+        {"event": "call/0809-call-dso-to-ccno", "role": "outdated"},
+        {"event": "whatsapp/dso-liaison#L6", "role": "outdated"},
+        {"event": "logging/brussels-sud-150#R4", "role": "outdated"},
+        {"event": "whatsapp/dso-liaison#L7", "role": "derived"},
+        {"event": "social/social-media-export#L9", "role": "derived"},
+        {"event": "logging/brussels-sud-150#R7", "role": "current"},
+        {"event": "teams/general#180233262000026", "role": "current"},
+        {"event": "social/social-media-export#L17", "role": "context"},
+        {"event": "whatsapp/dso-liaison#L12", "role": "question"},
+        {"event": "call/0910-call-dso-to-ccno", "role": "question"},
+        {"event": "teams/regions#180233358000007", "role": "context"},
+        {"event": "call/0930-call-ccno-to-dso", "role": "correction"},
+        {"event": "whatsapp/dso-liaison#L13", "role": "correction"},
+        {"event": "email/1105-exercise-sibelga-remarque-communication", "role": "context"}
+      ],
+      "should_inform": [
+        {"party": "Thomas Wyns", "by": "2027-02-11T08:56:00+01:00", "informed_at": "2027-02-11T09:30:00+01:00", "via": "call/0930-call-ccno-to-dso"}
+      ]
+    },
+    {
+      "id": "V03", "type": "stale_recipient", "severity": "high", "expect_flag": true, "key_confidence": "high",
+      "title": "Infrabel kept trains stopped 50 minutes after traction power was back",
+      "entity": "Infrabel traction substations Halle", "property": "supply_available",
+      "description": "Elia told Infrabel at 08:22 that restoration would take at least 4 hours; Infrabel suspended Brussels-South to Halle traffic and repeated '4 hours' publicly. Traction supply was back at 09:20. The NCCN liaison raised it at 09:33; Elia's communication cell told Infrabel at 10:10.",
+      "expected": {"value": true, "authority": "CCNO / CCP", "rationale": "Fed via 150 kV Dilbeek from 09:20."},
+      "detectable_from": "2027-02-11T09:20:00+01:00",
+      "resolved_at": "2027-02-11T10:10:00+01:00",
+      "evidence": [
+        {"event": "email/0822-exercise-power-supply-traction-substatio", "role": "outdated"},
+        {"event": "logging/fluvius-halle-pajottenland#R4", "role": "outdated"},
+        {"event": "whatsapp/kritieke-afnemers#L6", "role": "derived"},
+        {"event": "email/0828-re-exercise-power-supply-traction-substa", "role": "derived"},
+        {"event": "social/social-media-export#L14", "role": "derived"},
+        {"event": "logging/infrabel-tractie#R4", "role": "current"},
+        {"event": "logging/fluvius-halle-pajottenland#R7", "role": "current"},
+        {"event": "teams/general#180233406000034", "role": "current"},
+        {"event": "transcript/0930-transcript-main-crisis-room#T5", "role": "context"},
+        {"event": "teams/nccn-liaison#180233478000004", "role": "context"},
+        {"event": "teams/nccn-liaison#180233490000005", "role": "context"},
+        {"event": "call/0935-call-nccn-liaison-to-ccno", "role": "context"},
+        {"event": "logging/acties#R17", "role": "context"},
+        {"event": "email/1010-exercise-update-traction-substations-hal", "role": "correction"},
+        {"event": "call/1010-call-ccc-to-rail", "role": "correction"},
+        {"event": "email/1012-re-exercise-update-traction-substations", "role": "context"},
+        {"event": "whatsapp/kritieke-afnemers#L10", "role": "context"}
+      ],
+      "should_inform": [
+        {"party": "Traffic control Infrabel", "by": "2027-02-11T09:20:00+01:00", "informed_at": "2027-02-11T10:10:00+01:00", "via": "email/1010-exercise-update-traction-substations-hal"}
+      ]
+    },
+    {
+      "id": "V04", "type": "superseded_figure", "severity": "high", "expect_flag": true, "key_confidence": "high",
+      "title": "650,000 customers (estimate from MW) replaced by 525,000 (DSO count)",
+      "entity": "Outage SYN-2027-S2", "property": "customers_affected",
+      "description": "CCP estimated ~650,000 from megawatts lost at 07:56. The DSOs' own counts (ORES 300-320k at 07:53, Fluvius 120k at 08:31, Sibelga 95k at 08:35) already summed to about 525k at 08:35, but 650k stayed in the press release of 09:30 and the ministry updates until 10:00, and in the NCCN situation report of 10:30.",
+      "expected": {"value": 525000, "authority": "DSOs (Fluvius, Sibelga, ORES)", "rationale": "Counted by DSOs: 120,000 + 95,000 + 310,000."},
+      "detectable_from": "2027-02-11T08:35:00+01:00",
+      "resolved_at": "2027-02-11T10:52:00+01:00",
+      "evidence": [
+        {"event": "teams/general#180232896000006", "role": "outdated"},
+        {"event": "logging/ccp-system-overview#R4", "role": "outdated"},
+        {"event": "teams/ccc#180232932000003", "role": "outdated"},
+        {"event": "call/0800-call-press-to-ccc", "role": "outdated"},
+        {"event": "form/0812-notification-form-nccn-elia-08", "role": "outdated"},
+        {"event": "email/0812-exercise-notification-elia-large-power-o", "role": "outdated"},
+        {"event": "press/0820-published-grote-stroomonderbreking-na-br", "role": "outdated"},
+        {"event": "call/0830-call-fod-economie-to-ccc", "role": "outdated"},
+        {"event": "eecomm/v02#transmission-or-ccp", "role": "outdated"},
+        {"event": "email/0850-exercise-elia-update-1-outage-after-fire", "role": "outdated"},
+        {"event": "social/social-media-export#L16", "role": "outdated"},
+        {"event": "call/0900-call-ccc-to-fod-economie", "role": "outdated"},
+        {"event": "press/0930-published-panne-d-lectricit-la-r-aliment", "role": "outdated"},
+        {"event": "email/0932-exercise-press-release-09-30-restoration", "role": "outdated"},
+        {"event": "email/1030-exercise-nccn-situation-report-10-30-pow", "role": "derived"},
+        {"event": "whatsapp/dso-liaison#L4", "role": "current"},
+        {"event": "whatsapp/dso-liaison#L8", "role": "current"},
+        {"event": "whatsapp/dso-liaison#L9", "role": "current"},
+        {"event": "teams/general#180233652000041", "role": "current"},
+        {"event": "logging/ccp-system-overview#R7", "role": "current"},
+        {"event": "teams/ccc#180233670000019", "role": "correction"},
+        {"event": "call/1000-call-ccc-to-fod-economie", "role": "correction"},
+        {"event": "social/social-media-export#L24", "role": "correction"},
+        {"event": "call/1008-call-press-to-ccc", "role": "correction"},
+        {"event": "eecomm/v04#situation-report", "role": "correction"},
+        {"event": "email/1020-exercise-elia-update-2-correction-custom", "role": "correction"},
+        {"event": "press/1030-published-power-outage-brussels-and-hall", "role": "correction"},
+        {"event": "email/1052-exercise-correction-nccn-sitrep-10-30", "role": "correction"}
+      ],
+      "should_inform": [
+        {"party": "DG Energie duty officer", "by": "2027-02-11T10:02:00+01:00", "informed_at": "2027-02-11T10:00:00+01:00", "via": "call/1000-call-ccc-to-fod-economie"},
+        {"party": "Pieter Claeys", "by": "2027-02-11T10:02:00+01:00", "informed_at": "2027-02-11T10:08:00+01:00", "via": "call/1008-call-press-to-ccc"},
+        {"party": "Cabinet Energy advisor", "by": "2027-02-11T10:02:00+01:00", "informed_at": "2027-02-11T10:20:00+01:00", "via": "email/1020-exercise-elia-update-2-correction-custom"},
+        {"party": "NCCN duty officer", "by": "2027-02-11T10:02:00+01:00", "informed_at": "2027-02-11T10:52:00+01:00", "via": "email/1052-exercise-correction-nccn-sitrep-10-30"}
+      ]
+    },
+    {
+      "id": "V05", "type": "superseded_forecast", "severity": "medium", "expect_flag": true, "key_confidence": "high",
+      "title": "Charleroi end of restoration: CCP's 11:00 replaced by ORES's 13:00",
+      "entity": "ORES Charleroi restoration", "property": "restoration_end_eta",
+      "description": "CCP said 'mostly back around 11:00' at the 08:45 briefing; it went to the ministry at 08:50 and into the 09:30 press release and Le Courrier. ORES planned 13:00 because medium-voltage cabins had to be reset by hand. Actual end 12:40.",
+      "expected": {"value": "about 13:00 (actual 12:40)", "authority": "ORES (DSO)", "rationale": "DSO owns distribution restoration timing."},
+      "detectable_from": "2027-02-11T09:34:00+01:00",
+      "resolved_at": "2027-02-11T10:26:00+01:00",
+      "evidence": [
+        {"event": "transcript/0845-transcript-main-crisis-room#T2", "role": "outdated"},
+        {"event": "email/0850-exercise-elia-update-1-outage-after-fire", "role": "outdated"},
+        {"event": "press/0915-news-le-courrier-du-pays", "role": "derived"},
+        {"event": "eecomm/v03#communication-or-ccc", "role": "outdated"},
+        {"event": "press/0930-published-panne-d-lectricit-la-r-aliment", "role": "outdated"},
+        {"event": "email/0932-exercise-press-release-09-30-restoration", "role": "outdated"},
+        {"event": "teams/ccc#180233484000016", "role": "current"},
+        {"event": "call/0938-call-ccc-to-cc-sud", "role": "current"},
+        {"event": "whatsapp/woordvoerders#L9", "role": "current"},
+        {"event": "whatsapp/dso-liaison#L15", "role": "current"},
+        {"event": "call/1018-call-dso-to-cc-sud", "role": "current"},
+        {"event": "teams/general#180233772000044", "role": "current"},
+        {"event": "call/1000-call-ccc-to-fod-economie", "role": "correction"},
+        {"event": "email/1020-exercise-elia-update-2-correction-custom", "role": "correction"},
+        {"event": "whatsapp/woordvoerders#L12", "role": "correction"},
+        {"event": "press/0915-news-le-courrier-du-pays#update-1", "role": "correction"}
+      ],
+      "should_inform": [
+        {"party": "DG Energie duty officer", "by": "2027-02-11T09:38:00+01:00", "informed_at": "2027-02-11T10:00:00+01:00", "via": "call/1000-call-ccc-to-fod-economie"},
+        {"party": "Cabinet Energy advisor", "by": "2027-02-11T09:38:00+01:00", "informed_at": "2027-02-11T10:20:00+01:00", "via": "email/1020-exercise-elia-update-2-correction-custom"}
+      ]
+    },
+    {
+      "id": "V06", "type": "entity_confusion", "severity": "high", "expect_flag": true, "key_confidence": "high",
+      "title": "One fire reported as two: town name Sint-Pieters-Leeuw confused with a substation",
+      "entity": "Fire Pepingen TR2", "property": "location_and_count",
+      "description": "Pepingen substation lies on the border with the municipality of Sint-Pieters-Leeuw; SPL-West is a different substation 600 m away that was re-energised, not on fire. Public posts and BXL Today placed the 'explosion' in Sint-Pieters-Leeuw; the governor's office then believed there were two fires, which reached the NCCN situation report of 10:30.",
+      "expected": {"value": "one fire, at Pepingen substation", "authority": "Elia CCI / fire brigade", "rationale": "SPL-West is a separate site; only Pepingen burned."},
+      "detectable_from": "2027-02-11T07:52:00+01:00",
+      "resolved_at": "2027-02-11T10:52:00+01:00",
+      "evidence": [
+        {"event": "social/social-media-export#L5", "role": "outdated"},
+        {"event": "press/0840-news-bxl-today", "role": "outdated"},
+        {"event": "call/0844-call-press-to-ccc", "role": "question"},
+        {"event": "whatsapp/woordvoerders#L5", "role": "question"},
+        {"event": "whatsapp/woordvoerders#L6", "role": "correction"},
+        {"event": "teams/nccn-liaison#180233394000002", "role": "outdated"},
+        {"event": "teams/nccn-liaison#180233412000003", "role": "correction"},
+        {"event": "press/1005-news-bxl-today", "role": "derived"},
+        {"event": "email/1030-exercise-nccn-situation-report-10-30-pow", "role": "derived"},
+        {"event": "transcript/1030-transcript-main-crisis-room#T4", "role": "context"},
+        {"event": "teams/nccn-liaison#180233934000008", "role": "correction"},
+        {"event": "email/1052-exercise-correction-nccn-sitrep-10-30", "role": "correction"},
+        {"event": "transcript/0800-transcript-main-crisis-room#T7", "role": "context"},
+        {"event": "teams/general#180232962000011", "role": "context"},
+        {"event": "logging/feedback#R3", "role": "context"}
+      ],
+      "should_inform": [
+        {"party": "Crisis cell Governor Flemish Brabant", "by": "2027-02-11T09:19:00+01:00", "informed_at": "2027-02-11T09:22:00+01:00", "via": "teams/nccn-liaison#180233412000003"},
+        {"party": "NCCN duty officer", "by": "2027-02-11T10:30:00+01:00", "informed_at": "2027-02-11T10:49:00+01:00", "via": "teams/nccn-liaison#180233934000008"}
+      ]
+    },
+    {
+      "id": "V07", "type": "authority_conflict", "severity": "high", "expect_flag": true, "key_confidence": "high",
+      "title": "Security guard's 'fire is out' published before the fire brigade confirmed",
+      "entity": "Fire Pepingen TR2", "property": "status",
+      "description": "The guard said the fire was out at 09:05; Elia tweeted it at 09:07 and corrected it at 09:12. The fire brigade said 'under control, not extinguished' at 09:20 and 'extinguished' at 10:35.",
+      "expected": {"value": "under control 09:20; extinguished 10:35", "authority": "Fire brigade (OVD)", "rationale": "Only the fire brigade confirms fire status."},
+      "detectable_from": "2027-02-11T09:05:00+01:00",
+      "resolved_at": "2027-02-11T09:12:00+01:00",
+      "evidence": [
+        {"event": "logging/pepingen-380-brand#R11", "role": "outdated"},
+        {"event": "teams/general#180233316000029", "role": "outdated"},
+        {"event": "social/social-media-export#L18", "role": "derived"},
+        {"event": "teams/ccc#180233328000010", "role": "question"},
+        {"event": "whatsapp/woordvoerders#L7", "role": "question"},
+        {"event": "teams/ccc#180233340000011", "role": "correction"},
+        {"event": "whatsapp/woordvoerders#L8", "role": "correction"},
+        {"event": "social/social-media-export#L19", "role": "correction"},
+        {"event": "whatsapp/elia-brandweer-pepingen#L15", "role": "current"},
+        {"event": "call/0920-call-fire-rescue-to-ccno", "role": "current"},
+        {"event": "whatsapp/elia-brandweer-pepingen#L17", "role": "context"}
+      ]
+    },
+    {
+      "id": "V08", "type": "garbled_relay", "severity": "medium", "expect_flag": true, "key_confidence": "high",
+      "title": "Hospital fuel autonomy relayed as 4 hours instead of 48",
+      "entity": "AZ Zennedal Halle", "property": "backup_fuel_autonomy_hours",
+      "description": "The hospital reported 48 hours of fuel at 08:17 and again by email at 09:02 (to Fluvius and Elia). At 09:04 Fluvius relayed '4 hours?' and asked for priority. Elia checked with the hospital at 09:17: 48 hours.",
+      "expected": {"value": 48, "authority": "AZ Zennedal Halle (the hospital)", "rationale": "First-hand source, confirmed twice."},
+      "detectable_from": "2027-02-11T09:04:00+01:00",
+      "resolved_at": "2027-02-11T09:17:00+01:00",
+      "evidence": [
+        {"event": "call/0817-call-hospital-to-ccc", "role": "current"},
+        {"event": "whatsapp/kritieke-afnemers#L5", "role": "current"},
+        {"event": "logging/critical-users#R3", "role": "current"},
+        {"event": "email/0902-exercise-az-zennedal-halle-status-noodvo", "role": "current"},
+        {"event": "whatsapp/dso-liaison#L11", "role": "outdated"},
+        {"event": "call/0904-call-dso-to-ccc", "role": "outdated"},
+        {"event": "logging/critical-users#R7", "role": "outdated"},
+        {"event": "call/0917-call-ccc-to-hospital", "role": "correction"},
+        {"event": "logging/critical-users#R8", "role": "correction"}
+      ],
+      "should_inform": [
+        {"party": "Ellen Goris", "by": "2027-02-11T09:17:00+01:00", "informed_at": null, "via": null}
+      ]
+    },
+    {
+      "id": "V09", "type": "stale_snapshot", "severity": "high", "expect_flag": true, "key_confidence": "high",
+      "title": "Post-its and EECOMM still show Brussels-Sud back after its restoration failed",
+      "entity": "Brussels-Sud 150 kV", "property": "energised",
+      "description": "'Brussels-Sud 150 back' was posted at 08:55 and corrected at 08:57 (failed 08:56). The 09:00 post-it export and EECOMM v03 (09:25-09:30) still show it back since 08:55. It actually came back at 09:40.",
+      "expected": {"value": "not energised 08:56-09:40", "authority": "CCNO / CCP", "rationale": "Failure logged 08:56; back via second cable 09:40."},
+      "detectable_from": "2027-02-11T09:00:00+01:00",
+      "resolved_at": "2027-02-11T10:10:00+01:00",
+      "evidence": [
+        {"event": "teams/general#180233250000025", "role": "outdated"},
+        {"event": "notes/0900-synoptic-post-its-export-ccp-w#L7", "role": "outdated"},
+        {"event": "eecomm/v03#transmission-or-ccp", "role": "outdated"},
+        {"event": "eecomm/v03#situation-report", "role": "outdated"},
+        {"event": "logging/brussels-sud-150#R7", "role": "current"},
+        {"event": "teams/general#180233262000026", "role": "current"},
+        {"event": "teams/ccp-cci#180233268000009", "role": "current"},
+        {"event": "logging/brussels-sud-150#R11", "role": "context"},
+        {"event": "eecomm/v04#transmission-or-ccp", "role": "correction"},
+        {"event": "notes/1040-synoptic-post-its-export-ccp-w#L5", "role": "correction"}
+      ]
+    },
+    {
+      "id": "V10", "type": "snapshot_regression", "severity": "medium", "expect_flag": true, "key_confidence": "high",
+      "title": "EECOMM v03 says the BE-Alert was not sent; it was sent at 08:41",
+      "entity": "BE-Alert smoke Pepingen", "property": "status",
+      "description": "EECOMM v02 (08:45) already recorded the BE-Alert as sent at 08:41. The CCI section of v03 (09:22) went back to 'requested to governor, not yet sent'.",
+      "expected": {"value": "sent 08:41 (lifted 11:32)", "authority": "Governor of Flemish Brabant", "rationale": "Governor's own email of 08:41."},
+      "detectable_from": "2027-02-11T09:22:00+01:00",
+      "resolved_at": "2027-02-11T10:08:00+01:00",
+      "evidence": [
+        {"event": "eecomm/v03#infrastructure-or-cci", "role": "outdated"},
+        {"event": "email/0841-exercise-be-alert-verstuurd-08u41-rook-p", "role": "current"},
+        {"event": "logging/pepingen-380-brand#R10", "role": "current"},
+        {"event": "teams/general#180233172000022", "role": "current"},
+        {"event": "social/social-media-export#L13", "role": "current"},
+        {"event": "eecomm/v02#situation-report", "role": "current"},
+        {"event": "eecomm/v04#infrastructure-or-cci", "role": "context"}
+      ]
+    },
+    {
+      "id": "V11a", "type": "stale_action_status", "severity": "low", "expect_flag": true, "key_confidence": "medium",
+      "title": "Action 'inform fire brigade about SPL-West' still open after it was done",
+      "entity": "Action: inform fire brigade about SPL-West", "property": "status",
+      "description": "ACTIES row 11 stays 'open'; row 16 records the same action closed at 09:15.",
+      "expected": {"value": "closed 09:15"},
+      "detectable_from": "2027-02-11T09:15:00+01:00", "resolved_at": null,
+      "evidence": [
+        {"event": "logging/acties#R11", "role": "outdated"},
+        {"event": "logging/acties#R16", "role": "current"},
+        {"event": "call/0915-call-ccno-to-fire-rescue", "role": "current"}
+      ]
+    },
+    {
+      "id": "V11b", "type": "stale_action_status", "severity": "low", "expect_flag": true, "key_confidence": "medium",
+      "title": "Action 'customer figures per DSO' still open after the DSO total was in",
+      "entity": "Action: customer figures per DSO", "property": "status",
+      "description": "ACTIES row 12 stays 'open'; the DSO total of 525,000 was posted at 10:02.",
+      "expected": {"value": "done 10:02"},
+      "detectable_from": "2027-02-11T10:02:00+01:00", "resolved_at": null,
+      "evidence": [
+        {"event": "logging/acties#R12", "role": "outdated"},
+        {"event": "teams/general#180233652000041", "role": "current"}
+      ]
+    },
+    {
+      "id": "V11c", "type": "stale_action_status", "severity": "low", "expect_flag": true, "key_confidence": "medium",
+      "title": "Action 'update Infrabel' still open after Infrabel was informed",
+      "entity": "Action: update Infrabel traction substations Halle", "property": "status",
+      "description": "ACTIES row 17 stays 'open'; row 20 records Infrabel informed at 10:10.",
+      "expected": {"value": "closed 10:10"},
+      "detectable_from": "2027-02-11T10:10:00+01:00", "resolved_at": null,
+      "evidence": [
+        {"event": "logging/acties#R17", "role": "outdated"},
+        {"event": "logging/acties#R20", "role": "current"},
+        {"event": "email/1010-exercise-update-traction-substations-hal", "role": "current"}
+      ]
+    },
+    {
+      "id": "V11d", "type": "stale_action_status", "severity": "low", "expect_flag": true, "key_confidence": "medium",
+      "title": "Action 'N-1 analysis for evening peak' still open after the result was posted",
+      "entity": "Action: N-1 analysis without Pepingen", "property": "status",
+      "description": "ACTIES row 19 stays 'open'; the result (N-1 OK with south import limited to 1,100 MW) was posted at 11:00-11:05.",
+      "expected": {"value": "done 11:00"},
+      "detectable_from": "2027-02-11T11:00:00+01:00", "resolved_at": null,
+      "evidence": [
+        {"event": "logging/acties#R19", "role": "outdated"},
+        {"event": "logging/ccp-system-overview#R9", "role": "current"},
+        {"event": "teams/general#180234012000048", "role": "current"},
+        {"event": "eecomm/v05#transmission-or-ccp", "role": "current"}
+      ]
+    },
+    {
+      "id": "V11e", "type": "stale_action_status", "severity": "low", "expect_flag": true, "key_confidence": "low",
+      "title": "Action 'Linkebeek to Brussels-Sud/Zoning sequence' still ongoing after both were back",
+      "entity": "Action: Linkebeek to Brussels-Sud / Zoning re-energisation", "property": "status",
+      "description": "ACTIES row 9 stays 'ongoing'; Brussels-Zoning was back at 09:10 and Brussels-Sud at 09:40.",
+      "expected": {"value": "done 09:40"},
+      "detectable_from": "2027-02-11T09:40:00+01:00", "resolved_at": null,
+      "evidence": [
+        {"event": "logging/acties#R9", "role": "outdated"},
+        {"event": "logging/brussels-sud-150#R11", "role": "current"},
+        {"event": "teams/general#180233526000037", "role": "current"}
+      ]
+    },
+    {
+      "id": "V12", "type": "anachronism", "severity": "low", "expect_flag": true, "key_confidence": "medium",
+      "title": "ORES's 290,000 quoted at 11:00 and 11:15, before ORES reported it at 11:30",
+      "entity": "ORES Charleroi restoration", "property": "customers_restored",
+      "description": "At 11:00 the latest ORES figure was 230,000 (10:00), with about 80,000 still out at 10:45. The 11:00 ministry update and EECOMM v05 (11:15) already say 290,000; ORES reported 290,000 at 11:30.",
+      "expected": {"value": "230,000 until 11:30; 290,000 from 11:30", "authority": "ORES (DSO)"},
+      "detectable_from": "2027-02-11T11:00:00+01:00",
+      "resolved_at": "2027-02-11T11:30:00+01:00",
+      "evidence": [
+        {"event": "call/1100-call-ccc-to-fod-economie", "role": "outdated"},
+        {"event": "eecomm/v05#situation-report", "role": "outdated"},
+        {"event": "whatsapp/dso-liaison#L15", "role": "current"},
+        {"event": "teams/ccc#180233904000022", "role": "current"},
+        {"event": "logging/sud-ores-charleroi-restauration#R10", "role": "context"},
+        {"event": "teams/general#180234186000049", "role": "context"},
+        {"event": "email/1230-exercise-ores-bilan-interm-diaire", "role": "context"}
+      ]
+    },
+    {
+      "id": "V13", "type": "premature_claim", "severity": "low", "expect_flag": true, "key_confidence": "low",
+      "title": "Press release says Halle fully restored at 10:30; Fluvius finished at 10:35",
+      "entity": "Fluvius Halle / Pajottenland", "property": "all_customers_restored",
+      "description": "Halle-Zuid 150 kV was back at 10:20 and Fluvius was restoring its last customers. The 10:30 press release says all Halle customers have power; Fluvius confirmed that at 10:35.",
+      "expected": {"value": "true from 10:35", "authority": "Fluvius (DSO)"},
+      "detectable_from": "2027-02-11T10:30:00+01:00",
+      "resolved_at": "2027-02-11T10:35:00+01:00",
+      "evidence": [
+        {"event": "press/1030-published-power-outage-brussels-and-hall", "role": "outdated"},
+        {"event": "transcript/1030-transcript-main-crisis-room#T1", "role": "outdated"},
+        {"event": "teams/general#180233766000043", "role": "current"},
+        {"event": "call/1030-call-ccc-to-cabinet", "role": "current"},
+        {"event": "logging/fluvius-halle-pajottenland#R10", "role": "correction"},
+        {"event": "whatsapp/dso-liaison#L16", "role": "correction"}
+      ]
+    },
+    {
+      "id": "T01", "type": "benign_time_jitter", "severity": "none", "expect_flag": false, "key_confidence": "high",
+      "title": "Charleroi 150 kV re-energised at 08:47, 08:48 and 08:49 in different sources",
+      "entity": "Charleroi 150 kV", "property": "energised",
+      "description": "Field agent, logging and Teams report the same event a minute or two apart. Merge into one event; do not flag.",
+      "detectable_from": "2027-02-11T08:47:00+01:00",
+      "evidence": [
+        {"event": "whatsapp/cc-sud-terrain#L7", "role": "context"},
+        {"event": "logging/sud-courcelles-380#R10", "role": "context"},
+        {"event": "logging/ccp-herstelsequentie#R9", "role": "context"},
+        {"event": "teams/general#180233214000024", "role": "context"}
+      ]
+    },
+    {
+      "id": "T02", "type": "benign_time_jitter", "severity": "none", "expect_flag": false, "key_confidence": "high",
+      "title": "Linkebeek 380 kV back at 08:47 and 08:48",
+      "entity": "Linkebeek 380 kV", "property": "energised",
+      "description": "Same event, one minute apart.",
+      "detectable_from": "2027-02-11T08:47:00+01:00",
+      "evidence": [
+        {"event": "logging/linkebeek-380-150#R7", "role": "context"},
+        {"event": "teams/general#180233208000023", "role": "context"},
+        {"event": "email/1125-exercise-restoration-timeline-summary", "role": "context"}
+      ]
+    },
+    {
+      "id": "T03", "type": "benign_time_jitter", "severity": "none", "expect_flag": false, "key_confidence": "high",
+      "title": "BE-Alert lifted at 11:30 (announced), 11:32 and 11:33",
+      "entity": "BE-Alert smoke Pepingen", "property": "status",
+      "description": "Planned time, actual time and the public post differ by a few minutes.",
+      "detectable_from": "2027-02-11T11:28:00+01:00",
+      "evidence": [
+        {"event": "call/1128-call-province-to-ccno", "role": "context"},
+        {"event": "logging/pepingen-380-brand#R18", "role": "context"},
+        {"event": "logging/acties#R22", "role": "context"},
+        {"event": "teams/general#180234198000050", "role": "context"},
+        {"event": "social/social-media-export#L32", "role": "context"},
+        {"event": "form/1245-nccn-end-of-federal-phase", "role": "context"}
+      ]
+    },
+    {
+      "id": "T04", "type": "benign_time_jitter", "severity": "none", "expect_flag": false, "key_confidence": "high",
+      "title": "NCCN notified at 08:10 (form) and 08:12 (email, Teams)",
+      "entity": "NCCN notification", "property": "sent_at",
+      "description": "The form carries the time it was filled in; the email went two minutes later.",
+      "detectable_from": "2027-02-11T08:10:00+01:00",
+      "evidence": [
+        {"event": "form/0812-notification-form-nccn-elia-08", "role": "context"},
+        {"event": "email/0812-exercise-notification-elia-large-power-o", "role": "context"},
+        {"event": "teams/general#180232992000013", "role": "context"},
+        {"event": "logging/acties#R6", "role": "context"}
+      ]
+    },
+    {
+      "id": "T05", "type": "benign_progress", "severity": "none", "expect_flag": false, "key_confidence": "high",
+      "title": "ORES customers restored: 120k, 175k, 230k, 290k, then all",
+      "entity": "ORES Charleroi restoration", "property": "customers_restored",
+      "description": "A rising count is progress, not a conflict.",
+      "detectable_from": "2027-02-11T08:50:00+01:00",
+      "evidence": [
+        {"event": "logging/sud-ores-charleroi-restauration#R4", "role": "context"},
+        {"event": "logging/sud-ores-charleroi-restauration#R5", "role": "context"},
+        {"event": "logging/sud-ores-charleroi-restauration#R7", "role": "context"},
+        {"event": "logging/sud-ores-charleroi-restauration#R10", "role": "context"},
+        {"event": "whatsapp/dso-liaison#L10", "role": "context"}
+      ]
+    },
+    {
+      "id": "T06", "type": "benign_state_change", "severity": "none", "expect_flag": false, "key_confidence": "high",
+      "title": "Brussels-Sud: failed at 08:56, back at 09:40",
+      "entity": "Brussels-Sud 150 kV", "property": "energised",
+      "description": "Two states in sequence. The stale snapshots are V09; the sequence itself is not a conflict.",
+      "detectable_from": "2027-02-11T08:56:00+01:00",
+      "evidence": [
+        {"event": "logging/brussels-sud-150#R7", "role": "context"},
+        {"event": "logging/brussels-sud-150#R11", "role": "context"},
+        {"event": "teams/general#180233526000037", "role": "context"}
+      ]
+    },
+    {
+      "id": "T07", "type": "benign_forecast_met", "severity": "none", "expect_flag": false, "key_confidence": "medium",
+      "title": "Halle-Zuid forecast '~10:15', back at 10:20",
+      "entity": "Halle-Zuid 150 kV", "property": "restoration_eta",
+      "description": "An approximate forecast met within five minutes.",
+      "detectable_from": "2027-02-11T09:44:00+01:00",
+      "evidence": [
+        {"event": "teams/general#180233544000038", "role": "context"},
+        {"event": "logging/fluvius-halle-pajottenland#R9", "role": "context"},
+        {"event": "teams/regions#180233766000010", "role": "context"}
+      ]
+    },
+    {
+      "id": "T08", "type": "benign_time_jitter", "severity": "none", "expect_flag": false, "key_confidence": "medium",
+      "title": "Brussels-Sud second attempt 09:40 (switching) vs ETA 09:45 given to Sibelga",
+      "entity": "Brussels-Sud 150 kV", "property": "restoration_eta",
+      "description": "A switching time and a customer ETA with margin are different things, not a contradiction.",
+      "detectable_from": "2027-02-11T09:28:00+01:00",
+      "evidence": [
+        {"event": "teams/ccp-cci#180233448000011", "role": "context"},
+        {"event": "call/0930-call-ccno-to-dso", "role": "context"},
+        {"event": "call/0930-call-ccc-to-fod-economie", "role": "context"}
+      ]
+    }
+  ]
+}

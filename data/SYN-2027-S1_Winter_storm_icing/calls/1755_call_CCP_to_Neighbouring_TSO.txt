@@ -1,0 +1,8 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+CALL NOTE  —  2027-01-19 17:55
+From: Thomas Lemaire (CCP lead (Transmission), Elia)
+To:   RTE Lille dispatcher (Operator on duty, RTE)
+Medium: phone
+Logged by: Nadia Bouhali
+------------------------------------------------------------
+RTE confirms 600 MW until 20:00; after 20:00 only 300 MW (French peak).

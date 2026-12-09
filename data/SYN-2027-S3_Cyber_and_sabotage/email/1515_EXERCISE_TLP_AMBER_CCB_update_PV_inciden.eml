@@ -1,0 +1,18 @@
+From: CCB incident handler
+ <ccb.incident.handler@centre_for_cybersecurity_belgium.example>
+To: Elke Vermeersch <elke.vermeersch@elia.example>,
+ Marie Lejeune <marie.lejeune@elia.example>
+Subject: [EXERCISE] TLP:AMBER - CCB update PV incident
+Date: Thu, 25 Feb 2027 15:15:00 +0100
+X-Synthetic-Data: [SYNTHETIC =?utf-8?b?4oCT?= EXERCISE // OEFENING //
+ EXERCICE]
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+The PV disconnection is linked to unauthorised use of the SunLink cloud platf=
+orm. Qualification and attribution are still under investigation. CCB recomme=
+nds public wording "cyber incident at a supplier, under investigation".
+
+--
+[SYNTHETIC =E2=80=93 EXERCISE // OEFENING // EXERCICE]

@@ -1,0 +1,13 @@
+25/02/2027, 00:00 - Messages and calls are end-to-end encrypted. [SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+25/02/2027, 11:47 - Crisis secretary created group "Elia - Pompiers Police NovaCloud"
+25/02/2027, 11:47 - Manon Leclercq: Groupe pour la coordination NovaCloud / ligne 150.1529-1530. Elia CC-Sud, pompiers Hainaut-Centre, police Borinage.
+25/02/2027, 11:50 - Insp. Sophie Renson: Une trentaine de manifestants bloquent la rue d'accès au datacenter. Ils ont des ballons.
+25/02/2027, 11:52 - Manon Leclercq: ATTENTION: la ligne est encore SOUS TENSION côté Quaregnon. Ne touchez pas aux ballons, restez à distance.
+25/02/2027, 11:55 - Cpt. Olivier Wauthier: Compris. Pompiers en standby près du datacenter (diesel).
+25/02/2027, 12:20 - Insp. Sophie Renson: Nos drones pourraient filmer les ballons pour l'enquête. On peut s'approcher?
+25/02/2027, 12:45 - Insp. Sophie Renson: Toujours sous tension? On attend votre ok pour le drone.
+25/02/2027, 13:10 - Manon Leclercq: Désolée pour le retard: la ligne est à la terre depuis 12h30. Vous pouvez approcher avec le drone.
+25/02/2027, 13:12 - Insp. Sophie Renson: OK. Pour info on libère la route maintenant.
+25/02/2027, 13:31 - Cpt. Olivier Wauthier: Camion carburant arrivé au datacenter. Pompiers se retirent.
+25/02/2027, 13:51 - Florian Dupuis: Ballons retirés avec la nacelle. Photos envoyées à la police.
+25/02/2027, 14:22 - Manon Leclercq: Ligne remise en service. Merci à tous.

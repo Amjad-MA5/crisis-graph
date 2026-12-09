@@ -1,0 +1,9 @@
+[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+AUTOMATIC TRANSCRIPT (speech-to-text, unedited) — Main crisis room — 2027-01-19 18:00
+
+[18:00:00] Hilde Vanroose: Eighteen hundred round.
+[18:00:14] Thomas Lemaire: Back-up EMS works since seventeen forty. Imports three point one gigawatt, demand response three fifty. Margin is OK for the peak. Tranches stay prepared until twenty hundred.
+[18:00:45] Koenraad Verbist: Bastogne: heat guns from the fire brigade working, the Namur truck just arrived. Hope to try two twenty one forty two within the hour. Herstal: it is the VT of the coupling, no SF6 leak, busbar two OK.
+[18:01:19] Laure Dethier: Fire brigade on the E40 complained they only heard at seventeen forty-one that the line was earthed. We need to fix that loop.
+[18:01:45] Hilde Vanroose: Noted for the debriefing. Koenraad, who calls the fire brigade from now on?
+[18:02:05] Koenraad Verbist: CC Noord directly, in the WhatsApp group.

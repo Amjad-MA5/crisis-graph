@@ -1,0 +1,64 @@
+{
+ "label": "[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]",
+ "team": "All crisis teams Emergency Plan",
+ "channel": "SYN-2027-S3 - CCP-CCI",
+ "exportedBy": "Crisis secretary",
+ "messages": [
+  {
+   "id": "180356118000001",
+   "createdDateTime": "2027-02-25T14:13:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Olivier Jacquet"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Raf, can you confirm 150.89 alone holds Zwijndrecht-Kanaal tonight? N-0 for Scheldechem."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356148000002",
+   "createdDateTime": "2027-02-25T14:18:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Sébastien Noël"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Yes, 150.89 is fine, N-0. Mobile guards stay on site."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356304000003",
+   "createdDateTime": "2027-02-25T14:44:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Olivier Jacquet"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "220.47 out tonight: Liège loop OK in N-1?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356322000004",
+   "createdDateTime": "2027-02-25T14:47:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Sébastien Noël"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Yes, checked. Repair tomorrow 08:00 with police OK."
+   },
+   "importance": "normal"
+  }
+ ]
+}

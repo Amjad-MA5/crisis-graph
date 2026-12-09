@@ -1,0 +1,53 @@
+# Cisco Jabber persistent chat export - room: SYN-S3 crisis - [SYNTHETIC – EXERCISE // OEFENING // EXERCICE]
+[2027-02-25 11:22:00] <Lars Dewaele> Jabber room open. Teams/SharePoint/Pulse are down. Use this + phones.
+[2027-02-25 11:23:00] <Karen Van Hove> All cells please confirm you're in.
+[2027-02-25 11:24:00] <Ines Ferreira> CCP in. Excel logging: everyone continues in a LOCAL copy, we merge later.
+[2027-02-25 11:24:00] <Femke Jansen> CCI in.
+[2027-02-25 11:25:00] <Sanne Peeters> CCC in.
+[2027-02-25 11:26:00] <Joke Segers> CC Noord in. Zwijndrecht: politie labo ter plaatse.
+[2027-02-25 11:27:00] <Manon Leclercq> CC Sud présent.
+[2027-02-25 11:31:00] <Joke Segers> Scheldechem gemeld: herstel niet voor 15u.
+[2027-02-25 11:34:00] <Ines Ferreira> Reminder: write the time + your cell in every message, we'll use this as log.
+[2027-02-25 11:38:00] <Elke Vermeersch> 14 workstations isolated. OT is clean so far.
+[2027-02-25 11:43:00] <Manon Leclercq> !150.1529/1530 déclenchés. NovaCloud sur diesel.
+[2027-02-25 11:46:00] <Manon Leclercq> NovaCloud: autonomie diesel 3h.
+[2027-02-25 11:49:00] <Manon Leclercq> Ballons métallisés sur les conducteurs. Manifestants bloquent l'accès au datacenter.
+[2027-02-25 11:51:00] <Sébastien Noël> 150.1562/1563 balloons: we need a bucket truck and earthing before removal.
+[2027-02-25 11:53:00] <Manon Leclercq> Ce n'est pas 1562/1563, c'est 150.1529/1530 Quaregnon-Zoning - Saint-Ghislain-Zoning.
+[2027-02-25 11:54:00] <Sébastien Noël> Sorry, 150.1529/1530. Bucket truck requested.
+[2027-02-25 11:59:00] <Joke Segers> Zwijndrecht: politie geeft vrij, kabeltechnieker gaat binnen.
+[2027-02-25 12:02:00] <Elke Vermeersch> Vector = phishing 09:12, matches CCB campaign.
+[2027-02-25 12:10:00] <Ward Coppens> At NCCN. Federal police coordinates the physical incidents.
+[2027-02-25 12:16:00] <Manon Leclercq> !NovaCloud: camion carburant bloqué par les manifestants, il ne reste qu'1h de diesel.
+[2027-02-25 12:18:00] <Raf Michiels> For the CCI overview I still have 3h for NovaCloud. Which one?
+[2027-02-25 12:19:00] <Manon Leclercq> 1h. Dernière info du facility manager à 12h15.
+[2027-02-25 12:21:00] <Joke Segers> Zwijndrecht: 2 eindsluitingen (150.87/88) doorgeslepen. 150.89 intact.
+[2027-02-25 12:25:00] <Sanne Peeters> Press asks if the datacenter was cut by Elia on purpose. Answer: no.
+[2027-02-25 12:31:00] <Manon Leclercq> 150.1529/1530 à la terre des deux côtés (12h30).
+[2027-02-25 12:33:00] <Manon Leclercq> Nacelle en route NovaCloud, ETA 13h30.
+[2027-02-25 12:39:00] <Lien De Backer> !PV drop 1.1 GW in 30 seconds. f min 49.86 Hz. FCR/aFRR OK, mFRR activated.
+[2027-02-25 12:42:00] <Olivier Jacquet> Pattern matches SunLink cloud command. CISO?
+[2027-02-25 12:44:00] <Elke Vermeersch> Likely. Vendor contacted. Proposal: block automatic reconnection at DSO level and get the vendor to cut its cloud channel.
+[2027-02-25 12:47:00] <Sanne Peeters> Media already writing "2.5 GW of solar lost". Where does that come from?
+[2027-02-25 12:48:00] <Lien De Backer> 2.5 GW is my worst-case from 10:30, NOT what happened. Observed loss is 1.1 GW.
+[2027-02-25 12:51:00] <Olivier Jacquet> Decision by phone CM/CCP/CISO 12:50: block automatic PV reconnection, vendor cloud cut. CCP informs DSOs.
+[2027-02-25 12:53:00] <Raf Michiels> Bucket truck NovaCloud delayed by protest, police escort requested.
+[2027-02-25 12:58:00] <Ines Ferreira> DSOs informed by phone: PV reconnection blocked until further notice.
+[2027-02-25 12:59:00] <Ward Coppens> NCCN wants PV figure. I gave 1.1 GW observed.
+[2027-02-25 13:06:00] <Manon Leclercq> RESA signale des coups de feu près d'un poste à Seraing.
+[2027-02-25 13:08:00] <Manon Leclercq> 220.47 déclenché. Police envoyée au poste de Seraing.
+[2027-02-25 13:11:00] <Manon Leclercq> Pompiers/police NovaCloud informés: ligne à la terre.
+[2027-02-25 13:14:00] <Marie Lejeune> Cabinet wants to tweet "cyberattack". We ask them to wait for CCB.
+[2027-02-25 13:16:00] <Manon Leclercq> Police a libéré l'accès NovaCloud. Camion carburant passe.
+[2027-02-25 13:21:00] <Elke Vermeersch> SunLink confirms: cloud command channel disabled 13:20.
+[2027-02-25 13:29:00] <Manon Leclercq> Police au poste Seraing 220 kV: rien vu. Hmm.
+[2027-02-25 13:33:00] <Sanne Peeters> Cabinet tweeted "confirmed cyberattack".
+[2027-02-25 13:36:00] <Ward Coppens> NCCN sitrep 13:30 has 2.5 GW and "cyberattack". Correcting.
+[2027-02-25 13:41:00] <Manon Leclercq> !Dégâts trouvés à SERAING-ZONING 220 kV (pas Seraing 220): 3 isolateurs cassés, impacts de balles. Police redirigée.
+[2027-02-25 13:41:00] <Joke Segers> 150.89 terug in dienst, Zwijndrecht-Kanaal onder spanning (13u40).
+[2027-02-25 13:46:00] <Marie Lejeune> Press release v2 out with 1.1 GW.
+[2027-02-25 13:53:00] <Joke Segers> Fluvius: alle 6.000 klanten terug.
+[2027-02-25 13:55:00] <Manon Leclercq> Ballons retirés NovaCloud. Levée de terre en cours.
+[2027-02-25 13:58:00] <Manon Leclercq> Levée de terre NovaCloud, préparation remise 150.1529.
+[2027-02-25 14:02:00] <Joke Segers> Scheldechem nog niet verwittigd dat voeding terug is? Doe ik nu.
+[2027-02-25 14:04:00] <Lars Dewaele> Teams coming back in 1-2 min on a clean segment.

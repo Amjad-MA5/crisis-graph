@@ -1,0 +1,106 @@
+{
+ "label": "[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]",
+ "team": "All crisis teams Emergency Plan",
+ "channel": "SYN-2027-S3 - CCC",
+ "exportedBy": "Crisis secretary",
+ "messages": [
+  {
+   "id": "180354948000001",
+   "createdDateTime": "2027-02-25T10:58:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Marie Lejeune"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Holding statement: incident in a high-voltage substation in the port of Antwerp; no further comment on causes."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180355008000002",
+   "createdDateTime": "2027-02-25T11:08:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Arne Willems"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Haven Nieuws vraagt of het sabotage is. Antwoord: politie onderzoekt."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180355056000003",
+   "createdDateTime": "2027-02-25T11:16:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Sanne Peeters"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "If Teams goes down, we continue in Jabber + WhatsApp \"Woordvoerders\"."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356082000004",
+   "createdDateTime": "2027-02-25T14:07:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Sanne Peeters"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Back on Teams. Cabinet tweeted at 13:30 \"cyberattack confirmed\". CCB says not confirmed."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356130000005",
+   "createdDateTime": "2027-02-25T14:15:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Marie Lejeune"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "We do not use \"confirmed\". Call Cabinet advisor."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356220000006",
+   "createdDateTime": "2027-02-25T14:30:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Léa Fontaine"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Le Borain Libre demande si NovaCloud a été coupé volontairement par Elia. Réponse: non, ballons métallisés sur la ligne."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180356532000007",
+   "createdDateTime": "2027-02-25T15:22:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Marie Lejeune"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Final press release at 16:00, wording CCB-aligned."
+   },
+   "importance": "normal"
+  }
+ ]
+}

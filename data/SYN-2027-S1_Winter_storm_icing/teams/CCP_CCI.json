@@ -1,0 +1,358 @@
+{
+ "label": "[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]",
+ "team": "All crisis teams Emergency Plan",
+ "channel": "SYN-2027-S1 - CCP-CCI",
+ "exportedBy": "Crisis secretary",
+ "messages": [
+  {
+   "id": "180036558000001",
+   "createdDateTime": "2027-01-19T14:33:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Koenraad, which elements in maintenance can come back before 17:00? Need max meshing for the evening."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036606000002",
+   "createdDateTime": "2027-01-19T14:41:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "150.62 and 380.77 can come back by 16:00. Others not (works opened)."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036816000003",
+   "createdDateTime": "2027-01-19T15:16:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Arlon-Bastogne: what is fastest? Re-energise 142 or 143?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036834000004",
+   "createdDateTime": "2027-01-19T15:19:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Mathieu Collard"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Depends on patrol. Ice galloping on both. Bastogne disconnectors frozen anyway, nothing possible until thaw."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036930000005",
+   "createdDateTime": "2027-01-19T15:35:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Heat guns: 4 units from Namur warehouse + asking fire brigade Luxembourg if they have some."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037194000006",
+   "createdDateTime": "2027-01-19T16:19:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Namur truck leaves 16:30, ETA Bastogne 17:45."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037218000007",
+   "createdDateTime": "2027-01-19T16:23:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Fire brigade asks to open 380.142 too. Is there a parallel circuit at the E40 crossing?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037224000008",
+   "createdDateTime": "2027-01-19T16:24:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Mathieu Collard"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "No. 380.141 is single circuit at that crossing. No need to open anything else."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037314000009",
+   "createdDateTime": "2027-01-19T16:39:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Can Fluvius take Balen load via MV loops? How much?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037362000010",
+   "createdDateTime": "2027-01-19T16:47:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Asked. Answer expected 17:00."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037362000011",
+   "createdDateTime": "2027-01-19T16:47:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Mathieu Collard"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "220.135: tripped 16:42, patrol on its way."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037374000012",
+   "createdDateTime": "2027-01-19T16:49:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "16:42? CC-Sud log says 15h42. Which one?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037464000013",
+   "createdDateTime": "2027-01-19T17:04:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Namur heat-gun truck stuck on E411 (accident). New ETA 18:00. Fire brigade guns may be faster."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037536000014",
+   "createdDateTime": "2027-01-19T17:16:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "150.157: tree between towers 12-13, conductor damaged. Not reclosable. 150.158 no visible damage, iced."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037548000015",
+   "createdDateTime": "2027-01-19T17:18:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Then we try 150.158 once ice is checked. Tell me when the patroller gives go."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037626000016",
+   "createdDateTime": "2027-01-19T17:31:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Heat guns Bastogne: done, closed on our side."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037734000017",
+   "createdDateTime": "2027-01-19T17:49:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Fluvius takes max 9 MW via MV loops. Rest stays off until 150 kV is back."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037872000018",
+   "createdDateTime": "2027-01-19T18:12:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Mathieu Collard"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "220.143: broken spacers towers 31-33. Not restorable, min 24h. Only 142 possible tonight."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038070000019",
+   "createdDateTime": "2027-01-19T18:45:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Go for 150.158 reclosure from our side."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038082000020",
+   "createdDateTime": "2027-01-19T18:47:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Go for 220.142 energisation as soon as CC-Sud ready."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038226000021",
+   "createdDateTime": "2027-01-19T19:11:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "E40: police asks when a lane is free. What do I tell them?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038238000022",
+   "createdDateTime": "2027-01-19T19:13:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Our estimate: one lane free around 19:30."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038376000023",
+   "createdDateTime": "2027-01-19T19:36:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Thomas Lemaire"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Police now says 21:00. Your 19:30 still valid?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038394000024",
+   "createdDateTime": "2027-01-19T19:39:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Koenraad Verbist"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Contractor still on the way, only 1 person on site. 19:30 not realistic. Say \"later this evening\"."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038646000025",
+   "createdDateTime": "2027-01-19T20:21:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Mathieu Collard"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "380.345: helicopter inspection tomorrow at first light. No restoration tonight."
+   },
+   "importance": "normal"
+  }
+ ]
+}

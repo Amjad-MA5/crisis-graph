@@ -1,0 +1,330 @@
+{
+ "label": "[SYNTHETIC – EXERCISE // OEFENING // EXERCICE]",
+ "team": "All crisis teams Emergency Plan",
+ "channel": "SYN-2027-S1 - CCC",
+ "exportedBy": "Crisis secretary",
+ "messages": [
+  {
+   "id": "180036540000001",
+   "createdDateTime": "2027-01-19T14:30:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Laure Dethier"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Holding statement draft (EN/NL/FR) in Files. Uses 2.8 GW offshore."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036624000002",
+   "createdDateTime": "2027-01-19T14:44:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Bram Hendrickx"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NL-versie klaar. Ik zet erin: \"ongeveer 2,8 GW windenergie op zee valt weg\"."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036708000003",
+   "createdDateTime": "2027-01-19T14:58:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Camille Renard"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Version FR prête aussi."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036774000004",
+   "createdDateTime": "2027-01-19T15:09:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jolien Van Acker"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "CCP corrected: 1.9 GW, not 2.8. Statement was not yet sent, I fix the three versions."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036852000005",
+   "createdDateTime": "2027-01-19T15:22:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Laure Dethier"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Statement sent to Belga with 1.9 GW? Please confirm."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180036864000006",
+   "createdDateTime": "2027-01-19T15:24:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jolien Van Acker"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NL and FR yes. EN version went out at 15:02 with 2.8 to Belga English desk."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037158000007",
+   "createdDateTime": "2027-01-19T16:13:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Bram Hendrickx"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Belga belt over E40. Ik geef reactieve lijn: \"geleider op de grond, brandweer ter plaatse, lijn uit dienst\"."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037308000008",
+   "createdDateTime": "2027-01-19T16:38:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jolien Van Acker"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Social media: tweet on E40 ready, location \"near Lovendegem\" based on 15:52 log."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037320000009",
+   "createdDateTime": "2027-01-19T16:40:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Laure Dethier"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "OK go."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037386000010",
+   "createdDateTime": "2027-01-19T16:51:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Laure Dethier"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Customers Kempen for press: which number?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037398000011",
+   "createdDateTime": "2027-01-19T16:53:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Bram Hendrickx"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Fluvius zei 83.000? Ik heb het genoteerd van de telefoon."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037446000012",
+   "createdDateTime": "2027-01-19T17:01:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jolien Van Acker"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NCCN notified 16:58. FOD Economie informed 17:00 with update v2."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037596000013",
+   "createdDateTime": "2027-01-19T17:26:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Laure Dethier"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Reminder: offshore figure is 1.9 GW everywhere. And load shedding is PREPARED, not activated."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037734000014",
+   "createdDateTime": "2027-01-19T17:49:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jolien Van Acker"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Call for reduced consumption published by NCCN 17:48. Powerindicator orange."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037854000015",
+   "createdDateTime": "2027-01-19T18:09:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Camille Renard"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Journaliste L'Écho de l'Ardenne demande si délestage en cours dans le Luxembourg. Réponse: non."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180037932000016",
+   "createdDateTime": "2027-01-19T18:22:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Laure Dethier"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NCCN mail says tranche 7 activated?? That is wrong. Calling them."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038004000017",
+   "createdDateTime": "2027-01-19T18:34:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Laure Dethier"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "NCCN corrected internally. No public message went out with \"activated\"."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038178000018",
+   "createdDateTime": "2027-01-19T19:03:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Camille Renard"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Draft communiqué 19h00 en relecture (Luxembourg + Liège)."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038256000019",
+   "createdDateTime": "2027-01-19T19:16:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jolien Van Acker"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Press draft 19:00 still says Arlon-Bastogne out. Is that still correct?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038268000020",
+   "createdDateTime": "2027-01-19T19:18:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Camille Renard"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "Je vérifie avec CC-Sud."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038322000021",
+   "createdDateTime": "2027-01-19T19:27:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Camille Renard"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "CC-Sud confirme: 220.142 en service depuis 18h48. Je corrige le communiqué."
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038592000022",
+   "createdDateTime": "2027-01-19T20:12:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Laure Dethier"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "FOD statement 18:15 still mentions 2.8 GW. Did anyone send them the correction?"
+   },
+   "importance": "normal"
+  },
+  {
+   "id": "180038604000023",
+   "createdDateTime": "2027-01-19T20:14:00+01:00",
+   "from": {
+    "user": {
+     "displayName": "Jolien Van Acker"
+    }
+   },
+   "body": {
+    "contentType": "text",
+    "content": "No, only internal. Sending now."
+   },
+   "importance": "normal"
+  }
+ ]
+}
