@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import maplibregl, { type GeoJSONSource, type Map as MLMap, type Marker } from "maplibre-gl";
 import { getJSON, q, useApi } from "../api";
+import borders from "./borders.json";
+import { CITIES, COUNTRIES } from "./places";
 
 const STYLE: maplibregl.StyleSpecification = {
   version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#050b17" } }],
@@ -26,6 +28,23 @@ export default function HeroMap({ sid, asof, endT, focusSubject, fly, onPick }: 
       attributionControl: false, canvasContextAttributes: { preserveDrawingBuffer: true } });
     map.current = m;
     m.on("load", async () => {
+      // countries first, so the grid is drawn on top of a map people recognise
+      m.addSource("geo", { type: "geojson", data: borders as unknown as GeoJSON.FeatureCollection });
+      m.addLayer({ id: "geo-be", type: "fill", source: "geo", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": "#16294a", "fill-opacity": 0.55 } });
+      m.addLayer({ id: "geo-lines", type: "line", source: "geo", filter: ["!=", ["geometry-type"], "Polygon"],
+        paint: { "line-color": "#5a7397", "line-width": 1, "line-opacity": 0.45 } });
+      m.addLayer({ id: "geo-be-line", type: "line", source: "geo", filter: ["==", ["geometry-type"], "Polygon"],
+        paint: { "line-color": "#9db4d6", "line-width": 1.6, "line-opacity": 0.75 } });
+      const name = (text: string, lng: number, lat: number, cls: string) => {
+        const el = document.createElement("div");
+        el.className = `place ${cls}`;
+        el.textContent = text;
+        new maplibregl.Marker({ element: el, anchor: cls.startsWith("country") ? "center" : "left", offset: cls.startsWith("country") ? [0, 0] : [-3, 0] }).setLngLat([lng, lat]).addTo(m);
+      };
+      COUNTRIES.forEach(([t, x, y]) => name(t, x, y, `country${t === "Belgium" ? " be" : ""}`));
+      CITIES.forEach(([t, x, y, tier]) => name(t, x, y, `city t${tier}`));
+      const tier = () => { if (box.current) box.current.dataset.tier = m.getZoom() >= 8.3 ? "3" : m.getZoom() >= 7.25 ? "2" : "1"; };
+      tier(); m.on("zoom", tier);
       const net = await getJSON<GeoJSON.FeatureCollection>("/api/grid/network.geojson");
       m.addSource("net", { type: "geojson", data: net });
       m.addLayer({ id: "net-glow", type: "line", source: "net", filter: ["all", ["!=", ["geometry-type"], "Point"], ["==", ["get", "kv"], 380]],
@@ -73,22 +92,21 @@ export default function HeroMap({ sid, asof, endT, focusSubject, fly, onPick }: 
       entry.el.className = `mk ${p.status}${pulse ? " pulse" : ""}${focusSubject === p.subject ? " focus" : ""}`;
       entry.el.dataset.key = p.key;
       entry.el.title = `${p.label} — ${p.detail}`;
+      // the place that matters most carries its name
+      const named = p.status === "fire" || focusSubject === p.subject;
+      let tag = entry.el.querySelector<HTMLSpanElement>(".mk-name");
+      if (named && !tag) { tag = document.createElement("span"); tag.className = "mk-name"; entry.el.appendChild(tag); }
+      if (tag) { if (named) tag.textContent = p.label; else tag.remove(); }
     }
     for (const [k, v] of markers.current) if (!keep.has(k)) { v.m.remove(); markers.current.delete(k); }
   }, [ready, overlay.data, focusSubject]);
 
-  // frame the scenario: everything that ever gets reported in it
+  // the whole country, so people see at once where it happens; the guided demo zooms in and comes back
   useEffect(() => {
     const m = map.current;
-    if (!ready || !m || !full.data?.features.length) return;
-    const b = new maplibregl.LngLatBounds();
-    for (const f of full.data.features) {
-      const g = f.geometry as any;
-      if (g.type === "Point") b.extend(g.coordinates);
-      else if (g.type === "LineString") g.coordinates.forEach((c: [number, number]) => b.extend(c));
-    }
-    m.fitBounds(b, { padding: 70, maxZoom: 9.2, duration: 900 });
-  }, [ready, full.data]);
+    if (!ready || !m || fly) return;
+    m.fitBounds([[2.52, 49.48], [6.42, 51.52]], { padding: { top: 44, bottom: 30, left: 24, right: 24 }, duration: 900 });
+  }, [ready, sid, fly]);
 
   useEffect(() => {
     const m = map.current;

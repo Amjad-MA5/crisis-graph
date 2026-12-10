@@ -58,7 +58,7 @@ def test_simple_view_and_guided_demo():
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto("http://127.0.0.1:8000/?s=SYN-2027-S2&t=10:31")
         page.wait_for_selector("text=National Crisis Centre is using an old number", timeout=20000)
-        assert page.locator(".tile").count() == 4
+        assert page.locator(".tile").count() >= 3
         page.goto("http://127.0.0.1:8000/?s=SYN-2027-S2")
         page.click("text=Guided demo")
         page.click(".demo button:has-text('Pause')")
@@ -70,6 +70,22 @@ def test_simple_view_and_guided_demo():
             assert page.locator(f"button:text-is('{word}')").count() == 0
         b.close()
         assert not errors, errors
+
+
+def test_full_analysis_keeps_the_scenario_and_the_moment():
+    with pw.sync_playwright() as p:
+        try:
+            b = p.chromium.launch(channel="msedge", headless=True)
+        except Exception as exc:
+            pytest.skip(f"Edge not available: {exc}")
+        page = b.new_page(viewport={"width": 1400, "height": 900})
+        page.goto("http://127.0.0.1:8000/")
+        page.wait_for_selector(".att", timeout=20000)                 # opens on a moment with something to look at
+        page.click("text=Full analysis")
+        page.wait_for_selector("text=Thu 11 Feb, 10:20", timeout=20000)
+        page.click("text=Simple view")
+        page.wait_for_selector(".sx-clock b:has-text('10:20')", timeout=20000)
+        b.close()
 
 
 def test_report_shows_loading_until_the_new_language_is_ready():

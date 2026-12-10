@@ -27,7 +27,7 @@ const SPEEDS = [1, 2, 5, 10, 30];
 
 type Replay = { start_t: number; end_t: number; histogram: { t: number; n: number }[]; marks: { t: number; type: string }[] };
 
-export default function App({ onSimple }: { onSimple?: () => void }) {
+export default function App({ onSimple }: { onSimple?: (s: string, t: string) => void }) {
   const scen = useApi<Scenario[]>("/api/scenarios");
   const [sid, setSid] = useState<string>("");
   const [page, setPage] = useState(() => location.hash.slice(1) || "overview");
@@ -98,7 +98,7 @@ export default function App({ onSimple }: { onSimple?: () => void }) {
               </select>
             </label>
             <ErrorBox e={scen.error} />
-            {onSimple && <button className="btn primary" style={{ marginLeft: "auto" }} onClick={onSimple}>← Simple view</button>}
+            {onSimple && <button className="btn primary" style={{ marginLeft: "auto" }} onClick={() => onSimple(sid, new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Brussels", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(asof)))}>← Simple view</button>}
           </div>
         </div>
         <div className="replay" aria-label="Replay controls">

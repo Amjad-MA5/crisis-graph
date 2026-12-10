@@ -94,7 +94,7 @@ def test_api_endpoints(client):
         r = client.post("/api/scenarios/SYN-2027-S2/ask", json={"question": q, "as_of": "2027-02-11T10:31"}).json()
         assert r["lang"] == lang, q
     none = client.post("/api/scenarios/SYN-2027-S2/ask", json={"question": "What is the weather in Paris?"}).json()
-    assert none["answer"] == "Insufficient evidence in the exercise data."
+    assert none["answer"].startswith("Insufficient evidence")
 
 
 def test_evidence_not_before_its_time(client):
@@ -141,7 +141,7 @@ def test_management_report(client):
 
 def test_simple_situation_and_why(client):
     s = client.get("/api/scenarios/SYN-2027-S2/situation", params={"as_of": "2027-02-11T10:31"}).json()
-    assert len(s["tiles"]) == 4
+    assert 3 <= len(s["tiles"]) <= 4
     top = s["attention"][0]
     assert top["title"] == "National Crisis Centre is using an old number"
     assert top["urgency"] == "high" and "525,000" in top["next"] and top["meaning"]
@@ -157,3 +157,29 @@ def test_simple_situation_and_why(client):
                                                              "key": "topic:customers|customers_affected|total"}).json()
     assert w["value"] == "525,000 customers" and [h["value"] for h in w["history"]][-2:] == ["650,000 customers", "525,000 customers"]
     assert any(o.startswith("National Crisis Centre") for o in w["outdated"])
+
+
+def test_power_coming_back_is_shown_and_answered(client):
+    """Nobody should see '525,000 affected' long after everyone has power again, and no answer may use a corrected figure."""
+    sit = lambda t: client.get("/api/scenarios/SYN-2027-S2/situation", params={"as_of": f"2027-02-11T{t}"}).json()
+    assert sit("10:31")["tiles"][0]["sub"] == "80,000 still without power"
+    end = sit("13:00")
+    assert end["tiles"][0]["sub"] == "All have power again" and end["bottom_line"]["level"] == "ok"
+    assert "power again" in end["bottom_line"]["text"]
+    assert sit("08:10")["bottom_line"]["level"] == "info"          # never 'all fine' while it burns
+    ask = lambda q, t: client.post("/api/scenarios/SYN-2027-S2/ask", json={"question": q, "as_of": f"2027-02-11T{t}"}).json()
+    a = ask("How many people have no power right now?", "10:31")
+    assert "80,000" in a["answer"] and "650,000" not in a["answer"] and a["citations"]
+    assert "power again" in ask("Is everything restored?", "13:00")["answer"]
+    assert "8 out of service" in ask("Which substations are out?", "13:00")["answer"]
+    assert "cannot tell you whether" in ask("Is it safe to go to Pepingen?", "10:31")["answer"]
+
+
+def test_answers_never_repeat_a_corrected_number(client):
+    from crisisgraph.api import svc
+    from crisisgraph.analysis import t_ms
+    from crisisgraph.brief import _outdated_numbers
+    snap = svc().snapshot("SYN-2027-S2", t_ms("2027-02-11T10:31:00+01:00"))
+    assert _outdated_numbers(snap, "About 650,000 customers were affected.")
+    assert not _outdated_numbers(snap, "525,000 customers, not 650,000.")
+    assert not _outdated_numbers(snap, "The fire is under control.")

@@ -25,7 +25,7 @@ SIMPLE_VALUES = {
 LABELS = {
     "customers_affected": "Customers affected", "customers_without_power": "Customers still without power",
     "customers_restored": "Customers back", "offshore_loss": "Offshore wind lost", "pv_loss": "Solar power lost",
-    "load_loss": "Demand lost", "load_shedding": "Load shedding", "cyber_attribution": "Cyber attack",
+    "load_loss": "Load lost", "load_shedding": "Load shedding", "cyber_attribution": "Cyber attack",
     "fire_count": "Number of fires", "imports": "Imports", "shortfall": "Evening shortfall",
     "restoration_eta": "Power expected back", "installed_capacity": "Installed capacity",
 }
@@ -61,6 +61,8 @@ ICONS = {"customers": "people", "fire": "flame", "power": "bolt", "load_shedding
 def sv(c: dict | None) -> str:
     if not c:
         return "–"
+    if c.get("predicate") == "fire_count":
+        return f"{c.get('value')} fire{'' if c.get('value') == '1' else 's'}"
     return SIMPLE_VALUES.get((c.get("predicate"), c.get("value"))) or fmt(c)
 
 
@@ -87,6 +89,67 @@ def status_of(f: dict, claims: dict) -> tuple[str, str]:
     return "single", "One source so far"
 
 
+def power_status(snap: dict) -> dict[str, Any] | None:
+    """Who has power again, added up from what each grid company reported (never guessed).
+
+    left = customers still without power; up_to = True when a company has not reported yet, so its customers
+    are all counted as still out. When the companies' figures do not cover the total, only 'back' is known.
+    """
+    claims = snap["claims"]
+    by: dict[str, dict[str, Any]] = {}
+    total = None
+    for f in snap["facts"].values():
+        if not f["current"] or not f["predicate"].startswith("customers_"):
+            continue
+        c = claims[f["current"]["claim"]]
+        if c.get("value_num") is None:
+            continue
+        scope = f["scope"] or "total"
+        if f["predicate"] == "customers_affected" and scope == "total":
+            total = c
+        by.setdefault(scope, {})[f["predicate"]] = c
+    everyone = by.get("total", {}).get("customers_without_power")
+    rows, left, back, up_to = [], 0.0, 0.0, False
+    for scope, x in sorted(by.items()):
+        aff = x.get("customers_affected")
+        if scope == "total" or aff is None:
+            continue
+        news = [(x[p]["t"], p, x[p]) for p in ("customers_without_power", "customers_restored") if p in x]
+        n = aff["value_num"]
+        last = max(news, key=lambda z: z[0]) if news else None
+        if everyone is not None and everyone["value_num"] == 0 and (last is None or everyone["t"] >= last[0]):
+            last = (everyone["t"], "customers_without_power", everyone)
+        if last is None:
+            still, up_to = n, True
+            text = f"{n:,.0f} affected, no news yet"
+        else:
+            still = last[2]["value_num"] if last[1] == "customers_without_power" else max(0.0, n - last[2]["value_num"])
+            text = "everyone has power again" if still == 0 else f"{still:,.0f} of {n:,.0f} still without power"
+        left += still
+        back += n - still if last else 0
+        src = last[2] if last else aff
+        rows.append({"label": scope, "text": text, "left": still, "at": hm(src["t"]), "cite": cite(src), "reported": bool(last)})
+    everyone_back = everyone is not None and everyone["value_num"] == 0
+    if not rows and not everyone_back:
+        return None
+    whole = total["value_num"] if total else sum(by[s]["customers_affected"]["value_num"] for s in by if s != "total" and "customers_affected" in by[s])
+    covered = bool(rows) and sum(by[r["label"]]["customers_affected"]["value_num"] for r in rows) >= 0.9 * whole
+    out = {"affected": whole, "rows": rows, "left": None, "back": back, "up_to": False, "cite": rows[0]["cite"] if rows else cite(everyone)}
+    if not any(r["reported"] for r in rows) and not everyone_back:
+        return None                                   # nobody has said anything about power coming back
+    if everyone_back and (not rows or all(r["left"] == 0 for r in rows)):
+        out.update(left=0, cite=cite(everyone))
+    elif covered:
+        out.update(left=left, up_to=up_to)
+    if out["left"] == 0:
+        out["text"] = "All have power again"
+    elif out["left"] is not None:
+        out["text"] = f"{'Up to ' if out['up_to'] else ''}{out['left']:,.0f} still without power"
+    else:
+        out["text"] = f"{back:,.0f} have power again"
+    return out
+
+
 def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
     snap = svc.snapshot(sid, asof)
     claims = snap["claims"]
@@ -110,8 +173,11 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
                       "changed": len(f["versions"]) > 1, "previous": _previous(claims, f["key"], ref)})
     cust = newest("customers_affected", lambda f: f["scope"] == "total") or newest("customers_affected")
     add(cust)
+    power = power_status(snap)
+    if cust and power:
+        tiles[0]["sub"], tiles[0]["sub_ok"] = power["text"], power["left"] == 0
     others = [newest("load_shedding"), newest("fire_status")]
-    others += [next((f for f in map(newest, ("pv_loss", "offshore_loss", "load_loss")) if f), None)]
+    others += [next((f for f in map(newest, ("pv_loss", "offshore_loss") + (() if cust else ("load_loss",))) if f), None)]
     others += [newest("cyber_attribution"), newest("security_event", lambda f: f["current"]["raw"] != "false_alarm")]
     others = [f for f in others if f]
 
@@ -127,8 +193,8 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
     n_in = sum(1 for f in assets if f["current"]["raw"] == "in_service")
     if assets:
         disputed = any(c["status"] == "open" for f in assets for c in f["conflicts"])
-        tile = {"key": "assets", "label": "Substations & lines", "value": f"{n_out} out · {n_in} back",
-                "status": "disputed" if disputed else "single", "status_text": "From field and control room",
+        tile = {"key": "assets", "label": "Substations & lines", "value": f"{n_out} out of service" if n_out else "All back",
+                "status": "disputed" if disputed else "single", "status_text": f"{n_in} back in service" if n_in else "None back yet",
                 "since": hm(max(f["last_t"] for f in assets)), "icon": "grid", "changed": False, "previous": None}
         tiles = tiles[:3] + [tile] if len(tiles) >= 4 else tiles + [tile]
     tiles = tiles[:4]
@@ -186,7 +252,7 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
                 text = f"That is not confirmed. Source: {other}."
                 ask = f"Check with {judge} before calling it an attack."
             elif pred == "fire_count":
-                title = f"{who} {'report' if many else 'reports'} {bad_v} fires"
+                title = f"{who} {'report' if many else 'reports'} {bad_v}"
                 text = f"{other} says there is {good_v}."
                 ask = f"Check with {judge} before sending or redirecting anyone."
             else:
@@ -215,7 +281,10 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
     # one calm line for everybody who may have missed an update (press is left out: nothing to act on)
     groups = []
     for key, cells in by_key.items():
-        cells = sorted((c for c in cells if _rank(c) <= 2), key=lambda c: (_rank(c), -c["t"]))
+        eta = facts[key]["predicate"] == "restoration_eta"
+        if eta and ((power and power["left"] == 0) or facts[key]["current"]["raw"] <= hm(asof)):
+            continue                       # the expected time has passed: nothing left to act on
+        cells = sorted((c for c in cells if _rank(c) <= (1 if eta else 2)), key=lambda c: (_rank(c), -c["t"]))
         if cells:
             groups.append((-IMPACT.get(facts[key]["predicate"], 1), _rank(cells[0]), -max(c["t"] for c in cells), key, cells))
     if groups:
@@ -226,11 +295,16 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
         common = max(set(seen_vals), key=seen_vals.count)
         now_v = sv(claims[f["current"]["claim"]])
         names = [c["label"] for c in cells]
-        more = f" {len(groups) - 1} other update{'s' if len(groups) > 2 else ''} may also have been missed." if len(groups) > 1 else ""
+        also = [label(facts[g[3]]).lower() for g in groups[1:]]
+        more = f" The same may be true for: {', '.join(also[:2])}." if also else ""
+        changed_t = claims[f["current"]["claim"]].get("ref_from_t") or 0
+        for c in ref_chain(claims, key):
+            if sv(c) == now_v:
+                changed_t = c["ref_from_t"]
         items.append({"kind": "outdated", "key": key, "title": _cap(short(names[0]) + f" and {len(set(names)) - 1} others" if len(set(names)) > 2 else _people([short(n) for n in names])[0]) + " may have missed an update",
                       "text": f"{label(f)}: {'they' if len(set(names)) > 1 else 'it'} last got {common.replace(' customers', '')}. The latest is {now_v.replace(' customers', '')}.{more}",
                       "meaning": MEANING.get(f["predicate"], ""), "next": f"Make sure {_people([plain(n) for n in names], 1 if len(set(names)) > 2 else 2)[0]} {'have' if len(set(names)) > 1 else 'has'} the latest: {now_v}.",
-                      "urgency": "medium", "t": max(c["t"] for c in cells), "at": hm(max(c["t"] for c in cells)),
+                      "urgency": "medium", "t": max(changed_t, max(c["t"] for c in cells)), "at": hm(max(changed_t, max(c["t"] for c in cells))),
                       "party": names[0], "parties": names, "cite": {"event": cells[0]["via"], "at": cells[0]["at"]},
                       "score": 0})
     # ---------------------------------------------------------------- expert input (people stay in control)
@@ -306,10 +380,10 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
                              "text": f"{what}: {sv(a)}", "cite": cite(a)})
         elif r["type"] == "CONFLICTS_WITH" and r["src"] not in open_ids:
             feed.append({"t": r["t"], "kind": "resolved", "key": a["key"],
-                         "text": f"Solved — {short(a['party_label'])} had said {sv(a)} · {what.lower()}", "cite": cite(a)})
+                         "text": f"Solved — {short(a['party_label'])} corrected {sv(a)}", "cite": cite(a)})
         elif r["type"] == "CONFLICTS_WITH":
             feed.append({"t": r["t"], "kind": "conflict", "key": a["key"],
-                         "text": f"Conflict — {short(a['party_label'])} says {sv(a)} · {what.lower()} is {sv(b)}", "cite": cite(a)})
+                         "text": f"Conflict — {_cap(short(a['party_label']))} says {sv(a)}, {'but it is' if a['predicate'] in ('customers_affected', 'fire_count', 'offshore_loss', 'pv_loss') else 'others say'} {sv(b)}", "cite": cite(a)})
     for key, c in first_seen.items():
         f = snap["facts"].get(key)
         if f and c["predicate"] in ("fire_status", "customers_affected", "offshore_loss", "pv_loss", "security_event",
@@ -323,7 +397,7 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
     n_msgs = sum(r["n"] for r in svc.store.channel_counts(sid, asof))
     s = svc.scenario(sid)
     return {"scenario": sid, "name": s["name"].split("—", 1)[-1].strip(), "as_of": local(asof), "clock": hm(asof),
-            "bottom_line": bottom_line(tiles, items, facts, claims), "tiles": tiles, "attention": attention, "n_attention": len(items), "n_handled": n_handled,
+            "bottom_line": bottom_line(tiles, items, facts, claims, power), "tiles": tiles, "attention": attention, "n_attention": len(items), "n_handled": n_handled,
             "experts": [{"label": expert_label(a), "kind": a["kind"], "key": a["key"], "note": a.get("note"),
                          "value": a.get("value"), "item": a.get("item"), "at": hm(a["t"]), "id": a["id"]}
                         for a in reversed(eff["all"]) if a["kind"] != "withdraw" and a["id"] not in eff["withdrawn"]][:6],
@@ -391,7 +465,8 @@ def why(svc: Service, sid: str, asof: int, key: str) -> dict[str, Any] | None:
     return {"key": key, "label": label(f), "value": sv(ref), "status": st, "status_text": st_text,
             "expert": expert, "expert_now": ({"kind": cur["kind"], "label": expert_label(cur), "value": cur.get("value"),
                                               "note": cur.get("note")} if cur else None),
-            "explanation": " ".join(parts), "meaning": MEANING.get(f["predicate"]), "confidence": conf, "sources": sources, "history": hist,
+            "explanation": " ".join(parts), "meaning": MEANING.get(f["predicate"]),
+            "power": power_status(snap) if f["predicate"].startswith("customers") else None, "confidence": conf, "sources": sources, "history": hist,
             "up_to_date": up, "outdated": old, "confirmed_receipt": confirmed,
             "note": "'Up to date' means the current value reached them (sent, posted or told); "
                     "only phone calls and explicit replies count as confirmed receipt."}
@@ -427,11 +502,12 @@ def _is_press(parties: dict, label_: str) -> bool:
                                                    (p.get("category") is None and label_ not in AUTHORITY_LABELS)))
 
 
-def bottom_line(tiles: list[dict], items: list[dict], facts: dict, claims: dict) -> dict[str, str]:
-    """The whole situation in one or two plain sentences, with what to look at first."""
+def bottom_line(tiles: list[dict], items: list[dict], facts: dict, claims: dict, power: dict | None = None) -> dict[str, str]:
+    """The whole situation in a few plain sentences, with what to look at first."""
     if not tiles:
         return {"level": "wait", "text": "Nothing has been reported yet."}
     said = []
+    burning = False
     for t in tiles:
         f = facts.get(t["key"])
         if not f:
@@ -439,22 +515,30 @@ def bottom_line(tiles: list[dict], items: list[dict], facts: dict, claims: dict)
         p, v = f["predicate"], t["value"]
         about = "About " if t["status"] == "estimate" else ""
         if p.startswith("customers"):
-            said.append(f"{about}{v} affected")
+            if power and power["left"] == 0:
+                said.append(f"All customers have power again. {v} were affected")
+            elif power:
+                said.append(f"{about}{v} affected, {power['text'][:1].lower() + power['text'][1:]}")
+            else:
+                said.append(f"{about}{v} affected")
         elif p == "fire_status":
             state = {"Fire ongoing": "is burning", "Under control": "is under control", "Extinguished": "is out"}.get(v, v.lower())
-            said.append(f"the fire at {f['subject_label']} {state}")
+            burning = burning or v == "Fire ongoing"
+            said.append(f"The fire at {f['subject_label']} {state}")
         elif p == "load_shedding" and (t["status"] == "disputed" or v == "ACTIVATED"):
-            said.append(f"planned power cuts are {'ON' if v == 'ACTIVATED' else 'prepared but NOT started'}")
-        elif p in ("pv_loss", "offshore_loss"):
-            said.append(f"{v} of {'solar' if p == 'pv_loss' else 'offshore wind'} power lost")
+            said.append(f"Planned power cuts are {'ON' if v == 'ACTIVATED' else 'prepared but NOT started'}")
+        elif p in ("pv_loss", "offshore_loss", "load_loss"):
+            said.append(f"{v} of { {'pv_loss': 'solar power', 'offshore_loss': 'offshore wind power'}.get(p, 'load') } lost")
         elif p == "cyber_attribution":
-            said.append("a cyber attack is confirmed" if v == "Confirmed attack" else "a cyber attack is not confirmed")
+            said.append("A cyber attack is confirmed" if v == "Confirmed attack" else "A cyber attack is not confirmed")
     if not said:
-        said = [f"{t['value']} ({t['label'].lower()})" for t in tiles[:1]]
-    text = _cap(said[0] + (f", and {said[1]}" if len(said) > 1 else "")) + "."
+        t = tiles[0]
+        said = [f"Substations and lines: {t['value'].lower()}" if t["key"] == "assets" else f"{t['label']}: {t['value']}"]
+    text = ". ".join(_cap(x) for x in said[:2]) + "."
     urgent = [i for i in items if i["urgency"] == "high"]
     if not items:
-        return {"level": "ok", "text": text + " Everyone has the same picture."}
+        over = bool(power and power["left"] == 0 and not burning)
+        return {"level": "ok" if over else "info", "text": text + " No conflicting information."}
     lead = items[0]["title"]
     if len(items) == 1:
         return {"level": "act" if urgent else "watch", "text": f"{text} One thing to check: {_low(lead)}."}

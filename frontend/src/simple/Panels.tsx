@@ -17,6 +17,7 @@ export function Rich({ text, cites, onSource }: { text: string; cites: Cite[]; o
 
 type Why = {
   key: string; label: string; value: string | null; status: string; status_text?: string; explanation: string; meaning?: string;
+  power?: { text: string; rows: { label: string; text: string; at: string; left: number; cite: Cite }[] } | null;
   confidence?: { score: number; independent_sources: number };
   sources: (Cite & { role: string })[]; history: { at: string; value: string; party: string }[];
   up_to_date: string[]; outdated: string[]; confirmed_receipt?: string[];
@@ -32,14 +33,14 @@ export function useExpert(): [Expert | null, (e: Expert | null) => void] {
 }
 
 /** Who is giving expert input on this device (kept locally; shown on every input). */
-export function ExpertLogin({ expert, setExpert }: { expert: Expert | null; setExpert: (e: Expert | null) => void }) {
+export function ExpertLogin({ expert, setExpert, cta = "Sign in to add input" }: { expert: Expert | null; setExpert: (e: Expert | null) => void; cta?: string }) {
   const [name, setName] = useState(""); const [role, setRole] = useState("");
   if (expert) return <div className="exp-who">You: <b>{expert.author}</b>{expert.role && ` · ${expert.role}`} <button className="linkbtn" onClick={() => setExpert(null)}>change</button></div>;
   return (
     <form className="exp-login" onSubmit={(e) => { e.preventDefault(); if (name.trim()) setExpert({ author: name.trim(), role: role.trim() }); }}>
       <input placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" maxLength={80} />
       <input placeholder="Role (e.g. CCP duty officer)" value={role} onChange={(e) => setRole(e.target.value)} aria-label="Your role" maxLength={80} />
-      <button className="sx-btn" type="submit">Sign in to add input</button>
+      <button className="sx-btn" type="submit">{cta}</button>
     </form>
   );
 }
@@ -95,6 +96,12 @@ export function WhyPanel({ sid, asof, k, rev, onClose, onSource, onPick, onChang
           {data.status_text && <span className={`chip ${data.status}`}>{data.status_text}</span>}
           <p>{data.explanation}</p>
           {data.meaning && <p className="meaning"><b>Why it matters</b> {data.meaning}</p>}
+          {data.power && data.power.rows.length > 0 && (<>
+            <h3>Power coming back</h3>
+            <p style={{ margin: "0 0 8px" }}><b>{data.power.text}</b>, added up from the grid companies' own reports.</p>
+            {data.power.rows.map((r) => (
+              <div key={r.label} className={`quote ${r.left === 0 ? "back" : ""}`} onClick={() => onSource(r.cite)}>
+                <div className="who">{r.at}</div><div className="txt"><b>{r.label}</b>: {r.text}</div></div>))}</>)}
           {data.list && (
             <div>{data.list.map((a) => (
               <div key={a.key} className="quote" onClick={() => onPick(a.key)}>
@@ -239,7 +246,7 @@ export function AnswerCard({ a, busy, onClose, onSource }: { a: { q: string; ans
   if (!a) return null;
   const all = a.answer.split("\n");
   // a list of warnings is shown whole; for a fact question, the first fact is the answer
-  const whole = all.some((l) => l.includes("Suggested check")) || a.mode.includes("ai");
+  const whole = all.some((l) => l.includes("Suggested check")) || a.mode.includes("ai") || a.mode === "search" || a.mode === "none";
   const second = whole ? -1 : all.findIndex((l, i) => i > 0 && !l.startsWith("  "));
   const lines = second > 0 ? all.slice(0, second) : all;
   const more = all.filter((l, i) => i >= (second > 0 ? second : all.length) && !l.startsWith("  ")).length;
@@ -258,7 +265,7 @@ const READ: [string, string][] = [
   ["Bottom line", "The whole situation in one or two sentences, with what to look at first."],
   ["Key numbers", "Tap one to see who said it, when, and the original message."],
   ["Needs attention", "Someone has wrong or old information. You see why it matters and what to check."],
-  ["Map", "Red is out of service, green is back, amber is a fire, purple is a security incident."],
+  ["Map", "Belgium's electricity grid. Red is out of service, green is back, amber is a fire, purple is a security incident."],
   ["Timeline", "Drag it to see exactly what was known at any moment."],
 ];
 const WHO: [string, string][] = [
@@ -273,6 +280,7 @@ const WHO: [string, string][] = [
   ["Fluvius, ORES, Sibelga, RESA", "The companies that bring electricity to homes"],
 ];
 const WORDS: [string, string][] = [
+  ["Load lost", "Electricity that people and companies suddenly could not use"],
   ["Load shedding", "Planned, short power cuts that protect the rest of the grid"],
   ["MW, GW", "Amounts of power. 1 GW (1,000 MW) is about one nuclear reactor"],
   ["Estimate", "A calculated number. Nobody has counted yet"],

@@ -200,3 +200,23 @@ def test_import_limits_and_other_numbers_are_not_imports(grid):
 def test_answer_language_follows_the_question(q, lang):
     from crisisgraph.names import question_lang
     assert question_lang(q) == lang
+
+
+@pytest.mark.parametrize("text,scopes", [("Sibelga: alle klanten terug sinds 09u55.", ["Sibelga"]),
+                                         ("ORES: tous les clients réalimentés.", ["ORES"]),
+                                         ("All Fluvius + Sibelga customers back.", ["Fluvius", "Sibelga"]),
+                                         ("All customers in Brussels and in the Halle region have power again.", ["Sibelga", "Fluvius"]),
+                                         ("Brussel volledig terug.", ["Sibelga"]),
+                                         ("Alle klanten opnieuw gevoed na stroomonderbreking", ["total"]),
+                                         ("All customers re-supplied 12:40.", ["total"]),
+                                         ("Kempen almost all back, peak under control.", []),
+                                         ("We verwachten alle klanten binnen het uur terug.", []),
+                                         ("When will all customers be back?", [])])
+def test_everybody_back_is_read_from_words(grid, text, scopes):
+    got = [c.scope for c in extract(grid, ev(text)) if c.predicate == "customers_without_power" and assertive(c)[0]]
+    assert got == scopes
+
+
+def test_dso_resupplied_number_without_the_word_customers(grid):
+    c = [c for c in extract(grid, ev("ORES: 230.000 réalimentés. Fin estimée 13h.")) if c.predicate == "customers_restored"]
+    assert c and c[0].value == "230000" and c[0].scope == "ORES"

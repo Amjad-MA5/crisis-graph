@@ -93,6 +93,7 @@ def value_in(v: str, lang: str) -> str:
     sep = "." if lang == "nl" else "\u202f"
     v = re.sub(r"(?<=\d),(?=\d{3}\b)", "\0", v)
     v = re.sub(r"(?<=\d)\.(?=\d)", ",", v).replace("\0", sep)
+    v = re.sub(r"\bfire(s?)\b", lambda m: ("branden" if m.group(1) else "brand") if lang == "nl" else "incendie" + m.group(1), v)
     return v.replace("customers", "klanten" if lang == "nl" else "clients")
 
 
@@ -108,10 +109,10 @@ def numbers_in(text: str, lang: str) -> str:
 LABELS_IN = {
     "nl": {"Customers affected": "Getroffen klanten", "Customers still without power": "Klanten nog zonder stroom", "Customers back": "Klanten met opnieuw stroom",
            "Fire": "Brand", "Security": "Veiligheid", "Status": "Status", "Offshore wind lost": "Verlies windenergie op zee", "Solar power lost": "Verlies zonne-energie",
-           "Demand lost": "Weggevallen verbruik", "Load shedding": "Afschakelplan", "Cyber attack": "Cyberaanval", "Substations & lines": "Onderstations en lijnen"},
+           "Load lost": "Weggevallen verbruik", "Load shedding": "Afschakelplan", "Cyber attack": "Cyberaanval", "Substations & lines": "Onderstations en lijnen"},
     "fr": {"Customers affected": "Clients touchés", "Customers still without power": "Clients encore sans courant", "Customers back": "Clients rétablis",
            "Fire": "Incendie", "Security": "Sécurité", "Status": "Statut", "Offshore wind lost": "Éolien en mer perdu", "Solar power lost": "Production solaire perdue",
-           "Demand lost": "Consommation perdue", "Load shedding": "Plan de délestage", "Cyber attack": "Cyberattaque", "Substations & lines": "Postes et lignes"},
+           "Load lost": "Consommation perdue", "Load shedding": "Plan de délestage", "Cyber attack": "Cyberattaque", "Substations & lines": "Postes et lignes"},
 }
 
 

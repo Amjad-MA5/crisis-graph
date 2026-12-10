@@ -169,6 +169,16 @@ CUST_RESTORED_RX = re.compile(r"(re-?supplied|réalimenté\w*|\bterug\b|\bback\b
 CUST_STILL_RX = re.compile(r"\b(still|nog|encore|remaining|resterend|restant\w*|toujours)\b", _I)
 CUST_TOTAL_RX = re.compile(r"\b(total|totaal|in totaal|au total|in all)\b|=", _I)
 
+# "all customers have power again": the end of an outage is usually said in words, without a number
+_BACK = (r"(back|re-?supplied|restored|supplied|have\s+power|terug|gevoed|opnieuw\s+stroom|weer\s+stroom|hebben\s+stroom|"
+         r"hersteld|réalimentés?|alimentés?)")
+ALL_BACK_RX = re.compile(r"\b(all|alle|tous\s+(les|nos)|tous)\s+([\d.,]+\s+|(fluvius|sibelga|ores|resa)\W+(sibelga|fluvius|ores|resa)?\s*)?"
+                         r"(customers?|klanten|clients?)\b[^.;|]{0,70}?\b" + _BACK + r"\b|\ball\s+load\s+restored\b", _I)
+REGION_BACK_RX = re.compile(r"\b(brussels?|bruxelles|halle|kempen|charleroi|herstal)\s+(is\s+)?(fully|volledig|completely|all|entièrement)\s+"
+                            r"(back|restored|terug|hersteld|rétablie?)\b", _I)
+NOT_YET_RX = re.compile(r"\b(almost|nearly|bijna|presque|not|niet|pas|nog|until|tot|when|once|zodra|wanneer|dès|if|als|will|zal|zullen|sera|seront|"
+                        r"expect\w*|verwacht\w*|prévu\w*|before|within|binnen)\b", _I)
+
 POWER_UNIT_RX = re.compile(r"(?P<num>\d{1,3}(?:[\u202f\u00a0 ]\d{3})+|\d+(?:[.,]\d+)*)\s*(?P<unit>GW|MW|gigawatts?|megawatts?)\b", _I)
 TOPIC_RX = {
     "offshore": re.compile(r"\b(offshore|wind|éolien\w*|windproductie|wind op zee|windparken)\b", _I),
@@ -678,10 +688,13 @@ class Extractor:
         carried = False
         if not CUSTOMER_RX.search(t):
             prev = self._prev_norm or ""
-            if not (CUSTOMER_RX.search(prev) and _SCOPE_RX.search(t) and
-                    any((parse_number(x.group("a")) or 0) >= 10000 for x in _CUST_NUM_RX.finditer(t))):
+            dso_back = any(re.search(rf"\b{d}\b", t, _I) for d in DSOS) and any(
+                (parse_number(x.group("a")) or 0) >= 10000 and re.match(r"\s*(réalimenté\w*|re-?supplied)", t[x.end():], _I)
+                for x in _CUST_NUM_RX.finditer(t))                 # "ORES: 230.000 réalimentés."
+            if not dso_back and not (CUSTOMER_RX.search(prev) and _SCOPE_RX.search(t) and
+                                     any((parse_number(x.group("a")) or 0) >= 10000 for x in _CUST_NUM_RX.finditer(t))):
                 return
-            carried = True
+            carried = not dso_back
         nums = list(_CUST_NUM_RX.finditer(t))
         for i, m in enumerate(nums):
             a = parse_number(m.group("a"))
@@ -729,6 +742,26 @@ class Extractor:
                                 value_num=val, value_low=lo, value_high=hi, unit="customers", modality=modality,
                                 polarity="negated" if neg else "affirmed",
                                 qualifiers=self._quals(ev, cl.raw), extraction_confidence=0.8))
+
+    def _all_back(self, ev, cl, out):
+        """'Fluvius: alle klanten terug' -> 0 customers still without power, for that grid company (or in total)."""
+        t = cl.norm
+        for rx in (ALL_BACK_RX, REGION_BACK_RX):
+            m = rx.search(t)
+            if not m or NOT_YET_RX.search(m.group(0)) or NOT_YET_RX.search(t[max(0, m.start() - 22):m.start()]):
+                continue
+            # which customers: places named in the statement itself, else the grid company speaking, else everybody
+            area = t[:m.start()][-30:] + m.group(0) if rx is ALL_BACK_RX else m.group(0)
+            names = [DSOS.get(x.group(1).lower()) or REGION_DSO.get(REGIONS.get(x.group(1).lower(), "")) for x in _SCOPE_RX.finditer(area)]
+            scopes = list(dict.fromkeys(n for n in names if n))
+            if not scopes and (ev.get("author") or {}).get("org") in DSOS.values():
+                scopes = [ev["author"]["org"]]
+            for scope in scopes or ["total"]:
+                out.append(self._mk(ev, cl, len(out), subject="topic:customers", subject_label="Customers",
+                                    subject_type="topic", predicate="customers_without_power", scope=scope, value="0",
+                                    value_num=0.0, value_low=0.0, value_high=0.0, unit="customers", modality="observed",
+                                    qualifiers=self._quals(ev, cl.raw), extraction_confidence=0.8))
+            return
 
     def _power(self, ev, cl, out):
         t = cl.norm
@@ -893,7 +926,7 @@ class Extractor:
             cl = _Clause(s, e, text[s:e], norm[s:e], [m for m in mentions if s <= m.start < e])
             n0 = len(out)
             self._cur_targets = self._targets(cl) if cl.mentions else []
-            for fn in (self._asset_status, self._security, self._fire, self._customers, self._power,
+            for fn in (self._asset_status, self._security, self._fire, self._customers, self._all_back, self._power,
                        self._load_shedding, self._cyber, self._eta):
                 try:
                     fn(ev, cl, out)

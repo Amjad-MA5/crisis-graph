@@ -8,9 +8,9 @@ from typing import Any
 from .brief import Citations
 from .experts import effective
 from .experts import label as expert_label
-from .names import label_in, numbers_in, plain, short
+from .names import label_in, numbers_in, short
 from .service import Service, hm, local
-from .simple import situation, sv
+from .simple import power_status, situation, sv
 
 T = {
     "en": {"line": "Bottom line", "why": "Why it matters", "check": "Suggested check", "context": "Grid and market context",
@@ -54,6 +54,13 @@ def translated(md: list[str], lang: str, ai) -> tuple[list[str], bool]:
     return [numbers_in(x, lang) for x in out] if any_ai else out, any_ai
 
 
+def in_language(lines: list[str], lang: str, ai) -> list[str]:
+    """Logged texts (often Dutch or French) in the language of the report; unchanged without an AI."""
+    if not lines or ai is None or not hasattr(ai, "translate"):
+        return lines
+    return ai.translate(lines, lang) or lines
+
+
 def management_report(svc: Service, sid: str, asof: int, lang: str = "en", since: int | None = None,
                       ai=None, public: dict | None = None) -> dict[str, Any]:
     t = T.get(lang, T["en"])
@@ -62,6 +69,7 @@ def management_report(svc: Service, sid: str, asof: int, lang: str = "en", since
     prev = situation(svc, sid, since) if since > svc.scenario(sid)["start_t"] else None
     prev_vals = {x["key"]: x["value"] for x in (prev["tiles"] if prev else [])}
     snap = svc.snapshot(sid, asof)
+    power = power_status(snap)
     cits = Citations()
     facts_for_ai: list[str] = []
     md = [f"# {t['title']} — {sit['name']}", "", f"*{t['notice'].format(t=hm(asof))}*", ""]
@@ -75,9 +83,11 @@ def management_report(svc: Service, sid: str, asof: int, lang: str = "en", since
         c = cits.ref(f["current"]["cite"]) if f and f.get("current") else ""
         was = prev_vals.get(x["key"])
         trend = f" (was {was})" if was and was != x["value"] else ""
-        fig.append(f"- **{label_in(x['label'], lang)}:** {x['value']}{trend} — {x['status_text']} {c}")
-        sure = "best current value, but some sources still say something else" if x["status"] == "disputed" else x["status_text"]
+        fig.append(f"- **{label_in(x['label'], lang)}:** {x['value']}{trend}{', ' + x['sub'][:1].lower() + x['sub'][1:] if x.get('sub') else ''} — {x['status_text']} {c}")
+        sure = "latest value; some sources still report another one" if x["status"] == "disputed" else x["status_text"]
         facts_for_ai.append(f"{x['label']}: {x['value']}; {sure} {c}")
+        if x.get("sub"):
+            facts_for_ai.append(f"Power coming back, counted from the grid companies' reports: {x['sub']}")
 
     # open issues
     issues = []
@@ -97,19 +107,25 @@ def management_report(svc: Service, sid: str, asof: int, lang: str = "en", since
     facts_for_ai += [f"Change at {x['at']}: {x['text']}" for x in sit["feed"] if x["t"] > since and x["kind"] in ("correction", "update", "state")][:4]
 
     # authorities and partners
-    comms = []
+    comms, quiet = [], []
     for r in svc.reporting(sid, asof)["rows"]:
-        ack = (f"receipt confirmed by {', '.join(short(a['party']) for a in r['acknowledged'])}" if r["acknowledged"] else "no receipt seen")
+        if r.get("first_notified") and not r["acknowledged"]:
+            quiet.append((r["first_notified"][11:16], short(r["audience"]), cits.ref({"event": r["evidence"][0]["event"], "at": r["evidence"][0]["at"]})))
+            continue
+        ack = "receipt confirmed" if r["acknowledged"] else "no receipt seen"
         when = f"notified {r['first_notified'][11:16]}" if r.get("first_notified") else r["status"]
-        comms.append(f"- **{plain(r['audience'])}**: {when}, {ack} {cits.ref({'event': r['evidence'][0]['event'], 'at': r['evidence'][0]['at']})}")
-    # expected next: restoration times
+        comms.append(f"- **{short(r['audience'])}**: {when}, {ack} {cits.ref({'event': r['evidence'][0]['event'], 'at': r['evidence'][0]['at']})}")
+    if quiet:
+        comms.append(f"- **Notified, no reply seen yet:** {', '.join(f'{n} ({w})' for w, n, _ in quiet)} {quiet[0][2]}")
+    # expected next: restoration times still ahead
     nxt = []
     for f in snap["facts"].values():
-        if f["predicate"] == "restoration_eta" and f["current"]:
+        if f["predicate"] == "restoration_eta" and f["current"] and f["current"]["raw"] > hm(asof) and not (power and power["left"] == 0):
             nxt.append(f"- Power expected back, {f['subject_label'].replace('Restoration ', '')}: {f['current']['value']} ({short(f['current']['party'])}) {cits.ref(f['current']['cite'])}")
             facts_for_ai.append(f"Expected time (not yet reached): power back in {f['subject_label'].replace('Restoration ', '')} around {f['current']['value']} {cits.ref(f['current']['cite'])}")
     acts = [a for a in svc.actions(sid, asof) if a["status"] not in ("closed", "info") and a["kind"] == "ACTIES"][-6:]
-    act_lines = [f"- {a['text']} — {short(a['owner']) if a['owner_known'] else t['owner_unknown']}" for a in acts]
+    said = in_language([a["text"] for a in acts], lang, ai)
+    act_lines = [f"- {x} — {short(a['owner']) if a['owner_known'] else t['owner_unknown']}" for a, x in zip(acts, said)]
 
     # expert input
     eff = effective(svc.store.annotations(sid, asof))

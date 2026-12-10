@@ -22,9 +22,9 @@ from .store import Store
 
 TZ = ZoneInfo("Europe/Brussels")
 WEIGHTS = {"role": 35, "evidence": 25, "freshness": 20, "corroboration": 20}
-INSUFFICIENT = {"en": "Insufficient evidence in the exercise data.",
-                "nl": "Onvoldoende bewijs in de oefendata.",
-                "fr": "Preuves insuffisantes dans les données d'exercice."}
+INSUFFICIENT = {"en": "Insufficient evidence: the messages so far do not say.",
+                "nl": "Onvoldoende bewijs: de berichten zeggen dit voorlopig niet.",
+                "fr": "Preuves insuffisantes : les messages reçus jusqu'ici ne le disent pas."}
 
 
 def local(ms: int | None) -> str | None:

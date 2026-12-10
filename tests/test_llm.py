@@ -130,7 +130,7 @@ def test_translation_keeps_numbers_and_citations(tmp_path):
     p = GeminiProvider("k", "gemini-2.5-flash", tmp_path / "c.sqlite", transport=fake, min_interval=0)
     out = p.translate(lines, "nl")
     assert out == ["# Rapport", "- 525.000 klanten getroffen om 10:00 [1]", "- The loss is 1.9 GW [2]", ""]
-    assert p.translate(lines, "en") is None and RulesProvider().translate(lines, "nl") is None
+    assert RulesProvider().translate(lines, "nl") is None
 
 
 def test_ai_percentage_is_not_a_customer_count(grid):

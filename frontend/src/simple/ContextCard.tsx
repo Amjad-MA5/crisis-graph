@@ -49,7 +49,7 @@ export function ContextCard({ sid, asof, onOpen }: { sid: string; asof: number; 
     <button className="ctx-card" onClick={onOpen} aria-label="Open grid and market context">
       <div className="ctx-line">
         <span className="mode">Grid &amp; market</span>
-        {s ? <span className="txt">{s.text} <span className="dim">· {s.at} · {s.freshness_min} min ago</span></span>
+        {s ? <span className="txt">{s.text.replace(" (stated in exercise messages)", "")} <span className="dim">· {s.at} · {s.freshness_min} min ago</span></span>
            : <span className="txt dim">Nothing reported yet.</span>}
       </div>
       {pubOn && (

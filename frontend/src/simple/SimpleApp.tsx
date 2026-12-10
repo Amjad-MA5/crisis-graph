@@ -8,11 +8,11 @@ import "./simple.css";
 import { postJSON, q, useApi, type Cite, type Scenario } from "../api";
 import HeroMap from "./HeroMap";
 import { Icon, Logo } from "./icons";
-import { AnswerCard, HelpModal, ReportsModal, SourceModal, WhyPanel, annotate, useExpert } from "./Panels";
+import { AnswerCard, ExpertLogin, HelpModal, ReportsModal, SourceModal, WhyPanel, annotate, useExpert } from "./Panels";
 import { ContextCard, ContextPanel } from "./ContextCard";
 import { STORIES, type Step } from "./stories";
 
-type Tile = { key: string; label: string; value: string; status: string; status_text: string; icon: string; changed: boolean; previous: string | null;
+type Tile = { key: string; label: string; value: string; status: string; status_text: string; sub?: string; sub_ok?: boolean; icon: string; changed: boolean; previous: string | null;
   system_value?: string; expert?: { kind: string; label: string; note?: string } | null };
 type Att = { kind: string; key: string; title: string; text: string; at: string; party: string; meaning?: string; next?: string; urgency?: string };
 type Health = { ai?: { provider: string; model: string | null; cloud: boolean; ai: boolean } };
@@ -37,7 +37,10 @@ function clockToMs(start: number, hhmm: string) {
   return start + ((h - sh) * 60 + (m - sm)) * 60000;
 }
 
-export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
+/** The moment each scenario opens on: something has happened and there is something to look at. */
+const OPEN_AT: Record<string, string> = { "SYN-2027-S1": "18:31", "SYN-2027-S2": "10:20", "SYN-2027-S3": "13:40" };
+
+export default function SimpleApp({ onDetails }: { onDetails: (s: string, t: string) => void }) {
   const [tick, setTick] = useState(0);
   const scen = useApi<(Scenario & { mode?: string })[]>(`/api/scenarios?t=${Math.floor(tick / 6)}`);
   const health = useApi<Health>("/api/health");
@@ -48,7 +51,8 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
   const [follow, setFollow] = useState(true);
   useEffect(() => { if (!isLive) return; const id = setInterval(() => setTick((x) => x + 1), 5000); return () => clearInterval(id); }, [isLive]);
   const rp = useApi<Replay>(`/api/scenarios/${sid}/replay${isLive ? `?t=${tick}` : ""}`);
-  const [expert] = useExpert();
+  const [expert, setExpert] = useExpert();
+  const [signFor, setSignFor] = useState<Att | null>(null);
   const [rev, setRev] = useState(0);
   const [reports, setReports] = useState<null | "report" | "handover">(null);
   const [asof, setAsof] = useState(0);
@@ -62,8 +66,6 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
   const [asking, setAsking] = useState<string | null>(null);
   const [askFocus, setAskFocus] = useState(false);
   const [help, setHelp] = useState(false);
-  const side = useRef<HTMLElement | null>(null);
-  useEffect(() => { if ((why || ctxOpen) && side.current) side.current.scrollTop = 0; }, [why, ctxOpen]);
   const [demo, setDemo] = useState<{ idx: number; auto: boolean } | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
   const [fly, setFly] = useState<string | null>(null);
@@ -84,7 +86,10 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
     if (!rp.data) return;
     const t = params.get("t");
     if (isLive) setAsof(rp.data.end_t);
-    else setAsof(t && params.get("s") === sid ? clockToMs(rp.data.start_t, t) : rp.data.start_t);
+    else {
+      const open = t && params.get("s") === sid ? t : OPEN_AT[sid];
+      setAsof(open ? Math.min(rp.data.end_t, clockToMs(rp.data.start_t, open)) : rp.data.start_t);
+    }
     setPlaying(false); setWhy(null); setAnswer(null); setFocus(null); setFly(null); setFollow(true);
   }, [sid, startOf, isLive]);
   // live: follow the newest message unless the user scrolled back in time
@@ -177,8 +182,12 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
   const startDemo = () => { setDemo({ idx: 0, auto: true }); setSeen(true); localStorage.setItem("cg-demo-seen", "1"); };
   const endDemo = () => { setDemo(null); setFocus(null); setFly(null); setReports(null); };
   const markHandled = async (a: Att) => {
-    if (!expert) { setWhy(a.key); return; }       // sign in first (in the panel)
-    await annotate(sid, qMin || minute, { key: a.key, kind: "handled", item: a.title, author: expert.author, role: expert.role });
+    if (!expert) { setSignFor(a); return; }       // ask for a name first, right on the card
+    await handled(a, expert);
+  };
+  const handled = async (a: Att, who: { author: string; role: string }) => {
+    setSignFor(null);
+    await annotate(sid, qMin || minute, { key: a.key, kind: "handled", item: a.title, author: who.author, role: who.role });
     setRev((r) => r + 1);
   };
   // Escape closes whatever is on top
@@ -192,6 +201,8 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [source, help, reports, why, ctxOpen, answer]);
   const ai = health.data?.ai;
+  // "live" only while messages are really coming in now (a simulation keeps its own clock)
+  const liveNow = isLive && !!rp.data && Math.abs(Date.now() - rp.data.end_t) < 15 * 60000;
 
   const d = sit.data;
   const r = rp.data;
@@ -218,14 +229,14 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
           {ai.ai ? "AI on" : "AI off"}</span>}
         <div className="sx-spacer" />
         <span style={{ position: "relative" }}>
-          <button className="sx-cta" onClick={startDemo} disabled={!story}>▶ <span className="lbl">Guided demo</span></button>
-          {!seen && !demo && <span className="hint">New here? A 2-minute tour starts here</span>}
+          {story && <button className="sx-cta" onClick={startDemo}><span className="lbl">Guided demo</span><span className="ico-only">Tour</span></button>}
+          {story && !seen && !demo && <span className="hint">New here? Take the 2-minute tour</span>}
         </span>
         <button className="sx-btn" onClick={() => setReports("report")}><span className="ico-only">≡</span><span className="lbl">Reports</span></button>
-        <button className="sx-btn hide-s" onClick={onDetails} title="Every fact, source and team, for specialists">Full analysis</button>
+        <button className="sx-btn hide-s" onClick={() => onDetails(sid, HM.format(new Date(minute)))} title="Every fact, source and team, for specialists">Full analysis</button>
         <button className="sx-btn" onClick={() => setHelp(true)} aria-label="How to read this screen" title="How to read this screen">?</button>
         <div className="sx-clock"><b>{asof ? HM.format(new Date(minute)) : "--:--"}</b>
-          <small>{(playing || (isLive && follow)) && <span className="sx-live" />}{isLive && follow ? "LIVE · " : ""}{asof ? DAY.format(new Date(minute)) : ""}</small></div>
+          <small>{(playing || (isLive && follow)) && <span className="sx-live" />}{isLive && follow ? (liveNow ? "LIVE · " : "LAST MESSAGE · ") : ""}{asof ? DAY.format(new Date(minute)) : ""}</small></div>
       </header>
 
       {/* ---------------------------------------------------------- body */}
@@ -246,7 +257,8 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
           </div>
         </section>
 
-        <aside className="sx-side" ref={side} style={{ position: "relative" }}>
+        <aside className="sx-side" style={{ position: "relative" }}>
+          <div className="sx-scroll">
           <div>
             {d?.bottom_line && <div className={`bline ${d.bottom_line.level}`} role="status">
               <div className="bl-h">Bottom line<span>{d.clock}</span></div>{d.bottom_line.text}</div>}
@@ -255,6 +267,7 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
                 <button key={t.key} className={`tile${flash.has(t.key) ? " flash" : ""}${fx(t.key)}`} onClick={() => { setWhy(t.key); setAnswer(null); }}>
                   <div className="lab"><Icon name={t.icon} size={16} />{t.label}</div>
                   <div className="val">{t.value}</div>
+                  {t.sub && <div className={`tsub${t.sub_ok ? " ok" : ""}`}>{t.sub}</div>}
                   {t.system_value && <div className="sysval">sources say: {t.system_value}</div>}
                   <div className="tile-foot"><span className={`chip ${t.status}`}>{t.status_text}</span>
                     {t.previous && t.previous !== t.value && t.changed && !t.system_value && <span className="was">was {t.previous.replace(" customers", "").replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}</span>}</div>
@@ -268,8 +281,8 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
           <div className="sx-att glass">
             {d && d.statements === 0 && <div className="allgood" style={{ background: "rgba(255,255,255,.03)", color: "var(--dim)" }}>Nothing reported yet. Press ▶ to start the clock.</div>}
             {d && d.statements > 0 && d.attention.length === 0 && (
-              <div className="allgood"><span className="ic"><Icon name="check" size={26} /></span>
-                <div><b>Nothing to do.</b><br /><span style={{ color: "#9fdcbf", fontSize: 13 }}>Everyone has the same information right now.</span></div></div>
+              <div className="allgood calm"><span className="ic"><Icon name="check" size={26} /></span>
+                <div><b>No wrong or outdated information found</b><br /><span style={{ fontSize: 13 }}>Crisis Graph keeps checking every new message.</span></div></div>
             )}
             {d?.attention.map((a, i) => (
               <div key={i} className={`att ${a.kind}${fx(a.key)}`} role="button" tabIndex={0}
@@ -279,9 +292,15 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
                   {a.meaning && <span className="att-why">{a.meaning}</span>}
                   {a.next && <span className="att-next"><em>Suggested check</em>{a.next}</span>}
                   <small>Since {a.at}. Tap to see the messages.</small>
-                  <button className="handled" onClick={(e) => { e.stopPropagation(); markHandled(a); }} title={expert ? `Mark as handled by ${expert.author}` : "Sign in to mark as handled"}>✓ Handled</button></span>
+                  <button className="handled" onClick={(e) => { e.stopPropagation(); markHandled(a); }} title={expert ? `Mark as handled by ${expert.author}` : "Say who you are, then mark it as handled"}>✓ Handled</button>
+                  {signFor?.key === a.key && signFor.title === a.title && !expert && (
+                    <div className="signbox" ref={(el) => el?.scrollIntoView({ block: "nearest", behavior: "smooth" })} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                      <span>Who handled this? Your name is kept with the note.</span>
+                      <ExpertLogin expert={null} setExpert={(x) => { if (x) { setExpert(x); handled(a, x); } }} cta="Mark as handled" />
+                    </div>)}</span>
               </div>
             ))}
+          </div>
           </div>
           <div className="sx-askwrap">
             {askFocus && !question && !answer && !asking && <div className="sx-sugg glass">{(QUICK[sid] ?? QUICK_ANY).map((x) =>
@@ -303,7 +322,7 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
       <footer className="sx-foot glass">
         {isLive
           ? <button className={`sx-play ${follow ? "livebtn" : ""}`} onClick={() => setFollow(true)} aria-label="Follow live" title="Follow live">●</button>
-          : <button className="sx-play" onClick={() => { endDemo(); setPlaying((p) => !p); }} aria-label={playing ? "Pause" : "Play"}>{playing ? "❚❚" : "▶"}</button>}
+          : <button className="sx-play" onClick={() => { endDemo(); setPlaying((p) => !p); }} aria-label={playing ? "Pause" : "Play"} title={playing ? "Pause" : "Replay the crisis"}>{playing ? "❚❚" : "▶"}</button>}
         <div>
           <div className="sx-track">
             <div className="rail" />
