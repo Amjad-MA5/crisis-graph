@@ -1,12 +1,24 @@
+# secrets
+.env
+
+# Python
 __pycache__/
 *.pyc
-.pytest_cache/
 .venv/
-out/
-.DS_Store
-.env
+.pytest_cache/
+.ruff_cache/
+
+# web app
 frontend/node_modules/
 frontend/dist/
+
+# made by the app, can be rebuilt
 data/processed/
 live/
+out/
 release/
+
+# editors and operating systems
+.DS_Store
+Thumbs.db
+~$*

@@ -15,9 +15,29 @@ import re
 from collections import Counter
 from typing import Any
 
-from .claims import (CYBER_NOT_RX, CYBER_RX, CYBER_YES_RX, DSOS, FIRE_RX, LS_NOT_RX, LS_RX, LS_YES_RX,
-                     PREDICATES, REGION_DSO, REGIONS, SEC_CONF_RX, SEC_FALSE_RX, SEC_RX, TOPIC_RX, Claim,
-                     NOT_IMPORT_RX, Extractor, _Clause, is_eta, parse_number, to_mw)
+from .claims import (
+    CYBER_NOT_RX,
+    CYBER_RX,
+    CYBER_YES_RX,
+    DSOS,
+    FIRE_RX,
+    LS_NOT_RX,
+    LS_RX,
+    LS_YES_RX,
+    NOT_IMPORT_RX,
+    PREDICATES,
+    REGION_DSO,
+    REGIONS,
+    SEC_CONF_RX,
+    SEC_FALSE_RX,
+    SEC_RX,
+    Claim,
+    Extractor,
+    _Clause,
+    is_eta,
+    parse_number,
+    to_mw,
+)
 
 # Things a statement of fact is not: requests, instructions, permissions, conditions, plans, thresholds.
 NOT_FACT_RX = re.compile(r"\b(ok to|okay to|to be|please|gelieve|veuillez|request\w*|vraag\w*|vragen|demande\w*|wants?|"

@@ -14,10 +14,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any, Callable
 
-from .qh import QH, iso, parse, quarter_hour, utc
+from .qh import QH, iso, parse, utc
 
 HOST = "opendata.elia.be"
 BASE = f"https://{HOST}/api/explore/v2.1/catalog/datasets"

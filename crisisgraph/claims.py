@@ -15,7 +15,6 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import asdict, dataclass, field
-from datetime import datetime
 from typing import Any
 
 from .grid import Grid, Mention
@@ -145,7 +144,6 @@ MOD_APPROX = re.compile(r"(~|\bapprox\w*|\bca\.|\bcirca|\benviron|\bongeveer|\ba
                         r"\bplus de\b|\bmeer dan\b|\bmore than\b|\baround\b|\brond de\b)", _I)
 MOD_PLANNED = re.compile(r"\b(plan(ned)?|step \d|stap \d|étape \d|will|zal|zullen|sera|to be|"
                          r"prepare|voorbereid|préparé|scheduled|gepland)\b", _I)
-MOD_REQUESTED = re.compile(r"\b(request(ed|s)?|asks?|asked|vraagt|gevraagd|demande\w*|please|gelieve)\b", _I)
 
 DSOS = {"fluvius": "Fluvius", "sibelga": "Sibelga", "ores": "ORES", "resa": "RESA", "aieg": "AIEG",
         "aiesh": "AIESH", "rew": "REW"}
@@ -594,7 +592,7 @@ class Extractor:
             else "suspected")
         if not targets:
             return
-        for (s, e, subj, label, typ, cands, _p) in targets[:2]:
+        for (_s, _e, subj, label, typ, cands, _p) in targets[:2]:
             out.append(self._mk(ev, cl, len(out), subject=subj, subject_label=label, subject_type=typ,
                                 predicate="security_event", value=value, modality="observed",
                                 qualifiers=self._quals(ev, cl.raw), candidates=cands,
@@ -718,7 +716,7 @@ class Extractor:
                 return
             carried = not dso_back
         nums = list(_CUST_NUM_RX.finditer(t))
-        for i, m in enumerate(nums):
+        for m in nums:
             a = parse_number(m.group("a"))
             b = parse_number(m.group("b")) if m.group("b") else None
             if a is not None and b and a < 1000 <= b:
@@ -1015,12 +1013,3 @@ class _Fake:
 
     def group(self, name):
         return self._g[name]
-
-
-def parse_iso(s: str | None) -> datetime | None:
-    if not s:
-        return None
-    try:
-        return datetime.fromisoformat(s)
-    except ValueError:
-        return None

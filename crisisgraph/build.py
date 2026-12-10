@@ -15,7 +15,6 @@ import argparse
 import hashlib
 import json
 import re
-import shutil
 import sys
 import time
 import zipfile
@@ -23,10 +22,9 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .analysis import analyse
 from .config import settings
 from .grid import Grid
-from .ingest import find_scenarios, ingest
+from .ingest import find_scenarios
 from .store import Store
 
 PARSED_FOLDERS = {"teams", "jabber", "whatsapp", "email", "calls", "transcripts", "social", "eecomm", "logging",

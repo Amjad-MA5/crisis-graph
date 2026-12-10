@@ -20,8 +20,7 @@ Graph model
 from __future__ import annotations
 
 import json
-from dataclasses import asdict
-from typing import Any, Iterable
+from typing import Iterable
 
 from neo4j import GraphDatabase
 

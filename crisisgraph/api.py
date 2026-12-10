@@ -10,7 +10,6 @@ import time
 from contextlib import asynccontextmanager
 from datetime import datetime
 from functools import lru_cache
-from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import FastAPI, Header, HTTPException, Query
@@ -19,12 +18,12 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .brief import ask as ask_q
-from .brief import handover as handover_md
+from .ask import ask as ask_q
 from .config import ROOT, settings
 from .grid import Grid
+from .handover import handover as handover_md
 from .llm import provider
-from .service import Service, local
+from .service import Service
 
 cfg = settings()
 _live = None
@@ -125,8 +124,8 @@ def asof_ms(sid: str, as_of: str | None) -> int:
         return int(as_of)
     try:
         dt = datetime.fromisoformat(as_of)
-    except ValueError:
-        raise HTTPException(400, "as_of must be epoch ms or ISO 8601")
+    except ValueError as err:
+        raise HTTPException(400, "as_of must be epoch ms or ISO 8601") from err
     if dt.tzinfo is None:
         from zoneinfo import ZoneInfo
         dt = dt.replace(tzinfo=ZoneInfo("Europe/Brussels"))
@@ -136,8 +135,8 @@ def asof_ms(sid: str, as_of: str | None) -> int:
 def scen(sid: str) -> str:
     try:
         svc().scenario(sid)
-    except KeyError:
-        raise HTTPException(404, f"unknown scenario {sid}")
+    except KeyError as err:
+        raise HTTPException(404, f"unknown scenario {sid}") from err
     return sid
 
 
@@ -246,8 +245,8 @@ class AskIn(BaseModel):
 @app.post("/api/scenarios/{sid}/ask")
 def ask(sid: str, body: AskIn):
     a = asof_ms(scen(sid), body.as_of)
-    l = llm()
-    return ask_q(svc(), grid(), sid, a, body.question, body.lang, l if l.name != "rules" else None)
+    ai = llm()
+    return ask_q(svc(), grid(), sid, a, body.question, body.lang, ai if ai.name != "rules" else None)
 
 
 @app.get("/api/scenarios/{sid}/evidence/{eid:path}")
@@ -276,13 +275,13 @@ def asset(sid: str, subject: str, as_of: str | None = None):
 @app.get("/api/scenarios/{sid}/situation")
 def situation(sid: str, as_of: str | None = None):
     """One-screen, plain-language view (key facts, what needs attention, what changed)."""
-    from .simple import situation as sit
+    from .situation import situation as sit
     return sit(svc(), scen(sid), asof_ms(sid, as_of))
 
 
 @app.get("/api/scenarios/{sid}/why")
 def why(sid: str, key: str, as_of: str | None = None):
-    from .simple import why as w
+    from .situation import why as w
     r = w(svc(), scen(sid), asof_ms(sid, as_of), key)
     if not r:
         raise HTTPException(404, "no such fact at this time")
@@ -318,7 +317,7 @@ class AnnIn(BaseModel):
 def annotate(sid: str, body: AnnIn):
     """Expert input (append-only audit trail). Changes nothing at the sources and sends nothing."""
     from .experts import new_record
-    from .simple import situation, sv
+    from .wording import sv
     s = svc().scenario(scen(sid))
     live = s.get("mode") == "live"
     a = asof_ms(sid, body.as_of)
@@ -406,8 +405,8 @@ def live_messages(iid: str, body: list[LiveMsg] | LiveMsg, x_ingest_token: str |
     for m in msgs:
         try:
             datetime.fromisoformat(m.sent_at)
-        except ValueError:
-            raise HTTPException(400, f"sent_at must be ISO 8601: {m.sent_at!r}")
+        except ValueError as err:
+            raise HTTPException(400, f"sent_at must be ISO 8601: {m.sent_at!r}") from err
     n = append_messages(folder, [m.model_dump(exclude_none=True) for m in msgs])
     _live and _live.poke()
     return {"accepted": n}
@@ -494,8 +493,9 @@ if DIST.exists():
 
 
 def main() -> None:
-    import uvicorn
     import os
+
+    import uvicorn
     uvicorn.run("crisisgraph.api:app", host=os.environ.get("CRISISGRAPH_HOST", "127.0.0.1"),
                 port=int(os.environ.get("CRISISGRAPH_PORT", "8000")), log_level="info")
 

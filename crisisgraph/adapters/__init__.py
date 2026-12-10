@@ -10,8 +10,7 @@ from typing import Callable, Iterator
 
 from ..context import Context
 from ..schema import MessageEvent
-from . import (api_jsonl, calls, eecomm, email_eml, forms, jabber, logging_xlsx, notes, press, social, teams,
-               transcripts, whatsapp)
+from . import api_jsonl, calls, eecomm, email_eml, forms, jabber, logging_xlsx, notes, press, social, teams, transcripts, whatsapp
 
 ADAPTERS: dict[str, Callable[[Context], Iterator[MessageEvent]]] = {
     "teams": teams.read,

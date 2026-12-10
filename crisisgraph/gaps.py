@@ -111,7 +111,7 @@ def _done_at(sent: str, m: re.Match) -> bool:
         return True
     if re.search(r"\b(wie|who)\s+\w+\s+(de |het |the |la |les )?$", before, re.I):
         return False                      # "who calls the fire brigade?" is a question, not a call
-    return bool(re.search(rf"\b(belt|belde|gebeld|calls|called|phoned|informed|notified|told)\s+(?:the |met )?$", before, re.I))
+    return bool(re.search(r"\b(belt|belde|gebeld|calls|called|phoned|informed|notified|told)\s+(?:the |met )?$", before, re.I))
 
 
 @lru_cache(maxsize=4096)
@@ -142,7 +142,7 @@ def _untold(msgs: list[dict], reached: dict[str, dict[str, str]], targets: list[
         for m in msgs:
             if m["source"] not in INTERNAL_SOURCES or m.get("party_label") == "logging workbook":
                 continue
-            internal = not (m.get("party") in tg["keys"])
+            internal = m.get("party") not in tg["keys"]
             hit_need = hit_done = None
             for s, a, b in _sentences(m["text"] or ""):
                 if not tg["rx"].search(s):
@@ -277,7 +277,7 @@ def _wrong_place(svc: Service, snap: dict, msgs: list[dict], asof: int) -> list[
                     continue
                 out.append({"kind": "wrong-place", "key": f"gap|place|{place}", "title": f"The place may be wrong: {place} or {twin}",
                             "text": f"The message says {place}, but the line it names ({cid}) runs to {twin}. They are two different places.",
-                            "meaning": "Police, fire brigade or crews could be sent to the wrong one.", "next": f"Confirm the exact place before anyone goes there.",
+                            "meaning": "Police, fire brigade or crews could be sent to the wrong one.", "next": "Confirm the exact place before anyone goes there.",
                             "urgency": "high", "t": m["t"], "at": hm(m["t"]), "party": c["party_label"],
                             "cite": _cite(m, 0, min(len(m["text"]), 160), (m["text"] or "")[:160]), "score": 7})
     uniq = {}
@@ -287,7 +287,7 @@ def _wrong_place(svc: Service, snap: dict, msgs: list[dict], asof: int) -> list[
 
 
 def _old_board(snap: dict, msgs: list[dict], asof: int) -> list[dict]:
-    from .simple import sv
+    from .wording import sv
     out = {}
     by_id = {m["id"]: m for m in msgs}
     for c in snap["claims"].values():

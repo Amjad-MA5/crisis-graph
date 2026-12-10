@@ -1,5 +1,5 @@
 # Crisis Graph on one machine or server. Everything binds to 127.0.0.1 on the host; put a reverse proxy with
-# single sign-on in front of port 8000 for a shared deployment (see README, "Deploying").
+# single sign-on in front of port 8000 for a shared deployment (see docs/OPERATIONS.md).
 #   docker compose up -d --build                       start Neo4j + app
 #   docker compose run --rm app python -m crisisgraph.build   import the exercise scenarios (once)
 services:

@@ -34,6 +34,7 @@ def svc():
 @pytest.fixture(scope="module")
 def client():
     from fastapi.testclient import TestClient
+
     from crisisgraph.api import app
     return TestClient(app)
 
@@ -180,10 +181,10 @@ def test_power_coming_back_is_shown_and_answered(client):
 
 
 def test_answers_never_repeat_a_corrected_number(client):
-    from crisisgraph.api import svc
     from crisisgraph.analysis import t_ms
-    from crisisgraph.brief import _outdated_numbers
+    from crisisgraph.api import svc
+    from crisisgraph.ask import outdated_numbers
     snap = svc().snapshot("SYN-2027-S2", t_ms("2027-02-11T10:31:00+01:00"))
-    assert _outdated_numbers(snap, "About 650,000 customers were affected.")
-    assert not _outdated_numbers(snap, "525,000 customers, not 650,000.")
-    assert not _outdated_numbers(snap, "The fire is under control.")
+    assert outdated_numbers(snap, "About 650,000 customers were affected.")
+    assert not outdated_numbers(snap, "525,000 customers, not 650,000.")
+    assert not outdated_numbers(snap, "The fire is under control.")

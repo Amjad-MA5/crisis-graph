@@ -127,6 +127,7 @@ def test_failed_refresh_is_unavailable_not_zero_and_exercise_still_works(env, mo
     r = pc.read()
     assert r["sources"]["ods160"]["state"] == "Unavailable" and "flows" not in r
     from fastapi.testclient import TestClient
+
     import crisisgraph.api as api
     monkeypatch.setattr(api, "_public", pc)
     c = TestClient(api.app)
@@ -187,6 +188,7 @@ def test_reports_exclude_public_unless_selected(env, monkeypatch):
     pc = fixture_ctx(tcfg, st)
     pc.refresh(force=True)
     from fastapi.testclient import TestClient
+
     import crisisgraph.api as api
     monkeypatch.setattr(api, "_public", pc)
     c = TestClient(api.app)

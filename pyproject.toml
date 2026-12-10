@@ -1,0 +1,23 @@
+[tool.ruff]
+line-length = 160
+target-version = "py311"
+extend-exclude = ["data", "frontend", "live", "release"]
+
+[tool.ruff.lint]
+select = ["F", "E", "I", "B"]
+ignore = [
+    "E501",  # long lines: the extraction rules are easier to read on one line
+    "E702",  # short paired statements
+    "E731",  # small local lambdas
+    "B905",  # zip() over lists built together
+    "B019",  # one Service per process: caching its methods is intended
+    "B023",  # helpers defined and called inside the same loop pass
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["crisisgraph"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]

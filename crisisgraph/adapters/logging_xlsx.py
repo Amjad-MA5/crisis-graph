@@ -7,7 +7,6 @@ replay never shows the end-of-crisis state early.
 """
 from __future__ import annotations
 
-import re
 from datetime import datetime, time, timedelta
 from typing import Iterator
 

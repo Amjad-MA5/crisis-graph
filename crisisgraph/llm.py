@@ -193,7 +193,7 @@ class _ModelProvider(RulesProvider):
         payload = json.dumps([{"id": i["id"], "text": i["text"][:2500]} for i in items], ensure_ascii=False)
 
         def call():
-            for attempt in range(3):
+            for _ in range(3):
                 try:
                     raw = self._chat(EXTRACT_SYSTEM, "Messages (JSON):\n" + payload, EXTRACT_SCHEMA)
                     data = json.loads(raw)

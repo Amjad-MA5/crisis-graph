@@ -95,12 +95,6 @@ class Service:
             raise KeyError(sid)
         return self._scen[sid]
 
-    def clamp(self, sid: str, asof: int | None) -> int:
-        s = self.scenario(sid)
-        if asof is None:
-            return s["end_t"]
-        return int(asof)
-
     # ------------------------------------------------------------------ snapshot
     @lru_cache(maxsize=256)
     def snapshot(self, sid: str, asof: int) -> dict[str, Any]:

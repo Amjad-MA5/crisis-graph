@@ -16,7 +16,6 @@ import sys
 import time
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from pathlib import Path
 
 from .analysis import t_ms
 from .claims import Extractor
@@ -310,7 +309,8 @@ def no_outbound(svc: Service):
     socket.create_connection = guard
     socket.socket.connect = guard_connect
     try:
-        from .brief import ask, handover
+        from .ask import ask
+        from .handover import handover
         g = Grid.load(settings().data_dir / "grid")
         for s in svc.scenarios():
             asof = (s["start_t"] + s["end_t"]) // 2

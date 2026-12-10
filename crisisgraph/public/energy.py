@@ -36,7 +36,7 @@ PLACES = [("BE", "Coast", 51.23, 2.92), ("BE", "Brussels", 50.85, 4.35), ("BE", 
 SOURCES = [("wind", "Wind"), ("solar", "Sun"), ("nuclear", "Nuclear"), ("gas", "Gas"), ("storage", "Batteries and pumped storage"),
            ("other", "Other plants")]
 WEATHER_DRIVEN = ("wind", "solar")
-ICE, SNOW, STORM = {56, 57, 66, 67}, {71, 73, 75, 77, 85, 86}, {95, 96, 99}
+ICE, SNOW = {56, 57, 66, 67}, {71, 73, 75, 77, 85, 86}
 # our own plain thresholds (not an official warning scale)
 GUST_HIGH, GUST_WATCH, CALM_KMH, COLD_C, LOW_RENEWABLE_MW = 90, 75, 18, -3, 1200
 CUT_BLOCK, CUT_BLOCKS = (500, 750), 8         # size and number of blocks in the national power-cut plan (dhnet.be, 9 Dec 2022)

@@ -14,9 +14,8 @@ Items (each with time and source):
 from __future__ import annotations
 
 import re
-from typing import Any
-
 from datetime import datetime, timezone
+from typing import Any
 
 from .claims import split_clauses
 from .public.qh import local as bru_local
@@ -27,7 +26,6 @@ RES_STATE_RX = re.compile(r"\b(fully activated|activated|activé\w*|geactiveerd|
                           r"used|ingezet|OK)\b", re.I)
 HZ_RX = re.compile(r"(?<![\d.])(4\d|5\d)[.,](\d{1,3})\s?Hz", re.I)
 EMS_RX = re.compile(r"\b(EMS|SCADA|AGC)\b")
-TSO_WORDS = re.compile(r"\b(TenneT|RTE|Creos|Amprion|50Hertz|Elia|National Grid|Nemo)\b")
 
 
 def _sentence(text: str, pos: int) -> tuple[str, int, int]:

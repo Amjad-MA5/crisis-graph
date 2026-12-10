@@ -221,7 +221,7 @@ def relate(claims: list[Claim], src: dict[str, dict], events: dict[str, dict]) -
     for c in claims:
         by_key[c.key].append(c)
 
-    for key, cs in by_key.items():
+    for cs in by_key.values():
         cs.sort(key=lambda c: (t_ms(c.reported_at) or 0, order[c.id]))
         pred = cs[0].predicate
         stateful = PREDICATES[pred]["stateful"]

@@ -163,10 +163,6 @@ class Grid:
         """Sites one line away."""
         return set(self.adjacent.get(site_id, ()))
 
-    def within(self, site_id: str, metres: float) -> list[tuple[str, float]]:
-        out = [(s, self.distance_m(site_id, s)) for s in self.stations if s != site_id]
-        return sorted([x for x in out if x[1] <= metres], key=lambda x: x[1])
-
     # ---------------------------------------------------------------- text
 
     def find_mentions(self, text: str) -> list[Mention]:

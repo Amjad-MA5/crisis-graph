@@ -6,8 +6,8 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from crisisgraph.public import energy
-from crisisgraph.public.energy import PRESETS, SOURCES, EnergyOutlook, day_risks, neighbour_risk, reference, stress, weather_days, weather_url
 from crisisgraph.public.elia import EliaClient
+from crisisgraph.public.energy import PRESETS, SOURCES, EnergyOutlook, day_risks, neighbour_risk, reference, stress, weather_days, weather_url
 
 REF = reference()
 ALL = {k for k, _ in SOURCES}

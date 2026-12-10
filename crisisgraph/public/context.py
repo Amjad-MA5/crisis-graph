@@ -9,13 +9,12 @@ from __future__ import annotations
 
 import json
 import threading
-import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from .elia import (BORDERS, CREDIT, DATASETS, LICENCE_URL, EliaClient, SourceError, between, bids_summary,
-                   flows_snapshot, latest_minute, normalise_area)
-from .fixtures import LABEL as SYNTH, FixtureTransport
+from .elia import BORDERS, CREDIT, DATASETS, LICENCE_URL, EliaClient, SourceError, between, bids_summary, flows_snapshot, normalise_area
+from .fixtures import LABEL as SYNTH
+from .fixtures import FixtureTransport
 from .news import check, claim_of, fetch_feeds, synthetic_items
 from .pstore import PublicStore
 from .qh import QH, age_text, interval_label, iso, local, parse, quarter_hour

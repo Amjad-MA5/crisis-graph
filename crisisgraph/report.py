@@ -5,12 +5,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from .brief import Citations
 from .experts import effective
 from .experts import label as expert_label
+from .handover import Citations
 from .names import label_in, numbers_in, short
 from .service import Service, hm, local
-from .simple import power_status, situation, sv
+from .situation import power_status, situation
 
 T = {
     "en": {"line": "Bottom line", "why": "Why it matters", "check": "Suggested check", "context": "Grid and market context",
