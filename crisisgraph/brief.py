@@ -191,7 +191,7 @@ ENERGY_RX = re.compile(r"(enough (power|energy|electricity)|run(s|ning)? out of 
                        r"(if|without|no) .{0,30}(nuclear|neighbours|renewables)|genoeg (stroom|energie)|assez d.(énergie|électricité)|kernenergie|nucléaire)", re.I)
 GENERAL = (
     ("confirmed", r"\b(press|pers|presse|journalist\w*|media|public|minister|tell (people|them|everyone))\b.*|tell the"),
-    ("check", r"old (info|number|figure|data|value)|outdated|out of date|needs? (my )?attention|(should|must|can|do) (i|we) (need to )?(check|do|know|call|tell|worry)|"
+    ("check", r"(hasn.t|not|who).*\b(told|informed)\b|old (info|number|figure|data|value)|outdated|out of date|needs? (my )?attention|(should|must|can|do) (i|we) (need to )?(check|do|know|call|tell|worry)|"
               r"what.*\b(do|to do)\b.*now|what.s wrong|wrong (info|number)|oude (info|cijfer|waarde)|verouderd|aandacht|moet(en)? (ik|we)|"
               r"ancienne|périmé|attention|dois-je|faut-il|que faire|à vérifier|wat (nu|doen)"),
     ("changes", r"what.*(chang|new\b)|latest|recent|veranderd|gewijzigd|nieuw|laatste|changé|nouveau|récent|dernièr"),
@@ -387,6 +387,12 @@ def ask(svc: Service, grid: Grid, sid: str, asof: int, question: str, lang: str 
         got = _power_answer(snap, lang)
         if got:
             return reply(*got)
+    if re.search(r"\b(know|told|informed|aware|weet|weten|verwittigd|op de hoogte|geïnformeerd|sait|savent|au courant|informé\w*|prévenu\w*)\b", q, re.I):
+        from .gaps import about
+        told = about(svc, sid, asof, q)
+        if told:
+            lines = [x for i, it in enumerate(told, 1) for x in (f"**{it['title']}.** {it['text']} [{i}]", f"  - Suggested check: {it['next']}")]
+            return reply(lines, [it["cite"] for it in told], translate=True)
     if OUT_RX.search(q) and not grid.find_mentions(q):
         return reply(*_out_answer(snap, lang))
     general = _general(svc, sid, asof, q, WORDS[lang])

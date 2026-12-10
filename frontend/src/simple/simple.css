@@ -193,6 +193,9 @@
 .att .handled { position: absolute; right: 10px; bottom: 8px; background: rgba(61,220,151,.08); border: 1px solid rgba(61,220,151,.3); color: #aef0cf;
   border-radius: 8px; font-size: 11px; padding: 2px 8px; opacity: .75; }
 .att .handled:hover { opacity: 1; }
+.att.untold .ic, .att.mismatch .ic, .att.old-board .ic { background: rgba(255,181,71,.13); color: var(--amber); }
+.att.urgentbox .ic { background: rgba(255,84,112,.16); color: var(--red); } .att.urgentbox { border-color: rgba(255,84,112,.35); }
+.sx-sec .linkbtn { letter-spacing: 0; text-transform: none; font-size: 12.5px; }
 .att.review .ic { background: rgba(139,123,255,.16); color: var(--violet); box-shadow: 0 0 18px rgba(139,123,255,.3); }
 .chip.verified { color: #9ff5cf; background: rgba(61,220,151,.16); box-shadow: inset 0 0 0 1px rgba(61,220,151,.45); }
 .chip.doubted { color: var(--amber); background: rgba(255,181,71,.14); box-shadow: inset 0 0 0 1px rgba(255,181,71,.4); }

@@ -332,8 +332,19 @@ def relate(claims: list[Claim], src: dict[str, dict], events: dict[str, dict]) -
                 continue
             vf = t_ms(c.valid_from) if c.valid_from and len(c.valid_from) > 19 else None
             ref_time = t_ms(ref.valid_from) if ref.valid_from and len(ref.valid_from) > 19 else t_ms(ref.reported_at)
-            if stateful and vf is not None and ref_time and vf < ref_time - 60000:
+            if stateful and vf is not None and ref_time and vf < ref_time:
                 st.role = "historical"          # a recap of an earlier moment, not the current state
+                continue
+            if pred == "fire_status" and c.value == "extinguished" and a_c < 0.95 and ref.value in ("burning", "under_control") \
+                    and not re.search(r"\bOVD\b|(volgens|according to|selon)\s+(de |the |les )?(brandweer|fire brigade|pompiers)", c.span, re.I):
+                # only the fire brigade can say that a fire is out
+                r = Relation("CONFLICTS_WITH", c.id, ref.id, c.reported_at,
+                             f"{st.party_label} says the fire is out; not confirmed by the fire brigade")
+                rels.append(r); open_conf.append(r); bad_claim[c.id] = c
+                st.role = "conflict"
+                continue
+            if pred == "security_event" and ref.value == "confirmed" and c.value == "suspected":
+                st.role = "historical"          # a weaker statement about the same event, not a contradiction
                 continue
             if pred == "security_event" and ref.value == "suspected" and c.value == "confirmed" and not lowgrade(c):
                 become_ref(c, ref, f"escalation reported by {st.party_label}")

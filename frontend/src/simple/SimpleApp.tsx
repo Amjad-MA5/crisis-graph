@@ -15,10 +15,10 @@ import { STORIES, type Step } from "./stories";
 
 type Tile = { key: string; label: string; value: string; status: string; status_text: string; sub?: string; sub_ok?: boolean; icon: string; changed: boolean; previous: string | null;
   system_value?: string; expert?: { kind: string; label: string; note?: string } | null };
-type Att = { kind: string; key: string; title: string; text: string; at: string; party: string; meaning?: string; next?: string; urgency?: string };
+type Att = { kind: string; key: string; title: string; text: string; at: string; party: string; meaning?: string; next?: string; urgency?: string; source?: boolean; cite?: Cite };
 type Health = { ai?: { provider: string; model: string | null; cloud: boolean; ai: boolean } };
 type Feed = { t: number; at: string; kind: string; key: string; text: string; cite: Cite };
-type Sit = { bottom_line?: { level: string; text: string }; name: string; clock: string; tiles: Tile[]; attention: Att[]; n_attention: number; n_handled?: number; feed: Feed[]; messages: number; sources: number; statements: number };
+type Sit = { bottom_line?: { level: string; text: string }; name: string; clock: string; tiles: Tile[]; attention: Att[]; attention_all?: Att[]; n_attention: number; n_handled?: number; feed: Feed[]; messages: number; sources: number; statements: number };
 type Replay = { start_t: number; end_t: number; marks: { t: number; type: string }[] };
 type Answer = { q: string; answer: string; citations: Cite[]; mode: string };
 
@@ -39,7 +39,7 @@ function clockToMs(start: number, hhmm: string) {
 }
 
 /** The moment each scenario opens on: something has happened and there is something to look at. */
-const OPEN_AT: Record<string, string> = { "SYN-2027-S1": "18:31", "SYN-2027-S2": "10:20", "SYN-2027-S3": "13:40" };
+const OPEN_AT: Record<string, string> = { "SYN-2027-S1": "18:31", "SYN-2027-S2": "08:40", "SYN-2027-S3": "13:40" };
 
 export default function SimpleApp({ onDetails }: { onDetails: (s: string, t: string) => void }) {
   const [tick, setTick] = useState(0);
@@ -68,6 +68,9 @@ export default function SimpleApp({ onDetails }: { onDetails: (s: string, t: str
   const [askFocus, setAskFocus] = useState(false);
   const [help, setHelp] = useState(false);
   const [energy, setEnergy] = useState(false);
+  const [allAtt, setAllAtt] = useState(false);
+  // a warning opens the fact behind it, or the original message when the message itself is the evidence
+  const openAtt = (a: Att) => { setAnswer(null); if (a.source && a.cite) setSource(a.cite); else setWhy(a.key); };
   const [demo, setDemo] = useState<{ idx: number; auto: boolean } | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
   const [fly, setFly] = useState<string | null>(null);
@@ -280,17 +283,18 @@ export default function SimpleApp({ onDetails }: { onDetails: (s: string, t: str
             </div>
           </div>
           <ContextCard sid={sid} asof={qMin || minute} onOpen={() => { setWhy(null); setCtxOpen(true); }} />
-          <div className="sx-sec" style={{ marginBottom: -4 }}><span>Needs attention</span><span>{d?.n_attention ? (d.n_attention > d.attention.length ? `top ${d.attention.length} of ${d.n_attention}` : `${d.n_attention}`) : ""}{d?.n_handled ? `, ${d.n_handled} handled` : ""}</span></div>
+          <div className="sx-sec" style={{ marginBottom: -4 }}><span>Needs attention</span><span>{d?.n_attention ? (d.n_attention > d.attention.length
+            ? <button className="linkbtn" onClick={() => setAllAtt(!allAtt)}>{allAtt ? "Show the top 3" : `Show all ${d.n_attention}`}</button> : `${d.n_attention}`) : ""}{d?.n_handled ? `, ${d.n_handled} handled` : ""}</span></div>
           <div className="sx-att glass">
             {d && d.statements === 0 && <div className="allgood" style={{ background: "rgba(255,255,255,.03)", color: "var(--dim)" }}>Nothing reported yet. Press ▶ to start the clock.</div>}
             {d && d.statements > 0 && d.attention.length === 0 && (
               <div className="allgood calm"><span className="ic"><Icon name="check" size={26} /></span>
                 <div><b>No wrong or outdated information found</b><br /><span style={{ fontSize: 13 }}>Crisis Graph keeps checking every new message.</span></div></div>
             )}
-            {d?.attention.map((a, i) => (
-              <div key={i} className={`att ${a.kind}${fx(a.key)}`} role="button" tabIndex={0}
-                   onClick={() => { setWhy(a.key); setAnswer(null); }} onKeyDown={(e) => e.key === "Enter" && setWhy(a.key)}>
-                <span className="ic"><Icon name={a.kind === "conflict" ? "warn" : a.kind === "review" ? "people" : "hourglass"} /></span>
+            {(allAtt ? d?.attention_all ?? d?.attention : d?.attention)?.map((a, i) => (
+              <div key={i} className={`att ${a.kind}${a.urgency === "high" ? " urgentbox" : ""}${fx(a.key)}`} role="button" tabIndex={0}
+                   onClick={() => openAtt(a)} onKeyDown={(e) => e.key === "Enter" && openAtt(a)}>
+                <span className="ic"><Icon name={a.urgency === "high" || a.kind === "conflict" ? "warn" : a.kind === "review" || a.kind === "untold" ? "people" : "hourglass"} /></span>
                 <span className="att-b"><b>{a.title}{a.urgency === "high" && <i className="urgent">Urgent</i>}</b><span>{a.text}</span>
                   {a.meaning && <span className="att-why">{a.meaning}</span>}
                   {a.next && <span className="att-next"><em>Suggested check</em>{a.next}</span>}

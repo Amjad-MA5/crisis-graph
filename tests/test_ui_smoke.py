@@ -62,7 +62,7 @@ def test_simple_view_and_guided_demo():
         page.goto("http://127.0.0.1:8000/?s=SYN-2027-S2")
         page.click("text=Guided demo")
         page.click(".demo button:has-text('Pause')")
-        for _ in range(6):
+        for _ in range(7):
             page.click(".demo button:has-text('Next')")
         page.wait_for_selector(".demo h3:has-text('old information')", timeout=10000)
         page.wait_for_selector(".att.conflict:has-text('NCCN')", timeout=15000)
@@ -82,9 +82,9 @@ def test_full_analysis_keeps_the_scenario_and_the_moment():
         page.goto("http://127.0.0.1:8000/")
         page.wait_for_selector(".att", timeout=20000)                 # opens on a moment with something to look at
         page.click("text=Full analysis")
-        page.wait_for_selector("text=Thu 11 Feb, 10:20", timeout=20000)
+        page.wait_for_selector("text=Thu 11 Feb, 08:40", timeout=20000)
         page.click("text=Simple view")
-        page.wait_for_selector(".sx-clock b:has-text('10:20')", timeout=20000)
+        page.wait_for_selector(".sx-clock b:has-text('08:40')", timeout=20000)
         b.close()
 
 

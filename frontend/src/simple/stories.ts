@@ -23,6 +23,8 @@ export const STORIES: Record<string, { title: string; steps: Step[] }> = {
         text: "Crisis Graph reads every message and turns it into simple facts with their source. The bottom line at the top right says it in one sentence." },
       { t: "08:05", title: "An estimate is shown as an estimate", focus: CUSTOMERS,
         text: "The first figure — 650,000 customers — was calculated from megawatts, not counted. Crisis Graph labels it 'Estimate' so nobody treats it as fact." },
+      { t: "08:40", title: "Nobody told the firefighters", focus: "gap|untold|The fire brigade",
+        text: "Elia switches a substation back on, 600 metres from the fire. A colleague notes: tell the fire brigade. Crisis Graph sees no sign that anyone did. In the exercise, they only hear 39 minutes later." },
       { t: "09:25", title: "Restoration, live on the map", focus: "assets",
         text: "As field teams report substations back, they turn green. The fire is 'under control': for fires, the fire brigade's word counts most." },
       { t: "10:05", title: "The real number arrives", focus: CUSTOMERS,

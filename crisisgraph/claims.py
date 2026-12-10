@@ -206,10 +206,10 @@ CYBER_NOT_RX = re.compile(r"(not confirmed|niet bevestigd|pas confirmé|non conf
 CYBER_YES_RX = re.compile(r"(confirmed|bevestigd|confirmé\w*|confirms|due to a cyber|caused by a cyber|"
                           r"by a cyber|door een cyber|suite à une cyber)", _I)
 
-FIRE_RX = re.compile(r"\b(fire|brand|incendie|feu)\b(?!\s+de signalisation)", _I)
+FIRE_RX = re.compile(r"\b(fire|brand|vuur|incendie|feu|brandweer(?= is nog bezig))\b(?!\s+de signalisation)", _I)
 FIRE_COUNT_RX = re.compile(r"\b(?P<n>one|two|three|ONE|TWO|1|2|3|één|twee|drie|un seul|une seule|deux|trois|only one|seulement un)\s+"
                            r"(?:\w+\s+){0,1}(?P<w>fires?|branden|brand|incendies?|feux)\b", _I)
-FIRE_OUT_RX = re.compile(r"(extinguished|geblust|éteint|fire is out|brand is uit|is out\b(?! of)|put out)", _I)
+FIRE_OUT_RX = re.compile(r"(extinguished|geblust|éteint|fire is out|brand is uit|vuur\b[^.]{0,25}\bis uit|fire\b[^.]{0,25}\bis out|is out\b(?! of)|put out)", _I)
 FIRE_NEG_RX = re.compile(r"(not|niet|NIET|pas|nog niet|not yet|pas encore|non)\s+(\w+\s+)?$", _I)
 FIRE_COND_RX = re.compile(r"\b(after|na|après|once|zodra|as soon as|dès que|when|wanneer|lorsque|until|tot|jusqu\w*|if|als|si|kunnen we|can we|peut-on)\b[^.]{0,30}$", _I)
 FIRE_CTRL_RX = re.compile(r"(under control|onder controle|maîtrisé|sous contrôle)", _I)
@@ -230,7 +230,7 @@ SEC_CONF_RX = re.compile(r"(confirm\w*|bevestigd|BEVESTIGD|confirmé\w*)", _I)
 
 ASSET_OUT_RX = re.compile(r"(\btrip(ped|s)?\b|\bout\b|\bOUT\b|\buit\b|uit dienst|buiten dienst|hors service|"
                           r"hors tension|d[ée]clench\w*|spanningsloos|zonder spanning|sans tension|\blost\b|verloren|"
-                          r"\bperdu\w*|mislukt|mise à la terre|mis à la terre|geaard|\bearthed\b|\bgrounded\b|consign[ée]\w*|"
+                          r"\bperdu\w*|mislukt|(mise |mis )?à la terre|\bperte d\w+|\bloss of\b|verlies van|geaard|\bearthed\b|\bgrounded\b|consign[ée]\w*|"
                           r"vrijgeschakeld|out of service|\bfailed\b|échoué|\bdown\b|in the dark|dans le noir|uitgevallen|"
                           r"\bopen\b|opened|geopend|ouvert\w*|N-0\b)", _I)
 ASSET_IN_RX = re.compile(r"(\bback\b|in service|en service|remis\w* en service|\bterug\b|weer in dienst|in dienst\b|"
@@ -521,11 +521,14 @@ class Extractor:
         targets = self._targets(cl)
         if not targets:
             return
+        if re.search(r"\b(fire|brand|vuur|feu|incendie)\b[^.]{0,30}\bis (out|uit)\b", cl.norm, _I):
+            return                        # the fire is out, not the substation
         header = re.match(r"^\W*([^:|]{2,32}):", cl.norm)
         head_val = None
         if header and header.end() <= targets[0][0] - cl.start + 1:
             hi, ho = ASSET_IN_RX.search(header.group(1)), ASSET_OUT_RX.search(header.group(1))
             head_val = "out" if ho and not hi else ("in_service" if hi and not ho else None)
+        prev_value = None
         for idx, (s, e, subj, label, typ, cands, place_only) in enumerate(targets):
             if place_only:
                 continue
@@ -553,8 +556,11 @@ class Extractor:
                     value = "out"
                 elif mi and not mo:
                     value = "out" if ASSET_NOT_IN_RX.search(before[:mi.start()]) else "in_service"
+            if value is None and idx and prev_value and re.fullmatch(r"\s*(et|en|and|,|/|&|\+)\s*", cl.norm[targets[idx - 1][1] - cl.start: s - cl.start]):
+                value = prev_value        # '220.142 et 220.143': what is said about one is said about both
             if value is None and head_val:
                 value = head_val
+            prev_value = value
             if value is None:
                 continue
             modality = "observed"
@@ -606,6 +612,22 @@ class Extractor:
                                     unit="count", modality="observed", qualifiers=self._quals(ev, cl.raw),
                                     extraction_confidence=0.85))
         if not FIRE_RX.search(t):
+            return
+        # a fire on a road is not a fire in a substation ('E40 brand bijna geblust')
+        where = f"{t} {ev.get('channel') or ''} {ev.get('title') or ''}"
+        if re.search(r"\b[EAN]\d{1,3}\b", where) and not any(x[4] == "site" and x[2] in {s for s, _ in self.fire_sites} for x in self._targets(cl)):
+            return
+        # 'the fire brigade' alone says nothing about a fire, unless it is said about a place that is burning
+        bare = re.sub(r"\bfire (brigade|service|fighters?)\b", "", t, flags=_I)
+        burning = {x for x, _ in self.fire_sites}
+        here = {x[2] for x in self._targets(cl) if x[4] == "site"}
+        if not FIRE_RX.search(bare) and here and not here & burning and burning:
+            return
+        # a logbook tab or chat group about another place ('380-141 Nevele') is not about the burning substation
+        tab = {f"site:{i}" for m in self.grid.find_mentions(f"{ev.get('channel') or ''} {ev.get('title') or ''}") if m.kind != "circuit" for i in m.ids}
+        if tab and not here and not tab & burning and burning:
+            return
+        if re.search(r"\b(extinguished|geblust|éteint)\b\s*(is\s+)?(expected|verwacht|prévu)", t, _I):
             return
         value = None
         mo = FIRE_OUT_RX.search(t)

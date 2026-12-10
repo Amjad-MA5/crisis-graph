@@ -54,7 +54,10 @@ is computed **as of** the replay clock.
 original messages. **▶ Guided demo** tells the story of the selected scenario in 6–10 steps on the real data
 (S2 is the flagship: fire, a wrong estimate, a partner with an old figure, the correction, a question, the handover).
 The **bottom line** says the whole situation in one or two sentences. Each warning shows what is wrong, why it matters and a
-suggested check for a person to do (the app never sends anything). Questions are answered in the language they are asked in.
+suggested check for a person to do (the app never sends anything). Questions are answered in the language they are asked in. Warnings also cover information that did not travel: somebody
+noted that a party must be told and nothing shows it happened, a "false alarm" that was real, two places with almost the same
+name, an overview that is already out of date, or a colleague pointing at two versions (`crisisgraph/gaps.py`).
+`python -m crisisgraph.score_key` checks the warnings against our own list of planted problems (not the jury's key).
 **Energy outlook** (real public data, never mixed with the exercise) shows the week ahead with the weather, whether the
 neighbouring countries could help, and what happens if wind, sun, nuclear, gas or everything runs out. It uses Elia Open Data
 (demand, wind and sun forecasts, flows by border, plants out) and Open-Meteo weather (CC BY 4.0); without internet the "what if"

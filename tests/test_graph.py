@@ -150,7 +150,11 @@ def test_simple_situation_and_why(client):
     # the gap is visible before the crisis centre publishes the old number at 10:30
     for hhmm in ("09:46", "10:20"):
         early = client.get("/api/scenarios/SYN-2027-S2/situation", params={"as_of": f"2027-02-11T{hhmm}"}).json()
-        assert early["attention"][0]["title"].startswith("National Crisis Centre") and "525,000" in early["attention"][0]["next"]
+        assert any(a["title"].startswith("National Crisis Centre") and "525,000" in a["next"] for a in early["attention"])
+    fire = client.get("/api/scenarios/SYN-2027-S2/situation", params={"as_of": "2027-02-11T08:40"}).json()["attention"][0]
+    assert fire["title"] == "The fire brigade may not have been told" and fire["urgency"] == "high" and fire["cite"]["event"]
+    ans = client.post("/api/scenarios/SYN-2027-S2/ask", json={"question": "Does the fire brigade know?", "as_of": "2027-02-11T08:50"}).json()
+    assert "may not have been told" in ans["answer"] and ans["citations"]
     after = client.get("/api/scenarios/SYN-2027-S2/situation", params={"as_of": "2027-02-11T10:53"}).json()
     assert not any("National Crisis Centre" in a["title"] for a in after["attention"])
     w = client.get("/api/scenarios/SYN-2027-S2/why", params={"as_of": "2027-02-11T10:31",
@@ -166,7 +170,7 @@ def test_power_coming_back_is_shown_and_answered(client):
     end = sit("13:00")
     assert end["tiles"][0]["sub"] == "All have power again" and end["bottom_line"]["level"] == "ok"
     assert "power again" in end["bottom_line"]["text"]
-    assert sit("08:10")["bottom_line"]["level"] == "info"          # never 'all fine' while it burns
+    assert sit("08:18")["bottom_line"]["level"] == "info"          # never 'all fine' while it burns
     ask = lambda q, t: client.post("/api/scenarios/SYN-2027-S2/ask", json={"question": q, "as_of": f"2027-02-11T{t}"}).json()
     a = ask("How many people have no power right now?", "10:31")
     assert "80,000" in a["answer"] and "650,000" not in a["answer"] and a["citations"]

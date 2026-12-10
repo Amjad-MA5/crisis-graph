@@ -53,6 +53,7 @@ IMPACT = {"load_shedding": 3, "customers_affected": 3, "fire_count": 3, "cyber_a
           "offshore_loss": 2, "pv_loss": 2, "security_event": 2, "fire_status": 2, "customers_without_power": 2,
           "load_loss": 2, "shortfall": 2}
 ASK_WHO = {"cyber_attribution": "the national cyber security centre (CCB)", "load_shedding": "Elia's control room (CCP)"}
+GAP_KINDS = ("untold", "mismatch", "false-alarm", "wrong-place")
 PRESS = ("Press", "Media")
 ICONS = {"customers": "people", "fire": "flame", "power": "bolt", "load_shedding": "gauge", "cyber": "shield",
          "security": "shield", "asset": "grid", "eta": "clock"}
@@ -200,12 +201,22 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
     tiles = tiles[:4]
 
     # ---------------------------------------------------------------- needs attention (max 4)
+    from .gaps import corrected
+    put_right = corrected(svc, sid, asof)
     items = []
     seen = set()
     parties = {p["key"]: p for p in snap["awareness"]["parties"]}
     for f in facts.values():
         groups: dict[str, list[dict]] = {}
         for c in f["conflicts"]:
+            src = claims.get(c["claim"]["id"]) or {}
+            cell = snap["awareness"]["cells"].get(f"{src.get('party')}|{f['key']}")
+            if put_right.get(src.get("party"), 0) > c["t"]:
+                continue                   # a colleague confirmed that they corrected it
+            if cell and cell["status"] in ("ack", "receipt") and cell["t"] > c["t"]:
+                continue                   # they have been told the right value since
+            if _is_press(parties, c["claim"]["party"]) and asof - c["t"] > 60 * 60000:
+                continue                   # old news: nothing left to act on
             if c["status"] == "open":
                 groups.setdefault(sv(claims.get(c["claim"]["id"])), []).append(c)
         for bad_v, cs in groups.items():
@@ -240,6 +251,10 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
             elif "installed capacity" in c["reason"]:
                 title = f"{who} {be} mixing up capacity and loss"
                 text = f"{on}{it.lower()} {bad_v}. That is the total capacity. The loss is {good_v}."
+            elif "not confirmed by the fire brigade" in c["reason"]:
+                title = f"{'Elia told the public' if 'Elia (corporate)' in names else who + ' ' + say} the fire is out"
+                text = f"The fire brigade has not confirmed it. Last report: {good_v.lower()}."
+                ask = "Check with the fire brigade before anyone repeats it."
             elif not real:
                 title = f"Wrong information {'on social media' if 'Public / social media' in names else 'in the press'}"
                 text = f"{on}{who} {say} {bad_v}. {other} says {good_v}."
@@ -260,18 +275,23 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
                 title = f"Mixed reports about {'the fire at ' if pred == 'fire_status' else ''}{subj or what.lower()}"
                 text = f"{who} {say}: {bad_v}. {other} says: {good_v}."
                 ask = f"Check with {judge} before using either one."
-            auth = any(n in AUTHORITY_LABELS or (parties_by_label(parties, n) or {}).get("category") in AUTHORITIES for n in names)
+            auth = "not confirmed by the fire brigade" in c["reason"] or any(n in AUTHORITY_LABELS or (parties_by_label(parties, n) or {}).get("category") in AUTHORITIES for n in names)
             impact = IMPACT.get(f["predicate"], 1)
-            urgency = "high" if impact >= 3 and auth else "low" if press else "medium"
+            urgency = "high" if impact >= 2 and "fire brigade" in c["reason"] else "high" if impact >= 3 and auth else "low" if press else "medium"
             items.append({"kind": "conflict", "key": f["key"], "title": _cap(title), "text": _cap(text),
                           "meaning": MEANING.get(f["predicate"], ""), "next": ask, "urgency": urgency,
                           "t": max(x["t"] for x in cs), "at": hm(max(x["t"] for x in cs)), "party": who,
-                          "cite": bad["cite"], "ref_cite": good["cite"], "score": impact + (2 if auth else -2 if press else 0)})
+                          "cite": bad["cite"], "ref_cite": good["cite"], "score": impact + (2 if auth else -2 if press else 0) - (3 if asof - max(x["t"] for x in cs) > 120 * 60000 else 0)})
     corrected_keys = {f["key"] for f in facts.values() if any(c["explicit"] for c in f["corrections"]) or f["conflicts"]}
     conflict_parties = {(k, p) for k, p in seen}
     by_key: dict[str, list[dict]] = {}
     for cell in snap["awareness"]["stale"]:
         p = parties.get(cell["party"])
+        if cell["key"].split("|")[1:2] in (["security_event"], ["fire_status"], ["asset_status"]):
+            continue                       # these move all the time: an earlier stage is not a mistake
+        if p and any(c["key"] == cell["key"] and c["party"] == cell["party"] and c["value"] == claims[facts[cell["key"]]["current"]["claim"]]["value"]
+                     for c in claims.values() if cell["key"] in facts):
+            continue                       # they said the current value themselves
         if cell["key"] not in corrected_keys or not p or p["key"] in ("Elia",) or p["type"] not in ("external", "internal"):
             continue
         if (cell["key"], p["label"]) in conflict_parties:
@@ -307,6 +327,9 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
                       "urgency": "medium", "t": max(changed_t, max(c["t"] for c in cells)), "at": hm(max(changed_t, max(c["t"] for c in cells))),
                       "party": names[0], "parties": names, "cite": {"event": cells[0]["via"], "at": cells[0]["at"]},
                       "score": 0})
+    # information that did not travel (somebody not told, a false alarm that was real, the wrong place ...)
+    from .gaps import find as find_gaps
+    items += find_gaps(svc, sid, asof, snap)
     # ---------------------------------------------------------------- expert input (people stay in control)
     eff = effective(svc.store.annotations(sid, asof))
     for t in tiles:
@@ -351,6 +374,8 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
     items = kept
     items.sort(key=lambda x: (x["kind"] != "review", x["kind"] == "outdated", -x.get("score", 0), -x["t"]))
     attention = items[:3]
+    for it in items:
+        it["source"] = it["kind"] in GAP_KINDS          # opens the original message itself
 
     # ---------------------------------------------------------------- what changed (ticker)
     feed = []
@@ -397,7 +422,7 @@ def situation(svc: Service, sid: str, asof: int) -> dict[str, Any]:
     n_msgs = sum(r["n"] for r in svc.store.channel_counts(sid, asof))
     s = svc.scenario(sid)
     return {"scenario": sid, "name": s["name"].split("—", 1)[-1].strip(), "as_of": local(asof), "clock": hm(asof),
-            "bottom_line": bottom_line(tiles, items, facts, claims, power), "tiles": tiles, "attention": attention, "n_attention": len(items), "n_handled": n_handled,
+            "bottom_line": bottom_line(tiles, items, facts, claims, power), "tiles": tiles, "attention": attention, "attention_all": items[:12], "n_attention": len(items), "n_handled": n_handled,
             "experts": [{"label": expert_label(a), "kind": a["kind"], "key": a["key"], "note": a.get("note"),
                          "value": a.get("value"), "item": a.get("item"), "at": hm(a["t"]), "id": a["id"]}
                         for a in reversed(eff["all"]) if a["kind"] != "withdraw" and a["id"] not in eff["withdrawn"]][:6],
@@ -554,7 +579,7 @@ def bottom_line(tiles: list[dict], items: list[dict], facts: dict, claims: dict,
 
 def _low(x: str) -> str:
     """Lower-case a sentence start, but keep names such as 'Elia' and 'National Crisis Centre'."""
-    return x[:1].lower() + x[1:] if x.startswith(("Some ", "Wrong ", "Check ", "Changed ")) else x
+    return x[:1].lower() + x[1:] if x.startswith(("The ", "A ", "Some ", "Wrong ", "Check ", "Changed ")) else x
 
 
 AUTHORITIES = ("NCCN", "FOD Economie", "Cabinet", "Province", "CCB", "Fire & rescue", "Police")

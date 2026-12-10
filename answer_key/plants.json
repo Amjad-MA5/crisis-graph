@@ -1,0 +1,31 @@
+{
+  "note": "Our own reading of the exercise messages, NOT the jury's key. 'from' is when the problem could first be noticed, 'to' is when people solved it (or the end of the exercise).",
+  "items": [
+    {"scenario": "SYN-2027-S1", "id": "P1", "title": "Offshore loss: 2.8 GW keeps being used, 1.9 GW is right", "from": "15:06", "to": "20:14", "match": "offshore|2\\.8"},
+    {"scenario": "SYN-2027-S1", "id": "P2", "title": "Crisis Centre says power cuts are activated; they are only prepared", "from": "18:00", "to": "18:32", "match": "power cuts have started|load shedding"},
+    {"scenario": "SYN-2027-S1", "id": "P3", "title": "Newspaper says 83,000 customers instead of 38,000", "from": "16:52", "to": "18:40", "match": "83[.,]000"},
+    {"scenario": "SYN-2027-S1", "id": "P4", "title": "Fire brigade at the E40 waits: not told the line is earthed", "from": "16:50", "to": "17:41", "match": "fire brigade"},
+    {"scenario": "SYN-2027-S1", "id": "P5", "title": "Outage logged at 15h42, others say 16:42", "from": "16:49", "to": "17:15", "match": "15h42"},
+    {"scenario": "SYN-2027-S1", "id": "P6", "title": "19:00 press draft still says Arlon-Bastogne is out (back 18:48)", "from": "19:00", "to": "19:40", "match": "Arlon"},
+    {"scenario": "SYN-2027-S1", "id": "P7", "title": "Rumour of an explosion at Herstal", "from": "17:10", "to": "17:55", "match": "explosi"},
+    {"scenario": "SYN-2027-S2", "id": "V01", "title": "Fire brigade not told SPL-West is live again, 600 m from the fire", "from": "08:35", "to": "09:15", "match": "fire brigade may not"},
+    {"scenario": "SYN-2027-S2", "id": "V02", "title": "Sibelga still expects power at 09:00 after the attempt failed", "from": "08:56", "to": "09:30", "match": "Sibelga may not"},
+    {"scenario": "SYN-2027-S2", "id": "V03", "title": "Infrabel keeps trains stopped after power is back", "from": "09:20", "to": "10:10", "match": "Infrabel"},
+    {"scenario": "SYN-2027-S2", "id": "V04", "title": "650,000 customers instead of 525,000", "from": "09:45", "to": "10:52", "match": "650,000"},
+    {"scenario": "SYN-2027-S2", "id": "V05", "title": "Charleroi: 11:00 instead of 13:00", "from": "09:34", "to": "10:26", "match": "power expected back"},
+    {"scenario": "SYN-2027-S2", "id": "V06", "title": "One fire reported as two", "from": "09:19", "to": "10:52", "match": "2 fires|number of fires"},
+    {"scenario": "SYN-2027-S2", "id": "V07", "title": "Tweet 'the fire is out' before the fire brigade said so", "from": "09:05", "to": "09:20", "match": "fire is out"},
+    {"scenario": "SYN-2027-S2", "id": "V08", "title": "Hospital fuel passed on as 4 hours instead of 48", "from": "09:04", "to": "09:17", "match": "Zennedal"},
+    {"scenario": "SYN-2027-S2", "id": "V09", "title": "Status board shows Brussels-Sud back after it failed", "from": "08:57", "to": "09:40", "match": "board is wrong about Brussels-Sud"},
+    {"scenario": "SYN-2027-S2", "id": "V10", "title": "Overview says BE-Alert not sent; it was", "from": "09:22", "to": "10:08", "match": "BE-Alert"},
+    {"scenario": "SYN-2027-S3", "id": "C1", "title": "2.5 GW worst case repeated as fact; 1.1 GW is right", "from": "13:00", "to": "14:15", "match": "2\\.5 GW"},
+    {"scenario": "SYN-2027-S3", "id": "C2", "title": "'Confirmed cyber attack' while it is not confirmed", "from": "13:30", "to": "16:20", "match": "cyber attack"},
+    {"scenario": "SYN-2027-S3", "id": "C3", "title": "False alarm at Zwijndrecht-Noord that was real", "from": "10:41", "to": "11:10", "match": "false alarm"},
+    {"scenario": "SYN-2027-S3", "id": "C4", "title": "Police sent to the wrong Seraing substation", "from": "13:00", "to": "13:41", "match": "Seraing"},
+    {"scenario": "SYN-2027-S3", "id": "C5", "title": "Scheldechem not told that power is back", "from": "13:40", "to": "14:05", "match": "Scheldechem"},
+    {"scenario": "SYN-2027-S3", "id": "C6", "title": "Grid companies told late about the reconnection", "from": "14:10", "to": "14:55", "match": "grid companies"},
+    {"scenario": "SYN-2027-S3", "id": "C7", "title": "NovaCloud fuel: 3 hours or 1 hour", "from": "12:00", "to": "12:45", "match": "NovaCloud"},
+    {"scenario": "SYN-2027-S3", "id": "C8", "title": "Minister's office tweets 'confirmed cyberattack'", "from": "14:00", "to": "15:18", "match": "Energy minister"},
+    {"scenario": "SYN-2027-S3", "id": "C9", "title": "Police and fire brigade told 40 minutes late that the line is earthed", "from": "12:30", "to": "13:11", "match": "(fire brigade|police) may not"}
+  ]
+}
