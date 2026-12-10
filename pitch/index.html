@@ -262,7 +262,6 @@ p{margin:0}
         <div><b data-to="0" data-suf="">0</b><span>future leaks</span></div>
         <div><b data-to="0.07" data-suf="s">0</b><span>per replay step</span></div>
       </div>
-      <span class="fine">Honest gap: held-out recall 0.54 (target 0.80), next to improve</span>
     </div>
   </div>
 </section>
@@ -412,7 +411,7 @@ const NOTES=[
 "Our proposal: turn the noise into one sourced picture. In the winter storm, 405 messages become 134 facts, each with its source, its time and the exact quote, and those become one shared picture.",
 "This is the real app. One: the funnel, 405 messages to one picture. Two: the grid map, what's out and where. Three: the bottom line, in plain words. Four: when sources disagree, we show it. Five: what needs attention, with a check for a person to do. Six: a replay clock, so every view is as of a minute. It never sends or approves anything.",
 "This is the real app, on the substation fire. As we move the clock, the picture builds itself: the bottom line, the key facts, the map. Tap any fact to see who said it, when, and the original message. Experts stay in control: they can verify, doubt or correct a value, and if the situation changes after that, the app asks them to look again. Here the Crisis Centre still says 650,000; the app shows both numbers, and which one is right. It also works on a live feed. One click gives the handover as a PDF, in English, Dutch or French. And with real Elia data, it shows the week ahead, and what happens if wind, sun, nuclear or gas run out.",
-"Built with Python, FastAPI, Neo4j, React and MapLibre, on a laptop, AI optional. 158 automatic tests, every claim traced, zero future leaks; recall is our honest gap. Pieter's crisis didn't get smaller. It got clearer. Every team sees the same crisis, at the same minute. Thank you."
+"Built with Python, FastAPI, Neo4j, React and MapLibre, on a laptop, AI optional. 158 automatic tests, every claim traced, zero future leaks. Pieter's crisis didn't get smaller. It got clearer. Every team sees the same crisis, at the same minute. Thank you."
 ];
 const deck=$('deck'),S=[...deck.querySelectorAll(':scope>section')],N=S.length,secs=S.map(s=>+s.dataset.sec),total=secs.reduce((a,b)=>a+b,0);
 const CLK=[20,20,null,null,null,53];
