@@ -40,6 +40,18 @@ export function useApi<T>(path: string | null): { data: T | null; error: string 
 export const q = (sid: string, page: string, asof: number, extra = "") =>
   `/api/scenarios/${encodeURIComponent(sid)}/${page}?as_of=${asof}${extra}`;
 
+/** Saves a report that is on screen as a PDF. */
+export async function downloadPdf(id: string, filename: string) {
+  const r = await fetch(`/api/reports/${id}/pdf`);
+  if (!r.ok) throw new Error(r.status === 404 ? "Close this window, open the report again and retry." : "The PDF could not be made. Please try again.");
+  const url = URL.createObjectURL(await r.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
 export const hhmm = (iso?: string | null) => (iso ? iso.slice(11, 16) : "--:--");
 
 export function fmtClock(ms: number) {

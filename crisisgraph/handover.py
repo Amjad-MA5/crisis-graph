@@ -11,17 +11,17 @@ from .situation import situation
 from .wording import ref_chain, sv
 
 H = {
-    "en": {"title": "Shift handover", "line": "Bottom line", "ver": "Key facts", "unc": "Not confirmed yet", "att": "What needs attention",
+    "en": {"quiet": "Notified, no reply seen yet", "check": "Suggested check", "title": "Shift handover", "line": "Bottom line", "ver": "Key facts", "unc": "Not confirmed yet", "att": "What needs attention",
            "corr": "Corrected", "act": "Open actions (as logged)", "gaps": "Who may have old information",
            "rep": "Authorities and partners", "chg": "What changed since", "cit": "Sources", "none": "Nothing to report.",
            "ctx": "Grid and market context", "owner_unknown": "owner not stated",
            "notice": "EXERCISE — synthetic data. Written automatically from the original messages at {t}. For information only; nothing has been sent."},
-    "nl": {"title": "Overdracht", "line": "Kort gezegd", "ver": "Belangrijkste feiten", "unc": "Nog niet bevestigd",
+    "nl": {"quiet": "Verwittigd, nog geen antwoord gezien", "check": "Voorgestelde controle", "title": "Overdracht", "line": "Kort gezegd", "ver": "Belangrijkste feiten", "unc": "Nog niet bevestigd",
            "att": "Wat aandacht vraagt", "corr": "Gecorrigeerd", "act": "Open acties (zoals gelogd)",
            "gaps": "Wie mogelijk oude informatie heeft", "rep": "Overheden en partners", "chg": "Wat veranderde sinds",
            "cit": "Bronnen", "none": "Niets te melden.", "ctx": "Net- en marktcontext", "owner_unknown": "eigenaar niet vermeld",
            "notice": "OEFENING — synthetische data. Automatisch opgesteld uit de originele berichten om {t}. Louter informatief; er is niets verzonden."},
-    "fr": {"title": "Passage de relais", "line": "En bref", "ver": "Faits principaux", "unc": "Pas encore confirmé",
+    "fr": {"quiet": "Avertis, pas encore de réponse", "check": "Vérification suggérée", "title": "Passage de relais", "line": "En bref", "ver": "Faits principaux", "unc": "Pas encore confirmé",
            "att": "Ce qui demande attention", "corr": "Corrigé", "act": "Actions ouvertes (telles que loguées)",
            "gaps": "Qui a peut-être une ancienne information", "rep": "Autorités et partenaires", "chg": "Ce qui a changé depuis",
            "cit": "Sources", "none": "Rien à signaler.", "ctx": "Contexte réseau et marché", "owner_unknown": "responsable non indiqué",
@@ -60,7 +60,7 @@ def handover(svc: Service, sid: str, asof: int, since: int | None = None, lang: 
     for a in sit["attention"]:
         md.append(f"- **{a['title']}.** {a['text']} {cits.ref(a.get('cite'))}")
         if a.get("next"):
-            md.append(f"  - Suggested check: {a['next']}")
+            md.append(f"  - {h['check']}: {a['next']}")
     if not sit["attention"]:
         md.append(f"- {h['none']}")
 
@@ -99,8 +99,9 @@ def handover(svc: Service, sid: str, asof: int, since: int | None = None, lang: 
     from .report import in_language
     acts = acts[-8:]
     texts = in_language([a["text"] for a in acts], lang, ai)
-    md += [f"- {a['at'][11:16]} {x} — {short(a['owner']) if a['owner_known'] else h['owner_unknown']} "
-           f"{cits.ref({'event': a['event'], 'at': a['at'], 'source': 'logging'})}" for a, x in zip(acts, texts)] or [f"- {h['none']}"]
+    act_lines = [f"- {a['at'][11:16]} {x} — {short(a['owner']) if a['owner_known'] else h['owner_unknown']} "
+                 f"{cits.ref({'event': a['event'], 'at': a['at'], 'source': 'logging'})}" for a, x in zip(acts, texts)]
+    md += act_lines or [f"- {h['none']}"]
 
     md += ["", f"## {h['gaps']}"]
     parties = {p["key"]: p["label"] for p in snap["awareness"]["parties"]}
@@ -118,7 +119,7 @@ def handover(svc: Service, sid: str, asof: int, since: int | None = None, lang: 
     rep = svc.reporting(sid, asof)
     quiet = [r for r in rep["rows"] if r["first_notified"] and not r["acknowledged"] and not r["anomalies"]]
     if quiet:
-        md.append(f"- **Notified, no reply seen yet:** {', '.join(short(r['audience']) + ' (' + r['first_notified'][11:16] + ')' for r in quiet)} "
+        md.append(f"- **{h['quiet']}:** {', '.join(short(r['audience']) + ' (' + r['first_notified'][11:16] + ')' for r in quiet)} "
                   f"{cits.ref({'event': quiet[0]['evidence'][0]['event'], 'at': quiet[0]['evidence'][0]['at']})}")
     md += [f"- **{short(r['audience'])}**: " + (f"notified {r['first_notified'][11:16]}" if r["first_notified"] else "mentioned, no message seen")
            + (", receipt confirmed" if r["acknowledged"] else "") + (f". ⚠ {r['anomalies'][0]}" if r["anomalies"] else "")
@@ -132,9 +133,12 @@ def handover(svc: Service, sid: str, asof: int, since: int | None = None, lang: 
         md += [""] + appendix_lines(public)
 
     from .report import translated
-    md, by_ai = translated(md, lang, ai)
+    md, by_ai = translated(md, lang, ai, act_lines if texts != [a["text"] for a in acts] else [])
     md += ["", f"## {h['cit']}"]
     md += [f"[{n}] {c.get('at', '')[11:16] if c.get('at') else ''} {c.get('source') or ''} `{c['event']}`"
            + (f" — \"{(c.get('span') or '')[:120]}\"" if c.get("span") else "") for n, c in enumerate(cits.items, 1)]
-    return {"markdown": "\n".join(md), "as_of": local(asof), "since": local(since), "lang": lang,
+    sections = ["issues", "facts", "unconfirmed", "changes", "actions", "stale", "comms", "context",
+                *(["public"] if public is not None else []), "sources"]
+    return {"markdown": "\n".join(md), "as_of": local(asof), "since": local(since), "lang": lang, "sections": sections,
+            "urgency": [a["urgency"] for a in sit["attention"]],
             "citations": cits.items, "exercise": True, "translated_by_ai": by_ai}

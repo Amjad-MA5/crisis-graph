@@ -392,6 +392,7 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 .skel { height: 13px; border-radius: 6px; background: rgba(255,255,255,.06); animation: breathe 1.6s var(--ease-in-out) infinite; }
 .rep-doc { animation: fade 180ms ease-out; }
+.rep-err { margin: 0 0 10px; color: #ff9aa5; }
 .rep-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .rep-sub { margin: 2px 0 2px 36px; font-size: 13.5px; line-height: 1.5; color: #a9bbd8; }
 .sx-btn:disabled, .sx-cta:disabled { opacity: .45; cursor: default; }

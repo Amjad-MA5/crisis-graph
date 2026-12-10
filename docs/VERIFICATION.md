@@ -46,7 +46,7 @@ answer key has not been used.
 | No outside connection while computing the crisis view | Pass |
 | Opening a scenario | 0.14 s at worst |
 | Importing twice gives the same result | Pass |
-| Automatic tests | 153 pass |
+| Automatic tests | 158 pass |
 
 ## Limits
 

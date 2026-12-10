@@ -100,5 +100,6 @@ of port 8000 and use local AI.
 | Page does not open | Start the app again; check that Neo4j is running |
 | "Unauthorized" from Neo4j | Check `NEO4J_PASSWORD` in `.env` |
 | No scenarios | `python -m crisisgraph.build` |
+| "PDF support is missing" | `pip install -r requirements.txt` |
 | A change does not show | Python: restart. Web app: `npm run build`, then reload. Reading messages: `crisisgraph.build` |
 | Port 8000 in use | Another copy is running. Close it, or set `CRISISGRAPH_PORT` |

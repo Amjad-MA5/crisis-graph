@@ -153,7 +153,7 @@ class RulesProvider:
     def phrase(self, question: str, answer: str, cites: list, lang: str) -> str | None:
         return None
 
-    def translate(self, lines: list[str], lang: str) -> list[str] | None:
+    def translate(self, lines: list[str], lang: str, strict: bool = False) -> list[str] | None:
         return None
 
 
@@ -261,8 +261,11 @@ class _ModelProvider(RulesProvider):
         return out
 
 
-    def translate(self, lines: list[str], lang: str) -> list[str] | None:
-        """Same lines in Dutch or French. A line whose numbers or citations changed stays as it was."""
+    def translate(self, lines: list[str], lang: str, strict: bool = False) -> list[str] | None:
+        """Same lines in Dutch or French. A line whose numbers or citations changed stays as it was.
+
+        strict: none of the lines is in that language yet, so a reply that leaves most of them unchanged is asked again.
+        """
         todo = [i for i, x in enumerate(lines) if re.search(r"[A-Za-z]{3}", x)]
         if lang not in ("en", "nl", "fr") or not todo:
             return None
@@ -270,11 +273,15 @@ class _ModelProvider(RulesProvider):
         user = f"Target language: { {'nl': 'Dutch (Belgium)', 'fr': 'French (Belgium)'}.get(lang, 'English') }\nLines (JSON):\n{payload}"
 
         def call():
+            more = ""
             for _ in range(2):
                 try:
-                    out = json.loads(self._chat(TRANSLATE_SYSTEM, user, {"type": "ARRAY", "items": {"type": "STRING"}}))
+                    out = json.loads(self._chat(TRANSLATE_SYSTEM, user + more, {"type": "ARRAY", "items": {"type": "STRING"}}))
                     if isinstance(out, list) and len(out) == len(todo):
-                        return [str(x) for x in out]
+                        out = [str(x) for x in out]
+                        if not strict or sum(x.strip() == lines[i].strip() for x, i in zip(out, todo)) <= len(todo) / 2:
+                            return out
+                        more = "\nNone of these lines is in the target language yet. Translate every one of them."
                 except Exception as exc:
                     self.errors.append(f"translate: {exc}")
             return None

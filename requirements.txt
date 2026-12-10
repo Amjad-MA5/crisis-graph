@@ -5,3 +5,4 @@ uvicorn>=0.29
 pydantic>=2.6
 pypdf>=4.0             # EECOMM PDF exports
 tzdata>=2024.1         # Europe/Brussels on Windows
+reportlab>=4.2         # reports as PDF

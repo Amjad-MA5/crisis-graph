@@ -11,9 +11,10 @@ from .handover import Citations
 from .names import label_in, numbers_in, short
 from .service import Service, hm, local
 from .situation import power_status, situation
+from .wording import label as plain_label
 
 T = {
-    "en": {"line": "Bottom line", "why": "Why it matters", "check": "Suggested check", "context": "Grid and market context",
+    "en": {"quiet": "Notified, no reply seen yet", "line": "Bottom line", "why": "Why it matters", "check": "Suggested check", "context": "Grid and market context",
            "title": "Management report", "status": "Status", "summary": "Summary", "figures": "Key figures",
            "changes": "Since the last report", "issues": "What needs attention", "comms": "Authorities and partners",
            "next": "Expected next", "actions": "Open actions (as logged)", "human": "Expert input", "sources": "Sources",
@@ -21,7 +22,7 @@ T = {
            "tpl": "Summary assembled from the facts below.", "notice": "EXERCISE — synthetic data. "
            "Written automatically from the original messages at {t}. For information only; nothing has been sent.", "owner_unknown": "owner not stated",
            "acked": "acknowledged by", "noack": "no acknowledgment evidenced"},
-    "nl": {"line": "Kort gezegd", "why": "Why it matters", "check": "Suggested check", "context": "Net- en marktcontext",
+    "nl": {"quiet": "Verwittigd, nog geen antwoord gezien", "line": "Kort gezegd", "why": "Waarom dit belangrijk is", "check": "Voorgestelde controle", "context": "Net- en marktcontext",
            "title": "Managementrapport", "status": "Status", "summary": "Samenvatting", "figures": "Kerncijfers",
            "changes": "Sinds het vorige rapport", "issues": "Wat aandacht vraagt", "comms": "Overheden en partners",
            "next": "Verwacht", "actions": "Open acties (zoals gelogd)", "human": "Inbreng van experts",
@@ -30,7 +31,7 @@ T = {
            "tpl": "Samenvatting samengesteld uit de feiten hieronder.", "notice": "OEFENING — synthetische data. "
            "Automatisch opgesteld uit de originele berichten om {t}. Louter informatief; er is niets verzonden.", "owner_unknown": "eigenaar niet vermeld",
            "acked": "bevestigd door", "noack": "geen ontvangstbevestiging"},
-    "fr": {"line": "En bref", "why": "Why it matters", "check": "Suggested check", "context": "Contexte réseau et marché",
+    "fr": {"quiet": "Avertis, pas encore de réponse", "line": "En bref", "why": "Pourquoi c'est important", "check": "Vérification suggérée", "context": "Contexte réseau et marché",
            "title": "Rapport de direction", "status": "Statut", "summary": "Résumé", "figures": "Chiffres clés",
            "changes": "Depuis le dernier rapport", "issues": "Ce qui demande attention", "comms": "Autorités et partenaires",
            "next": "Attendu", "actions": "Actions ouvertes (telles que loguées)", "human": "Apport des experts",
@@ -42,15 +43,25 @@ T = {
 }
 
 
-def translated(md: list[str], lang: str, ai) -> tuple[list[str], bool]:
-    """The whole text in Dutch or French when an AI is configured (numbers and citations are checked line by line)."""
+def translated(md: list[str], lang: str, ai, done: list[str] = ()) -> tuple[list[str], bool]:
+    """The whole text in Dutch or French when an AI is configured (numbers and citations are checked line by line).
+
+    Only lines that are still in English are sent: our own headings and notices, and the lines in `done`, stay as they are.
+    """
     if lang == "en" or ai is None or not hasattr(ai, "translate"):
         return md, False
-    out, any_ai = [], False
-    for i in range(0, len(md), 40):
-        part = ai.translate(md[i:i + 40], lang)
-        any_ai = any_ai or part is not None
-        out += part or md[i:i + 40]
+    ours = lambda x: not x or x in done or (x.startswith("## ") and "Appendix" not in x) or \
+        (x.startswith("*") and not x.startswith(("**", "*Public")))
+    title, dash, name = md[0].partition(" — ")
+    out, any_ai = [name, *md[1:]], False
+    todo = [i for i, x in enumerate(out) if i == 0 or not ours(x)]
+    for k in range(0, len(todo), 40):
+        part = todo[k:k + 40]
+        new = ai.translate([out[i] for i in part], lang, strict=True)
+        any_ai = any_ai or new is not None
+        for i, x in zip(part, new or []):
+            out[i] = x
+    out[0] = f"{title}{dash}{out[0]}"
     return [numbers_in(x, lang) for x in out] if any_ai else out, any_ai
 
 
@@ -116,7 +127,7 @@ def management_report(svc: Service, sid: str, asof: int, lang: str = "en", since
         when = f"notified {r['first_notified'][11:16]}" if r.get("first_notified") else r["status"]
         comms.append(f"- **{short(r['audience'])}**: {when}, {ack} {cits.ref({'event': r['evidence'][0]['event'], 'at': r['evidence'][0]['at']})}")
     if quiet:
-        comms.append(f"- **Notified, no reply seen yet:** {', '.join(f'{n} ({w})' for w, n, _ in quiet)} {quiet[0][2]}")
+        comms.append(f"- **{t['quiet']}:** {', '.join(f'{n} ({w})' for w, n, _ in quiet)} {quiet[0][2]}")
     # expected next: restoration times still ahead
     nxt = []
     for f in snap["facts"].values():
@@ -129,7 +140,8 @@ def management_report(svc: Service, sid: str, asof: int, lang: str = "en", since
 
     # expert input
     eff = effective(svc.store.annotations(sid, asof))
-    human = [f"- {hm(a['t'])} {expert_label(a)}: {a['key'].split('|')[1] if '|' in a['key'] else a['key']}"
+    about = lambda key: plain_label(snap["facts"][key]) if key in snap["facts"] else key.split("|")[1] if "|" in key else key
+    human = [f"- {hm(a['t'])} {expert_label(a)}: {about(a['key'])}"
              + (f" = {a['value']}" if a.get("value") else "") + (f" — “{a['note']}”" if a.get("note") else "")
              for a in eff["all"] if a["kind"] != "withdraw" and a["id"] not in eff["withdrawn"]]
     facts_for_ai += [f"Expert input: {h[2:]}" for h in human[:4]]
@@ -158,10 +170,13 @@ def management_report(svc: Service, sid: str, asof: int, lang: str = "en", since
     if public is not None:
         from .public.appendix import appendix_lines
         md += [""] + appendix_lines(public)
-    md, tr = translated(md, lang, ai)
+    md, tr = translated(md, lang, ai, act_lines if said != [a["text"] for a in acts] else [])
     md += ["", f"## {t['sources']}"]
     md += [f"[{n}] {(c.get('at') or '')[11:16]} {c.get('source') or ''} `{c['event']}`"
            + (f" — \"{(c.get('span') or '')[:110]}\"" if c.get("span") else "") for n, c in enumerate(cits.items, 1)]
-    return {"markdown": "\n".join(md), "citations": cits.items, "summary_by_ai": by_ai,
+    sections = ["summary", "figures", "changes", "issues", "comms", "next", *(["human"] if human else []), "context",
+                *(["public"] if public is not None else []), "sources"]
+    return {"markdown": "\n".join(md), "citations": cits.items, "summary_by_ai": by_ai, "sections": sections,
+            "statuses": [x["status"] for x in sit["tiles"]], "urgency": [a["urgency"] for a in sit["attention"]],
             "ai": getattr(ai, "model", None) if by_ai else None, "as_of": local(asof), "since": local(since),
             "lang": lang, "exercise": True, "translated_by_ai": tr}

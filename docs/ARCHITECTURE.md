@@ -49,6 +49,7 @@ flowchart TD
 | `attention.py`, `gaps.py` | The warnings. `attention.py`: wrong and old values. `gaps.py`: information that did not travel |
 | `wording.py` | Plain words for facts |
 | `ask.py`, `handover.py`, `report.py` | Questions, shift handover, management report |
+| `pdf.py`, `fonts/` | The same reports as a PDF |
 | `experts.py`, `live.py`, `exercise_context.py` | Expert input, live incidents, grid context from the exercise |
 | `public/` | Real Elia data, weather and the energy outlook |
 | `api.py`, `config.py` | Web server; settings from `.env` |

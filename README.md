@@ -42,7 +42,7 @@ Two moments from the substation fire exercise:
 - **Proof for everything**: click any fact to read the original message.
 - **A timeline you can rewind**: see what was known at any moment.
 - **Answers to your questions** in English, Dutch or French.
-- **Ready-made reports**: a one-page summary for management and a handover for the next shift.
+- **Ready-made reports as PDF**: a short report for management and a handover for the next shift, in English, Dutch or French.
 - **An energy outlook** with real Elia data: can neighbouring countries help, and what if wind, sun or gas runs out?
 
 ### What people ask us
@@ -138,6 +138,7 @@ crisisgraph/       Python backend
   attention.py     warnings: wrong or old values
   gaps.py          warnings: information that did not travel
   ask.py           questions and answers
+  pdf.py           reports as PDF
   public/          Elia Open Data, weather, energy outlook
   api.py           web server
 frontend/          React + TypeScript web app
@@ -176,7 +177,7 @@ register it in `adapters/__init__.py`.
 | Precision / recall on unseen messages | 0.93 / 0.54 (our target was 0.90 / 0.80) |
 | Planted problems caught (our own list, not the jury's) | 23 of 26 |
 | Facts linked to their exact source text | 100% |
-| Automatic tests | 153 pass |
+| Automatic tests | 158 pass |
 
 ### More
 

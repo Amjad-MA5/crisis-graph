@@ -7,14 +7,17 @@ from __future__ import annotations
 
 import json
 import time
+from collections import OrderedDict
 from contextlib import asynccontextmanager
 from datetime import datetime
 from functools import lru_cache
 from typing import Any, Literal
+from urllib.parse import quote
+from uuid import uuid4
 
 from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -226,14 +229,11 @@ def reporting(sid: str, as_of: str | None = None):
 
 
 @app.get("/api/scenarios/{sid}/handover")
-def handover(sid: str, as_of: str | None = None, since: str | None = None, lang: str = "en",
-             fmt: str = Query("json", pattern="^(json|md)$"), public: bool = False):
+def handover(sid: str, as_of: str | None = None, since: str | None = None, lang: str = "en", public: bool = False):
     a = asof_ms(scen(sid), as_of)
     r = handover_md(svc(), sid, a, asof_ms(sid, since) if since else None, lang,
                     public=(_public.read() if public and _public else None), ai=llm())
-    if fmt == "md":
-        return PlainTextResponse(r["markdown"], media_type="text/markdown; charset=utf-8")
-    return r
+    return keep(sid, r)
 
 
 class AskIn(BaseModel):
@@ -289,16 +289,45 @@ def why(sid: str, key: str, as_of: str | None = None):
 
 
 @app.get("/api/scenarios/{sid}/report")
-def report(sid: str, as_of: str | None = None, since: str | None = None, lang: str = "en",
-           fmt: str = Query("json", pattern="^(json|md)$"), public: bool = False):
+def report(sid: str, as_of: str | None = None, since: str | None = None, lang: str = "en", public: bool = False):
     """One-page management report (AI-drafted summary when an AI provider is configured)."""
     from .report import management_report
     a = asof_ms(scen(sid), as_of)
     r = management_report(svc(), sid, a, lang, asof_ms(sid, since) if since else None, llm(),
                           public=(_public.read() if public and _public else None))
-    if fmt == "md":
-        return PlainTextResponse(r["markdown"], media_type="text/markdown; charset=utf-8")
+    return keep(sid, r)
+
+
+_kept: OrderedDict[str, dict] = OrderedDict()      # the last reports shown, so the PDF has exactly the text on screen
+
+
+def keep(sid: str, r: dict) -> dict:
+    r["id"] = uuid4().hex
+    r["filename"] = r["markdown"].split("\n", 1)[0][2:].partition(" — ")[0]
+    try:
+        from .pdf import filename
+        r["filename"] = filename(r["filename"], svc().scenario(sid)["folder"] or sid, r["as_of"])
+    except ImportError:                            # reportlab not installed: the report still shows, only the PDF does not work
+        pass
+    _kept[r["id"]] = r
+    while len(_kept) > 50:
+        _kept.popitem(last=False)
     return r
+
+
+@app.get("/api/reports/{rid}/pdf")
+def report_pdf(rid: str, view: bool = False):
+    """A report that was just shown, as a PDF (view=true opens it in the browser instead of downloading)."""
+    r = _kept.get(rid)
+    if r is None:
+        raise HTTPException(404, "this report is no longer available; open it again")
+    try:
+        from .pdf import render
+    except ImportError as err:
+        raise HTTPException(501, "PDF support is missing: pip install -r requirements.txt") from err
+    name = quote(r["filename"])
+    return Response(render(r), media_type="application/pdf",
+                    headers={"Content-Disposition": f"{'inline' if view else 'attachment'}; filename*=UTF-8''{name}"})
 
 
 class AnnIn(BaseModel):

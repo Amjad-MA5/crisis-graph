@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { q, useApi, type Cite as CiteT } from "../api";
+import { downloadPdf, q, useApi, type Cite as CiteT } from "../api";
 import { Cite, ErrorBox, Loading, useCtx } from "../components/Common";
 
 /** Minimal markdown: headings, bullets, bold, [n] citations. */
@@ -25,14 +25,6 @@ export function Markdown({ text, cites }: { text: string; cites: CiteT[] }) {
   );
 }
 
-function download(name: string, text: string, type: string) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([text], { type }));
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
 export default function Handover() {
   const { sid, asof, lang } = useCtx();
   const [since, setSince] = useState(60);
@@ -44,15 +36,12 @@ function HandoverBody({ sid, asof, lang, since, setSince }: { sid: string; asof:
   const { data, error } = useApi<any>(q(sid, "handover", asof, `&lang=${lang}&since=${asof - since * 60000}`));
   if (error) return <ErrorBox e={error} />;
   if (!data) return <Loading what={`Preparing the brief in ${lang === "nl" ? "Dutch" : lang === "fr" ? "French" : "English"}`} />;
-  const stamp = data.as_of.slice(0, 16).replace(/[:T]/g, "");
   return (
     <div>
       <div className="row" style={{ marginBottom: 10 }}>
         <label className="small">Changes since <select value={since} onChange={(e) => setSince(+e.target.value)}>
           <option value={30}>30 min</option><option value={60}>1 h</option><option value={120}>2 h</option><option value={240}>4 h</option></select></label>
-        <button className="btn" onClick={() => download(`handover-${sid}-${stamp}.md`, data.markdown, "text/markdown")}>⬇ Markdown</button>
-        <button className="btn" onClick={() => download(`handover-${sid}-${stamp}.json`, JSON.stringify(data, null, 2), "application/json")}>⬇ JSON</button>
-        <button className="btn" onClick={() => window.print()}>⎙ Print / PDF</button>
+        <button className="btn" onClick={() => downloadPdf(data.id, data.filename).catch((e) => alert(e.message))}>⬇ Download PDF</button>
         <span className="small muted">Generated locally at the replay time. Language follows the selector at the top. Nothing is sent.</span>
       </div>
       <div className="card"><Markdown text={data.markdown} cites={data.citations} /></div>

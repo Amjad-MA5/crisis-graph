@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { postJSON, q, useApi, type Cite } from "../api";
+import { downloadPdf, postJSON, q, useApi, type Cite } from "../api";
 import { Icon } from "./icons";
 
 const hm = (s?: string | null) => (s ? s.slice(11, 16) : "");
@@ -169,7 +169,7 @@ export function SourceModal({ sid, asof, cite, onClose }: { sid: string; asof: n
   );
 }
 
-type Doc = { markdown: string; citations: Cite[]; as_of: string; summary_by_ai?: boolean; translated_by_ai?: boolean };
+type Doc = { id: string; filename: string; markdown: string; citations: Cite[]; as_of: string; summary_by_ai?: boolean; translated_by_ai?: boolean };
 const LANGS: Record<string, string> = { en: "English", nl: "Dutch", fr: "French" };
 const LANG_CODES: Record<string, string> = { en: "EN", nl: "NL", fr: "FR" };
 
@@ -210,12 +210,13 @@ export function ReportsModal({ sid, asof, onClose, onSource, initial = "report" 
   const [doc, setDoc] = useState<{ path: string; data: Doc } | null>(null);
   const path = q(sid, tab, asof, `&lang=${lang}${withPublic ? "&public=true" : ""}`);
   const ready = doc?.path === path ? doc.data : null;      // only the version on screen can be downloaded or printed
-  const download = () => {
+  const [pdf, setPdf] = useState("");               // "", "busy" or what went wrong
+  useEffect(() => setPdf(""), [path]);
+  const download = async () => {
     if (!ready) return;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([ready.markdown], { type: "text/markdown" }));
-    a.download = `${tab === "report" ? "management-report" : "handover"}-${sid}-${ready.as_of.slice(11, 16).replace(":", "")}-${lang}.md`;
-    a.click();
+    setPdf("busy");
+    try { await downloadPdf(ready.id, ready.filename); setPdf(""); }
+    catch (e) { setPdf(e instanceof Error ? e.message : "The PDF could not be made. Please try again."); }
   };
   return (
     <div className="sx-modal-bg" onClick={onClose}>
@@ -228,10 +229,11 @@ export function ReportsModal({ sid, asof, onClose, onSource, initial = "report" 
           </div>
           <div className="sx-scen" aria-label="Language">{Object.keys(LANGS).map((l) =>
             <button key={l} className={lang === l ? "on" : ""} aria-pressed={lang === l} title={LANGS[l]} onClick={() => setLang(l)}>{LANG_CODES[l]}</button>)}</div>
-          <button className="sx-btn" onClick={download} disabled={!ready}>⬇ Download</button>
-          <button className="sx-btn" onClick={() => window.print()} disabled={!ready}>⎙ Print</button>
+          <button className="sx-btn" onClick={download} disabled={!ready || pdf === "busy"}>{pdf === "busy" ? "Making the PDF…" : "⬇ Download PDF"}</button>
+          <button className="sx-btn" onClick={() => ready && window.open(`/api/reports/${ready.id}/pdf?view=true`, "_blank")} disabled={!ready} title="Opens the PDF, ready to print">⎙ Print</button>
           <label className="chk"><input type="checkbox" checked={withPublic} onChange={(e) => setWithPublic(e.target.checked)} /> Add public market data</label>
         </div>
+        {pdf && pdf !== "busy" && <p role="alert" className="rep-err">{pdf}</p>}
         <ReportBody key={path} path={path} tab={tab} lang={lang} onSource={onSource} onReady={(d) => setDoc(d ? { path, data: d } : null)} />
       </div>
     </div>

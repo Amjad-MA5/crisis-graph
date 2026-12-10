@@ -107,6 +107,10 @@ def test_report_shows_loading_until_the_new_language_is_ready():
         page.wait_for_selector(".bline", timeout=20000)
         page.click("header button:has-text('Reports')")
         page.wait_for_selector(".rep-doc h1:has-text('Management report')", timeout=60000)
+        with page.expect_download(timeout=60000) as got:                    # a real PDF, with a name people understand
+            page.click(".rep-bar button:has-text('Download PDF')")
+        assert got.value.suggested_filename == "Management report - Substation fire 380kV - 2027-02-11 10.31.pdf"
+        assert open(got.value.path(), "rb").read(5) == b"%PDF-"
         page.click(".rep-bar button:text-is('NL')")
         page.wait_for_selector(".rep-load:has-text('Dutch')", timeout=1400)
         assert page.locator(".rep-doc").count() == 0 and page.locator(".rep-bar button:has-text('Download')").is_disabled()
