@@ -5,14 +5,16 @@
 When the power grid is in trouble, everybody is talking at once: e-mails, calls, chats, logbooks, in three languages.
 Crisis Graph reads it all, shows what is going on, and warns when somebody has the wrong information or was never told.
 
-![Crisis Graph during a substation fire: a map of Belgium, the key facts, and a warning that the fire brigade may not have been told](docs/images/screen.png)
+[![Demo video: Crisis Graph follows a substation fire minute by minute](docs/images/demo.webp)](<pitch/Demo video.mp4>)
+
+*The real app in 93 seconds. [Open the full-quality video](<pitch/Demo video.mp4>)*
 
 | I want to... | Go to |
 | --- | --- |
 | Understand what it does and why it matters | [In plain words](#in-plain-words) (2 minutes) |
 | Run it | [Get it running](#get-it-running) |
 | Understand or change the code | [For developers](#for-developers) |
-| Present it | [Demo script](docs/DEMO.md) |
+| Present it | [Pitch deck](pitch/index.html) and [demo script](docs/DEMO.md) |
 
 Built for Elia's Grid Infrastructure Haickathon 2026, Challenge 3 "Crisis Response Intelligence". All crisis messages are
 made up for the exercise.
@@ -28,7 +30,9 @@ corrected half an hour ago. Somebody writes "we must tell the fire brigade", and
 
 ### What it looks like in practice
 
-Two moments from the substation fire exercise:
+Two moments from the substation fire exercise. This is the screen at 08:40:
+
+![Crisis Graph during a substation fire: a map of Belgium, the key facts, and a warning that the fire brigade may not have been told](docs/images/screen.png)
 
 | | What happened | What Crisis Graph does |
 | --- | --- | --- |
@@ -146,7 +150,7 @@ data/              exercise dataset and grid (never edit)
 answer_key/        our own list of planted problems
 tests/             automatic tests
 docs/              everything else
-pitch/             slides, video, Q&A sheet
+pitch/             pitch deck and demo video
 ```
 
 ### Common tasks
