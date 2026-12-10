@@ -466,10 +466,17 @@ def why(svc: Service, sid: str, asof: int, key: str) -> dict[str, Any] | None:
             "expert": expert, "expert_now": ({"kind": cur["kind"], "label": expert_label(cur), "value": cur.get("value"),
                                               "note": cur.get("note")} if cur else None),
             "explanation": " ".join(parts), "meaning": MEANING.get(f["predicate"]),
+            "weather": _weather(svc, sid, asof) if f["predicate"] in ("offshore_loss", "pv_loss", "shortfall", "load_shedding") or f["subject_type"] == "circuit" else None,
             "power": power_status(snap) if f["predicate"].startswith("customers") else None, "confidence": conf, "sources": sources, "history": hist,
             "up_to_date": up, "outdated": old, "confirmed_receipt": confirmed,
             "note": "'Up to date' means the current value reached them (sent, posted or told); "
                     "only phone calls and explicit replies count as confirmed receipt."}
+
+
+def _weather(svc: Service, sid: str, asof: int) -> dict | None:
+    from .exercise_context import exercise_weather
+    w = exercise_weather(svc.store.messages_upto(sid, asof))
+    return {k: w[k] for k in ("value", "at", "cite")} if w else None
 
 
 def hm_iso(iso: str | None) -> str:

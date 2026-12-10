@@ -186,6 +186,9 @@ POWER_RX = re.compile(
     r"alles hersteld|iedereen.*stroom|opnieuw stroom|stroom.*terug|tout.*rétabli|courant.*revenu|rétabli partout)", re.I)
 OUT_RX = re.compile(r"(which|what|welke|wat|quel\w*|list)\b.*\b(substations?|lines?|circuits?|assets?|posten|onderstations?|lijnen|postes?|lignes?)\b|"
                     r"\b(out of service|buiten dienst|hors service)\b", re.I)
+WEATHER_RX = re.compile(r"\b(weather|weerbericht|weersverwachting|het weer|météo)\b", re.I)
+ENERGY_RX = re.compile(r"(enough (power|energy|electricity)|run(s|ning)? out of (power|energy|electricity)|dunkelflaute|"
+                       r"(if|without|no) .{0,30}(nuclear|neighbours|renewables)|genoeg (stroom|energie)|assez d.(énergie|électricité)|kernenergie|nucléaire)", re.I)
 GENERAL = (
     ("confirmed", r"\b(press|pers|presse|journalist\w*|media|public|minister|tell (people|them|everyone))\b.*|tell the"),
     ("check", r"old (info|number|figure|data|value)|outdated|out of date|needs? (my )?attention|(should|must|can|do) (i|we) (need to )?(check|do|know|call|tell|worry)|"
@@ -200,17 +203,23 @@ SAY = {
            "safe": "Crisis Graph cannot tell you whether a place is safe. Only the Elia control room can confirm that. What the messages say:",
            "all": "**Everyone has power again.** {n} customers were affected.", "left": "**{n} customers** are still without power{up}, out of {m} affected.",
            "up": " at most", "back": "**{n} customers** have power again. The total still without power is not known yet.",
-           "unknown": "Nobody has reported power coming back yet. {m} customers are affected.", "out": "**{n} out of service** right now:", "none_out": "Nothing is reported out of service."},
+           "unknown": "Nobody has reported power coming back yet. {m} customers are affected.", "out": "**{n} out of service** right now:", "none_out": "Nothing is reported out of service.", "kmi": "From the weather service (KMI) at",
+           "no_weather": "No weather report has come in for this exercise. For the real forecast, open “Energy outlook” at the top.",
+           "energy": "That is about the real power supply, not this exercise. Open “Energy outlook” at the top: it shows the week ahead and what happens if sources run out."},
     "nl": {"hello": "Vraag me iets over deze crisis, bijvoorbeeld “Wat is er gebeurd?” of “Hoeveel mensen zitten zonder stroom?”.",
            "safe": "Crisis Graph kan niet zeggen of een plek veilig is. Alleen de controlekamer van Elia kan dat bevestigen. Wat de berichten zeggen:",
            "all": "**Iedereen heeft opnieuw stroom.** {n} klanten waren getroffen.", "left": "**{n} klanten** zitten nog zonder stroom{up}, van de {m} getroffen klanten.",
            "up": " (hoogstens)", "back": "**{n} klanten** hebben opnieuw stroom. Hoeveel er nog zonder zitten, is nog niet bekend.",
-           "unknown": "Nog niemand heeft gemeld dat de stroom terug is. {m} klanten zijn getroffen.", "out": "**{n} buiten dienst** op dit moment:", "none_out": "Niets is als buiten dienst gemeld."},
+           "unknown": "Nog niemand heeft gemeld dat de stroom terug is. {m} klanten zijn getroffen.", "out": "**{n} buiten dienst** op dit moment:", "none_out": "Niets is als buiten dienst gemeld.", "kmi": "Van het KMI om",
+           "no_weather": "Er is nog geen weerbericht in deze oefening. Open “Energy outlook” bovenaan voor de echte voorspelling.",
+           "energy": "Dat gaat over de echte stroombevoorrading, niet over deze oefening. Open “Energy outlook” bovenaan."},
     "fr": {"hello": "Posez-moi une question sur cette crise, par exemple « Que s'est-il passé ? » ou « Combien de clients sont sans courant ? ».",
            "safe": "Crisis Graph ne peut pas dire si un lieu est sûr. Seule la salle de contrôle d'Elia peut le confirmer. Ce que disent les messages :",
            "all": "**Tout le monde a de nouveau du courant.** {n} clients étaient touchés.", "left": "**{n} clients** sont encore sans courant{up}, sur {m} touchés.",
            "up": " (au plus)", "back": "**{n} clients** ont de nouveau du courant. Le nombre de clients encore sans courant n'est pas connu.",
-           "unknown": "Personne n'a encore signalé de retour du courant. {m} clients sont touchés.", "out": "**{n} hors service** en ce moment :", "none_out": "Rien n'est signalé hors service."},
+           "unknown": "Personne n'a encore signalé de retour du courant. {m} clients sont touchés.", "out": "**{n} hors service** en ce moment :", "none_out": "Rien n'est signalé hors service.", "kmi": "Selon l'IRM à",
+           "no_weather": "Aucun bulletin météo dans cet exercice. Ouvrez « Energy outlook » en haut pour les vraies prévisions.",
+           "energy": "Cela concerne l'approvisionnement réel, pas cet exercice. Ouvrez « Energy outlook » en haut."},
 }
 ROW = {"nl": (("everyone has power again", "iedereen heeft opnieuw stroom"), ("still without power", "nog zonder stroom"), ("affected, no news yet", "getroffen, nog geen nieuws"), (" of ", " van ")),
        "fr": (("everyone has power again", "tout le monde a du courant"), ("still without power", "encore sans courant"), ("affected, no news yet", "touchés, pas encore de nouvelles"), (" of ", " sur "))}
@@ -360,6 +369,20 @@ def ask(svc: Service, grid: Grid, sid: str, asof: int, question: str, lang: str 
                 "caveat": t["caveat"].format(t=local(asof)[11:16])}
     if SMALLTALK_RX.match(q):
         return reply([SAY[lang]["hello"]], [], "none")
+    if WEATHER_RX.search(q):
+        from .exercise_context import exercise_weather
+        wx = exercise_weather(svc.store.messages_upto(sid, asof))
+        if wx:
+            return reply([f"{wx['value']} [1]", f"  - {SAY[lang]['kmi']} {wx['at']}"], [wx["cite"]], translate=True)
+        return reply([SAY[lang]["no_weather"]], [], "none")
+    if ENERGY_RX.search(q):
+        short_f = next((f for f in snap["facts"].values() if f["predicate"] == "shortfall" and f["current"]), None)
+        if short_f:                                   # the exercise itself talks about a shortage: that comes first
+            from .simple import sv
+            c = short_f["current"]
+            return reply([f"{sentence(short_f, sv(snap['claims'][c['claim']]), lang)} {WORDS[lang]['by']} {plain_in(c['party'], lang)} "
+                          f"{WORDS[lang]['at']} {c['since'][11:16]}. [1]"], [c["cite"]])
+        return reply([SAY[lang]["energy"]], [], "none")
     if POWER_RX.search(q) and not re.search(r"\b(when|wanneer|quand)\b", q, re.I):
         got = _power_answer(snap, lang)
         if got:

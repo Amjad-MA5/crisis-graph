@@ -10,6 +10,7 @@ import HeroMap from "./HeroMap";
 import { Icon, Logo } from "./icons";
 import { AnswerCard, ExpertLogin, HelpModal, ReportsModal, SourceModal, WhyPanel, annotate, useExpert } from "./Panels";
 import { ContextCard, ContextPanel } from "./ContextCard";
+import { EnergyModal } from "./EnergyPanel";
 import { STORIES, type Step } from "./stories";
 
 type Tile = { key: string; label: string; value: string; status: string; status_text: string; sub?: string; sub_ok?: boolean; icon: string; changed: boolean; previous: string | null;
@@ -66,6 +67,7 @@ export default function SimpleApp({ onDetails }: { onDetails: (s: string, t: str
   const [asking, setAsking] = useState<string | null>(null);
   const [askFocus, setAskFocus] = useState(false);
   const [help, setHelp] = useState(false);
+  const [energy, setEnergy] = useState(false);
   const [demo, setDemo] = useState<{ idx: number; auto: boolean } | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
   const [fly, setFly] = useState<string | null>(null);
@@ -194,12 +196,12 @@ export default function SimpleApp({ onDetails }: { onDetails: (s: string, t: str
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (source) setSource(null); else if (help) setHelp(false); else if (reports) setReports(null);
+      if (source) setSource(null); else if (help) setHelp(false); else if (energy) setEnergy(false); else if (reports) setReports(null);
       else if (why || ctxOpen) { setWhy(null); setCtxOpen(false); } else if (answer) setAnswer(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [source, help, reports, why, ctxOpen, answer]);
+  }, [source, help, energy, reports, why, ctxOpen, answer]);
   const ai = health.data?.ai;
   // "live" only while messages are really coming in now (a simulation keeps its own clock)
   const liveNow = isLive && !!rp.data && Math.abs(Date.now() - rp.data.end_t) < 15 * 60000;
@@ -233,6 +235,7 @@ export default function SimpleApp({ onDetails }: { onDetails: (s: string, t: str
           {story && !seen && !demo && <span className="hint">New here? Take the 2-minute tour</span>}
         </span>
         <button className="sx-btn" onClick={() => setReports("report")}><span className="ico-only">≡</span><span className="lbl">Reports</span></button>
+        <button className="sx-btn" onClick={() => setEnergy(true)} title="Real weather, the week ahead, and what happens if power runs short"><span className="ico-only">⚡</span><span className="lbl">Energy outlook</span></button>
         <button className="sx-btn hide-s" onClick={() => onDetails(sid, HM.format(new Date(minute)))} title="Every fact, source and team, for specialists">Full analysis</button>
         <button className="sx-btn" onClick={() => setHelp(true)} aria-label="How to read this screen" title="How to read this screen">?</button>
         <div className="sx-clock"><b>{asof ? HM.format(new Date(minute)) : "--:--"}</b>
@@ -370,6 +373,7 @@ export default function SimpleApp({ onDetails }: { onDetails: (s: string, t: str
         </div>
       )}
       {reports && <ReportsModal sid={sid} asof={qMin || minute} initial={reports} onClose={() => setReports(null)} onSource={setSource} />}
+      {energy && <EnergyModal onClose={() => setEnergy(false)} />}
       {help && <HelpModal onClose={() => setHelp(false)} />}
       {source && <SourceModal sid={sid} asof={minute} cite={source} onClose={() => setSource(null)} />}
       <style>{"@keyframes grow { to { width: 100% } }"}</style>

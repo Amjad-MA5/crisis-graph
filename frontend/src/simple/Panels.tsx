@@ -16,7 +16,7 @@ export function Rich({ text, cites, onSource }: { text: string; cites: Cite[]; o
 }
 
 type Why = {
-  key: string; label: string; value: string | null; status: string; status_text?: string; explanation: string; meaning?: string;
+  key: string; label: string; value: string | null; status: string; status_text?: string; explanation: string; meaning?: string; weather?: { value: string; at: string; cite: Cite } | null;
   power?: { text: string; rows: { label: string; text: string; at: string; left: number; cite: Cite }[] } | null;
   confidence?: { score: number; independent_sources: number };
   sources: (Cite & { role: string })[]; history: { at: string; value: string; party: string }[];
@@ -96,6 +96,8 @@ export function WhyPanel({ sid, asof, k, rev, onClose, onSource, onPick, onChang
           {data.status_text && <span className={`chip ${data.status}`}>{data.status_text}</span>}
           <p>{data.explanation}</p>
           {data.meaning && <p className="meaning"><b>Why it matters</b> {data.meaning}</p>}
+          {data.weather && (<><h3>Weather at the time</h3>
+            <div className="quote" onClick={() => onSource(data.weather!.cite)}><div className="who">{data.weather.at} · Weather service</div><div className="txt">{data.weather.value}</div></div></>)}
           {data.power && data.power.rows.length > 0 && (<>
             <h3>Power coming back</h3>
             <p style={{ margin: "0 0 8px" }}><b>{data.power.text}</b>, added up from the grid companies' own reports.</p>

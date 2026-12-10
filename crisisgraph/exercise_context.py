@@ -45,6 +45,31 @@ def _cite(m: dict, a: int, b: int, span: str) -> dict:
             "span": span, "span_start": a, "span_end": b}
 
 
+# the weather as the weather service (KMI/IRM) told Elia in the exercise, quoted word for word
+KMI_RX = re.compile(r"\b(KMI|IRM)\b")
+HAZARD_RX = re.compile(r"\b(gusts?|km/h|windstoten|code (orange|red|yellow|oranje|rood|geel)|freezing rain|ijzel|pluie verglaçante|snow|sneeuw|"
+                       r"neige|icing|refreezing|temperatures?)\b", re.I)
+
+
+def exercise_weather(msgs: list[dict]) -> dict | None:
+    """The latest weather statement from the weather service, or None. A request for an update is not a statement."""
+    last = None
+    for m in msgs:
+        text = m.get("text") or ""
+        own = "KMI" in (m.get("party_label") or "")
+        hit = next((h for h in HAZARD_RX.finditer(text) if own or KMI_RX.search(_sentence(text, h.start())[0])), None)
+        if not hit or re.match(r"\s*(ask|vraag|demander)\b", text, re.I):
+            continue
+        if last and last["own"] and not own:
+            continue                      # what the weather service said itself beats somebody repeating it
+        a = 0 if own else _sentence(text, hit.start())[1]
+        line = text[a:a + 200].split("\n")[0]
+        span = re.sub(r"^KMI( update)?:\s*", "", line).strip()
+        last = {"kind": "weather", "label": "Weather (weather service)", "value": span[:1].upper() + span[1:], "t": m["t"], "at": hm(m["t"]),
+                "party": m.get("party_label"), "cite": _cite(m, a, a + len(line), line), "own": own}
+    return last
+
+
 def exercise_context(svc: Service, sid: str, asof: int) -> dict[str, Any]:
     msgs = svc.store.messages_upto(sid, asof)
     snap = svc.snapshot(sid, asof)
@@ -95,6 +120,10 @@ def exercise_context(svc: Service, sid: str, asof: int) -> dict[str, Any]:
         items.append({"kind": "ems", "label": "EMS / SCADA (exercise source)", "value": ems["text"][:120],
                       "t": ems["t"], "at": ems["at"], "party": ems["party"], "cite": ems["cite"]})
 
+    weather = exercise_weather(msgs)
+    if weather:
+        items.append(weather)
+
     # neighbouring TSOs: only when the roster (category) and a cited exchange identify them
     tso = {r["p"]["key"]: r["p"]["label"] for r in svc.store.run(
         "MATCH (p:Party {scenario:$s}) WHERE p.category = 'Neighbouring TSO' RETURN p {.key, .label} AS p", s=sid)}
@@ -119,14 +148,15 @@ def exercise_context(svc: Service, sid: str, asof: int) -> dict[str, Any]:
     partners = list(latest_by.values())
 
     items.sort(key=lambda x: x["t"])
-    latest = max(items, key=lambda x: x["t"]) if items else None
+    latest = max((i for i in items if i["kind"] != "weather"), key=lambda x: x["t"], default=None)
     summary = None
     if latest:
         change = f" (was {latest['previous']})" if latest.get("previous") else ""
         summary = {"text": f"{latest['label']}: {latest['value']}{change}", "at": latest["at"],
                    "freshness_min": int((asof - latest["t"]) / 60000)}
     clock = bru_local(datetime.fromtimestamp(asof / 1000, tz=timezone.utc))
-    return {"mode": "exercise", "scenario": sid, "clock": clock, "summary": summary, "items": items[::-1],
+    return {"weather": {k: weather[k] for k in ("value", "at", "t", "cite")} if weather else None,
+            "mode": "exercise", "scenario": sid, "clock": clock, "summary": summary, "items": items[::-1],
             "partners": sorted(partners, key=lambda p: -p["t"]),
             "note": "What the exercise sources established by the replay time. Public data is never used here."}
 

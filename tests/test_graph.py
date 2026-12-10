@@ -93,7 +93,7 @@ def test_api_endpoints(client):
                     ("Combien de clients sont touchés ?", "fr"), ("Hoeveel klanten zijn getroffen?", "nl")):
         r = client.post("/api/scenarios/SYN-2027-S2/ask", json={"question": q, "as_of": "2027-02-11T10:31"}).json()
         assert r["lang"] == lang, q
-    none = client.post("/api/scenarios/SYN-2027-S2/ask", json={"question": "What is the weather in Paris?"}).json()
+    none = client.post("/api/scenarios/SYN-2027-S2/ask", json={"question": "What is the price of bread?"}).json()
     assert none["answer"].startswith("Insufficient evidence")
 
 

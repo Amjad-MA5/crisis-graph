@@ -1,0 +1,88 @@
+{
+ "from": "2025-12-10",
+ "to": "2026-12-10",
+ "credit": "Elia Transmission Belgium SA \u2014 Elia Open Data",
+ "licence_url": "https://opendata.elia.be/pages/licence",
+ "datasets": {
+  "generation": "ods201",
+  "flows": "ods026",
+  "demand": "ods001"
+ },
+ "peak_demand": {
+  "mw": 13811,
+  "at": "2026-11-26T10:00:00+00:00"
+ },
+ "sources": {
+  "wind": {
+   "best": 5033,
+   "average": 1625,
+   "lowest": 8
+  },
+  "solar": {
+   "best": 8559,
+   "average": 1222,
+   "lowest": 0
+  },
+  "nuclear": {
+   "best": 2085,
+   "average": 950,
+   "lowest": 0
+  },
+  "gas": {
+   "best": 6611,
+   "average": 2238,
+   "lowest": 344
+  },
+  "storage": {
+   "best": 1593,
+   "average": 220,
+   "lowest": 0
+  },
+  "other": {
+   "best": 1097,
+   "average": 839,
+   "lowest": 416
+  }
+ },
+ "imports": {
+  "record": 7013,
+  "record_at": "2026-08-19T14:00:00+00:00",
+  "usual": 2872,
+  "often": 4864,
+  "at_record": {
+   "LU": 100,
+   "DE": 519,
+   "GB": -226,
+   "FR": 4488,
+   "NL": 2132
+  },
+  "best_by_border": {
+   "FR": 5341,
+   "NL": 4608,
+   "DE": 1003,
+   "LU": 211,
+   "GB": 1021
+  }
+ },
+ "hardest": {
+  "at": "2026-01-26T08:30:00+00:00",
+  "demand": 13098,
+  "wind_sun": 260,
+  "imports": 3148,
+  "nuclear": 2075,
+  "gas": 5943
+ },
+ "calmest": {
+  "at": "2026-09-22T04:00:00+00:00",
+  "wind_sun": 18,
+  "nuclear": 0,
+  "demand": 7708,
+  "imports": 3400
+ },
+ "longest_calm": {
+  "hours": 43.5,
+  "ended": "2026-12-07T09:30:00+00:00",
+  "below_mw": 700
+ },
+ "nuclear_zero_hours": 3976
+}

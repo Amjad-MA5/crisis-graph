@@ -29,12 +29,13 @@ from .service import Service, local
 cfg = settings()
 _live = None
 _public = None
+_energy = None
 
 
 @asynccontextmanager
 async def lifespan(_app):
     """Start the live-incident watcher with the server (it only reads local folders)."""
-    global _live, _public
+    global _live, _public, _energy
     from .live import LiveManager
     from .store import Store
     cfg.live_dir.mkdir(parents=True, exist_ok=True)
@@ -47,7 +48,16 @@ async def lifespan(_app):
     except Exception as exc:                 # the exercise must keep working whatever happens here
         _public = None
         print("public context disabled:", exc)
+    try:                                     # energy outlook: weather, neighbours, "what if" (public data only)
+        from .public.energy import EnergyOutlook
+        _energy = EnergyOutlook(cfg.public_mode, cfg.processed_dir / "energy_cache.json", Store(cfg) if _public else None)
+        _energy.start()
+    except Exception as exc:
+        _energy = None
+        print("energy outlook disabled:", exc)
     yield
+    if _energy:
+        _energy.stop()
     _live.stop()
     if _public:
         _public.stop()
@@ -417,6 +427,22 @@ def public_ctx():
     if _public is None:
         return {"mode": "off", "sources": {}, "error": "public context not running"}
     return _public.read()
+
+
+@app.get("/api/energy")
+def energy():
+    """Weather, the week ahead and help from neighbouring countries. Public data, separate from the exercise."""
+    from .public.energy import EnergyOutlook
+    e = _energy or EnergyOutlook("off", cfg.processed_dir / "energy_cache.json")
+    return e.read()
+
+
+@app.get("/api/energy/stress")
+def energy_stress(off: str = "", without: str = "", need: float | None = Query(None, ge=1000, le=30000)):
+    """What if: which sources are gone (wind,solar,nuclear,gas,storage,other), which neighbours cannot help (FR,NL,DE,GB,LU)."""
+    from .public.energy import reference, stress
+    pick = lambda x: {v.strip() for v in x.split(",") if v.strip()}
+    return stress(_energy.ref if _energy else reference(), pick(off), pick(without), need)
 
 
 @app.get("/api/scenarios/{sid}/quality")

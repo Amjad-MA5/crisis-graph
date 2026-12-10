@@ -24,7 +24,7 @@ from typing import Any
 from .elia import BORDERS, CREDIT, DATASETS, LICENCE_URL
 
 LABELS = ("PubDataset", "PubArea", "PubBorder", "PubObservation", "PubObsRevision", "PubInterval", "PubBidSnapshot",
-          "PubBid", "PubNews")
+          "PubBid", "PubNews", "PubWeather")
 
 
 class PublicStore:

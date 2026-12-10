@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getJSON, q, useApi, type Cite } from "../api";
 
 type ExItem = { kind: string; label: string; value: string; previous?: string | null; at: string; party?: string; cite: Cite; note?: string; status?: string };
-type Ex = { clock: string; summary: { text: string; at: string; freshness_min: number } | null; items: ExItem[];
+type Ex = { weather?: { value: string; at: string } | null; clock: string; summary: { text: string; at: string; freshness_min: number } | null; items: ExItem[];
   partners: { party: string; at: string; direction: string; text: string; cite: Cite }[]; note: string };
 type Src = { id: string; title: string; state: string; retrieved?: string; retrieved_age?: string; detail?: string | null; page_url: string; licence_url: string; credit: string; source_url?: string | null };
 type Flow = { code: string; country: string; publisher_label?: string; value_mw: number | null; direction: string; mw_abs: number | null; change_mw: number | null; status: string; reversed: boolean; last_known?: { value: number; interval_start: string } | null };
@@ -47,6 +47,7 @@ export function ContextCard({ sid, asof, onOpen }: { sid: string; asof: number; 
   const fr = f?.rows.find((r) => r.code === "FR");
   return (
     <button className="ctx-card" onClick={onOpen} aria-label="Open grid and market context">
+      {ex.data?.weather && <div className="ctx-line"><span className="mode pub">Weather</span><span className="txt">{ex.data.weather.value} <span className="dim">· {ex.data.weather.at}</span></span></div>}
       <div className="ctx-line">
         <span className="mode">Grid &amp; market</span>
         {s ? <span className="txt">{s.text.replace(" (stated in exercise messages)", "")} <span className="dim">· {s.at} · {s.freshness_min} min ago</span></span>

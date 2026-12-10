@@ -55,6 +55,11 @@ original messages. **▶ Guided demo** tells the story of the selected scenario 
 (S2 is the flagship: fire, a wrong estimate, a partner with an old figure, the correction, a question, the handover).
 The **bottom line** says the whole situation in one or two sentences. Each warning shows what is wrong, why it matters and a
 suggested check for a person to do (the app never sends anything). Questions are answered in the language they are asked in.
+**Energy outlook** (real public data, never mixed with the exercise) shows the week ahead with the weather, whether the
+neighbouring countries could help, and what happens if wind, sun, nuclear, gas or everything runs out. It uses Elia Open Data
+(demand, wind and sun forecasts, flows by border, plants out) and Open-Meteo weather (CC BY 4.0); without internet the "what if"
+part still works from `data/reference/energy_reference.json` (one year of Elia data; rebuild with
+`python -m crisisgraph.public.energy_reference`). Set `CRISISGRAPH_PUBLIC=elia` for live data.
 **Full analysis** opens the analyst view with every page below; **?** explains the screen and who is who.
 
 Also: a map of the synthetic grid (offline, no tiles) with reported statuses and a clickable asset drawer; cited Q&A
