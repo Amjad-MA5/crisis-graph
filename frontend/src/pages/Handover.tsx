@@ -36,9 +36,14 @@ function download(name: string, text: string, type: string) {
 export default function Handover() {
   const { sid, asof, lang } = useCtx();
   const [since, setSince] = useState(60);
+  // a fresh mount per language and option: the previous version never stays on screen while the new one loads
+  return <HandoverBody key={`${sid}|${lang}|${since}`} {...{ sid, asof, lang, since, setSince }} />;
+}
+
+function HandoverBody({ sid, asof, lang, since, setSince }: { sid: string; asof: number; lang: string; since: number; setSince: (n: number) => void }) {
   const { data, error } = useApi<any>(q(sid, "handover", asof, `&lang=${lang}&since=${asof - since * 60000}`));
   if (error) return <ErrorBox e={error} />;
-  if (!data) return <Loading what="Generating brief" />;
+  if (!data) return <Loading what={`Preparing the brief in ${lang === "nl" ? "Dutch" : lang === "fr" ? "French" : "English"}`} />;
   const stamp = data.as_of.slice(0, 16).replace(/[:T]/g, "");
   return (
     <div>

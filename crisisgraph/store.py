@@ -335,6 +335,13 @@ class Store:
                RETURN p.label AS party, a.kind AS kind, a.t AS t, a.span AS span, a.ack_event AS event,
                       m.id AS refers_to ORDER BY a.t""", s=s, asof=asof)
 
+    def messages_upto(self, s: str, asof: int) -> list[dict]:
+        """Every message of a scenario known by the replay cutoff (used by the exercise context)."""
+        return [r["m"] for r in self.run(
+            """MATCH (m:Message {scenario:$s}) WHERE m.t <= $asof
+               RETURN m {.id, .t, .at, .text, .source, .channel, .party, .party_label, .author_person, .author_role,
+                         .file, .locator} AS m ORDER BY m.t""", s=s, asof=asof)]
+
     def timeline(self, s: str) -> list[dict]:
         return self.run("""MATCH (m:Message {scenario:$s}) RETURN m.t AS t, m.source AS source ORDER BY m.t""", s=s)
 

@@ -28,19 +28,29 @@ from .service import Service, local
 
 cfg = settings()
 _live = None
+_public = None
 
 
 @asynccontextmanager
 async def lifespan(_app):
     """Start the live-incident watcher with the server (it only reads local folders)."""
-    global _live
+    global _live, _public
     from .live import LiveManager
     from .store import Store
     cfg.live_dir.mkdir(parents=True, exist_ok=True)
     _live = LiveManager(cfg, Store(cfg), grid(), llm())
     _live.start()
+    try:                                     # public grid & market context (opt-in, separate clock)
+        from .public.context import PublicContext
+        _public = PublicContext(cfg, Store(cfg))
+        _public.start()
+    except Exception as exc:                 # the exercise must keep working whatever happens here
+        _public = None
+        print("public context disabled:", exc)
     yield
     _live.stop()
+    if _public:
+        _public.stop()
 
 
 app = FastAPI(title="Crisis Graph (EXERCISE)", version="0.3", lifespan=lifespan,
@@ -208,9 +218,10 @@ def reporting(sid: str, as_of: str | None = None):
 
 @app.get("/api/scenarios/{sid}/handover")
 def handover(sid: str, as_of: str | None = None, since: str | None = None, lang: str = "en",
-             fmt: str = Query("json", pattern="^(json|md)$")):
+             fmt: str = Query("json", pattern="^(json|md)$"), public: bool = False):
     a = asof_ms(scen(sid), as_of)
-    r = handover_md(svc(), sid, a, asof_ms(sid, since) if since else None, lang)
+    r = handover_md(svc(), sid, a, asof_ms(sid, since) if since else None, lang,
+                    public=(_public.read() if public and _public else None), ai=llm())
     if fmt == "md":
         return PlainTextResponse(r["markdown"], media_type="text/markdown; charset=utf-8")
     return r
@@ -270,11 +281,12 @@ def why(sid: str, key: str, as_of: str | None = None):
 
 @app.get("/api/scenarios/{sid}/report")
 def report(sid: str, as_of: str | None = None, since: str | None = None, lang: str = "en",
-           fmt: str = Query("json", pattern="^(json|md)$")):
+           fmt: str = Query("json", pattern="^(json|md)$"), public: bool = False):
     """One-page management report (AI-drafted summary when an AI provider is configured)."""
     from .report import management_report
     a = asof_ms(scen(sid), as_of)
-    r = management_report(svc(), sid, a, lang, asof_ms(sid, since) if since else None, llm())
+    r = management_report(svc(), sid, a, lang, asof_ms(sid, since) if since else None, llm(),
+                          public=(_public.read() if public and _public else None))
     if fmt == "md":
         return PlainTextResponse(r["markdown"], media_type="text/markdown; charset=utf-8")
     return r
@@ -389,6 +401,22 @@ def live_messages(iid: str, body: list[LiveMsg] | LiveMsg, x_ingest_token: str |
     n = append_messages(folder, [m.model_dump(exclude_none=True) for m in msgs])
     _live and _live.poke()
     return {"accepted": n}
+
+
+@app.get("/api/scenarios/{sid}/context")
+def exercise_ctx(sid: str, as_of: str | None = None):
+    """Grid & market context as the exercise sources established it by the replay cutoff."""
+    from .exercise_context import exercise_context
+    return exercise_context(svc(), scen(sid), asof_ms(sid, as_of))
+
+
+@app.get("/api/public/context")
+def public_ctx():
+    """Public grid & market context (Elia Open Data or synthetic fixtures), on the real wall clock.
+    Read-only: served from the :CGPublic cache; the browser never calls Elia directly."""
+    if _public is None:
+        return {"mode": "off", "sources": {}, "error": "public context not running"}
+    return _public.read()
 
 
 @app.get("/api/scenarios/{sid}/quality")

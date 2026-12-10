@@ -53,7 +53,9 @@ is computed **as of** the replay clock.
 "needs attention" items, a timeline and a question box. Click anything to see why it is believed, who has it and the
 original messages. **▶ Guided demo** tells the story of the selected scenario in 6–10 steps on the real data
 (S2 is the flagship: fire, a wrong estimate, a partner with an old figure, the correction, a question, the handover).
-**Details** opens the analyst view with every page below.
+The **bottom line** says the whole situation in one or two sentences. Each warning shows what is wrong, why it matters and a
+suggested check for a person to do (the app never sends anything). Questions are answered in the language they are asked in.
+**Full analysis** opens the analyst view with every page below; **?** explains the screen and who is who.
 
 Also: a map of the synthetic grid (offline, no tiles) with reported statuses and a clickable asset drawer; cited Q&A
 in EN/NL/FR that answers "Insufficient evidence in the exercise data." when it cannot; a data-quality page with import
@@ -105,6 +107,64 @@ question box; panels open full-screen). Tested at 1600×950, 820×1180 and 390×
 `docker compose run --rm app python -m crisisgraph.build`. Mount `data/` and `live/`; keep `.env` (secrets) out of git.
 For a shared deployment put a reverse proxy with single sign-on in front of port 8000 and use the local AI provider.
 (The Dockerfile and compose file were written but not run on the development laptop, where Docker was not started.)
+
+## Grid & market context (add-on)
+
+One expandable card on the main screen (Situation), between the key facts and "Needs attention". It answers two
+questions side by side, each with its own clock:
+
+* **Exercise replay** (default, offline): what the exercise sources established by the replay time — imports (claim
+  history), FCR/aFRR/mFRR activations or requests, frequency readings stated in messages, EMS/SCADA status (as an
+  exercise source label), and neighbouring TSOs *only* when the roster and a cited exchange name them. Rewinding the
+  clock restores the earlier state.
+* **Public market context** (opt-in in the card): Elia Open Data on the real wall clock, read by a backend worker and
+  cached in Neo4j under its own label (`:CGPublic`) — never mixed into exercise facts, statuses, priorities, conflicts,
+  team records or published statements.
+
+| Dataset | What is shown | Notes |
+| --- | --- | --- |
+| ODS164 | Downward balancing bids (aFRR, mFRR) for the quarter-hour containing *now* (inclusive start, exclusive end): bids, offered MW, bid-price range €/MWh, change vs previous ¼h | Whole interval paged before any total; "Partial coverage" withholds totals; day-ahead rows never selected; cumulative volumes never summed; distinct bids kept |
+| ODS160 | Physical flow on the 5 borders (FR, NL, DE, LU, GB via Nemo Link), one common ¼h, change vs previous ¼h | Positive = Belgium exports (Elia's convention); zero ≠ missing; missing row = "No observation for this interval" (+ last known, separately dated); no total without full aligned coverage |
+| ODS161 | Indicative minute imbalance price | Non-validated; not the settlement price |
+| ODS169 | System imbalance and ACE | Non-validated minute values |
+| ODS057 | Measured frequency with its age | Published daily; 50 Hz shown as nominal |
+
+Each source shows **Fresh / Cached / Stale / Unavailable / Not configured**, retrieval time, the dataset page, the
+Elia Open Data Licence and the credit "Elia Transmission Belgium SA". A failed refresh never shows as zero. Requests
+carry only dataset ids and time filters. Flow-direction reversals become informational watch items (no invented
+thresholds). News fact-checking compares headline claims with ODS160 (Reported / Corroborated / Conflicting /
+Insufficient evidence; republished copies count once) — only for configured feeds (`CRISISGRAPH_NEWS_FEEDS`).
+The handover and management report get a short **Context at handover** (exercise only); public figures appear only
+in an explicitly selected, separately dated appendix (checkbox in *Reports*).
+
+`CRISISGRAPH_PUBLIC=fixture` (default) uses a synthetic, offline stand-in labelled "Synthetic example";
+`elia` uses the live API; `off` shows "Not configured".
+
+**Feed status on the development laptop (10 Dec 2026):** ODS164, ODS160, ODS161, ODS169 and ODS057 returned real
+records (`CRISISGRAPH_PUBLIC=elia`); the GB row of ODS160 was typically one ¼h behind the others; ODS057 was ~1.5 days
+old (daily publication). Synthetic fixtures: all five datasets in tests and offline mode, plus news. Not configured:
+news feeds, neighbouring-country prices, congestion notices, weather, solar/wind/nuclear and geopolitical sources.
+
+**Mac launch** (Python 3.11+, Neo4j running locally):
+```bash
+python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+cp .env.example .env            # set NEO4J_PASSWORD; CRISISGRAPH_PUBLIC=fixture (offline) or elia
+python3 -m crisisgraph.build --no-ai && python3 -m crisisgraph.api     # then open http://127.0.0.1:8000
+```
+
+**Two-minute jury walkthrough**
+0. *(Innovation, actionability)* Substation fire, drag to **10:20**: "National Crisis Centre may have missed an update".
+   At **10:30** it publishes the old number: the warning came ten minutes before the mistake.
+1. *(Relevance, reliability)* Winter storm, drag to **18:31**: "National Crisis Centre says planned power cuts have started"
+   (the Elia control room says prepared, not started). Step to **18:33**: it clears after NCCN's 18:32 correction; the history keeps both.
+2. *(Actionability, usability)* Open **Grid & market context → Exercise replay**: imports 3.1 GW (was 900 MW),
+   reserves, EMS back-up, and RTE/TenneT/Creos only because cited messages name them. Each row opens its source.
+3. *(Innovation, reliability)* Switch to **Public market context** → *Show*: both clocks are visible. Read one bid
+   interval (e.g. 13:00–13:15, "Complete", aFRR/mFRR offered MW and price range; "offered ≠ activated").
+4. *(Reliability, security/privacy)* Open the ODS160 source line: dataset page, licence, query, retrieval time.
+   Explain direction: "France −1,280 MW → Belgium imports 1,280 MW"; GB "No observation for this interval".
+5. *(Scalability/maintainability)* Drag the replay back to 15:00: the exercise tab changes, the public clock does not —
+   rewinding affects only the exercise. Reports → tick the public appendix: it is added separately dated.
 
 ## How it works
 
@@ -169,9 +229,9 @@ relationships each).
 ## Demo script (≈ 8 minutes)
 
 Fastest: open http://127.0.0.1:8000 and press **▶ Guided demo** (Substation fire, about 2 minutes, auto-advances;
-pause, back and next at any time). The manual script below uses **Details** (analyst view) for depth.
+pause, back and next at any time). The manual script below uses **Full analysis** (analyst view) for depth.
 
-1. In Details, S1 at 13:45. Press ▶ at 10 min/s; watch the attention feed fill.
+1. In Full analysis, S1 at 13:45. Press ▶ at 10 min/s; watch the attention feed fill.
 2. Stop at 15:10 (S1). Conflicts: offshore loss 2.8 GW was corrected to 1.9 GW at 15:05 ("2.8 GW is installed").
    Move to 18:20: FOD Economie still says 2.8 GW → open conflict "repeats a figure corrected at 15:05"; CCC's 17:00
    e-mail with 2.8 GW shows as resolved at 17:25, when CCC itself switched to 1.9 GW. The 83,000 newspaper figure vs

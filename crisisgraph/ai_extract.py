@@ -17,7 +17,7 @@ from typing import Any
 
 from .claims import (CYBER_NOT_RX, CYBER_RX, CYBER_YES_RX, DSOS, FIRE_RX, LS_NOT_RX, LS_RX, LS_YES_RX,
                      PREDICATES, REGION_DSO, REGIONS, SEC_CONF_RX, SEC_FALSE_RX, SEC_RX, TOPIC_RX, Claim,
-                     Extractor, _Clause, parse_number, to_mw)
+                     NOT_IMPORT_RX, Extractor, _Clause, is_eta, parse_number, to_mw)
 
 # Things a statement of fact is not: requests, instructions, permissions, conditions, plans, thresholds.
 NOT_FACT_RX = re.compile(r"\b(ok to|okay to|to be|please|gelieve|veuillez|request\w*|vraag\w*|vragen|demande\w*|wants?|"
@@ -132,11 +132,21 @@ def validate(raw: dict, ev: dict, ex: Extractor, tag: str, stats: Counter) -> li
         if not m or m.group(1) not in span:
             stats["time not in span"] += 1
             return []
+        at = re.search(rf"(?<!\d)0?{int(m.group(1))}(?!\d)[:hu.]?(\d{{2}})?", span)
+        if not at or not is_eta(span, at.start(), at.end()):
+            stats["not an expected end time"] += 1
+            return []
         value = f"{int(m.group(1)):02d}:{int(m.group(2) or 0):02d}"
         out_unit = None
     else:
         if THRESHOLD_RX.search(span):
             stats["threshold, not a figure"] += 1
+            return []
+        if pred.startswith("customers") and re.search(r"\d\s*%", span):
+            stats["percentage, not a count"] += 1
+            return []
+        if pred == "imports" and NOT_IMPORT_RX.search(span):
+            stats["limit, not an import"] += 1
             return []
         if pred in ("offshore_loss", "pv_loss", "load_loss") and (not LOSS_RX.search(span) or
                                                                  re.search(r"reconnect|herinschakel|reconnex", span, re.I)):

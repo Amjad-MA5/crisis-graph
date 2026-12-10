@@ -11,7 +11,7 @@ const EXAMPLES: Record<string, string[]> = {
 };
 
 export default function Ask() {
-  const { sid, asof, lang } = useCtx();
+  const { sid, asof } = useCtx();
   const [question, setQuestion] = useState("");
   const [history, setHistory] = useState<{ q: string; a: Answer }[]>([]);
   const [err, setErr] = useState<string | null>(null);
@@ -20,7 +20,7 @@ export default function Ask() {
     if (!text.trim()) return;
     setBusy(true); setErr(null);
     try {
-      const a = await postJSON<Answer>(`/api/scenarios/${sid}/ask`, { question: text, as_of: String(asof), lang });
+      const a = await postJSON<Answer>(`/api/scenarios/${sid}/ask`, { question: text, as_of: String(asof) });
       setHistory((h) => [{ q: text, a }, ...h]);
       setQuestion("");
     } catch (e: any) { setErr(String(e.message || e)); } finally { setBusy(false); }
@@ -28,7 +28,7 @@ export default function Ask() {
   return (
     <div>
       <h1>Ask Crisis Graph</h1>
-      <div className="small muted">Answers come only from the evidence graph up to the replay time, with sources. If the data does not support an answer, it says so. EN / NL / FR.</div>
+      <div className="small muted">Answers come only from the evidence graph up to the replay time, with sources. If the data does not support an answer, it says so. The answer comes in the language of the question (English, Dutch or French).</div>
       <form className="row" style={{ margin: "10px 0" }} onSubmit={(e) => { e.preventDefault(); send(question); }}>
         <input type="text" style={{ flex: 1, minWidth: 260 }} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. How many customers are affected?" aria-label="Question" maxLength={500} />
         <button className="btn primary" disabled={busy}>{busy ? "…" : "Ask"}</button>

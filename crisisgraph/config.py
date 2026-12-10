@@ -36,6 +36,8 @@ class Settings:
     live_dir: Path             # live incidents: one folder per incident (see crisisgraph/live.py)
     ingest_token: str          # required header for POST /api/live/... (empty = ingest API disabled)
     live_poll_s: float
+    public_mode: str           # off | fixture (synthetic, offline) | elia (Elia Open Data) — grid & market context
+    news_feeds: list[str]      # configured https RSS/Atom feeds for news fact-checking (empty = not configured)
 
 
 def settings() -> Settings:
@@ -55,7 +57,11 @@ def settings() -> Settings:
         live_dir=Path(os.environ.get("CRISISGRAPH_LIVE", ROOT / "live")),
         ingest_token=os.environ.get("CRISISGRAPH_INGEST_TOKEN", "").strip(),
         live_poll_s=float(os.environ.get("CRISISGRAPH_LIVE_POLL", "5")),
+        public_mode=os.environ.get("CRISISGRAPH_PUBLIC", "fixture").strip().lower(),
+        news_feeds=[u.strip() for u in os.environ.get("CRISISGRAPH_NEWS_FEEDS", "").split(",") if u.strip()],
     )
+    if s.public_mode not in ("off", "fixture", "elia"):
+        raise SystemExit("CRISISGRAPH_PUBLIC must be off, fixture or elia")
     # Internal services must be on this machine or an explicitly allowed private host (e.g. the
     # 'neo4j' container in docker-compose). Gemini is the only external service, and only when chosen.
     allowed = {"127.0.0.1", "localhost", "::1"} | {h.strip() for h in os.environ.get(

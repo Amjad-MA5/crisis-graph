@@ -8,19 +8,26 @@ import "./simple.css";
 import { postJSON, q, useApi, type Cite, type Scenario } from "../api";
 import HeroMap from "./HeroMap";
 import { Icon, Logo } from "./icons";
-import { AnswerCard, ReportsModal, SourceModal, WhyPanel, annotate, useExpert } from "./Panels";
+import { AnswerCard, HelpModal, ReportsModal, SourceModal, WhyPanel, annotate, useExpert } from "./Panels";
+import { ContextCard, ContextPanel } from "./ContextCard";
 import { STORIES, type Step } from "./stories";
 
 type Tile = { key: string; label: string; value: string; status: string; status_text: string; icon: string; changed: boolean; previous: string | null;
   system_value?: string; expert?: { kind: string; label: string; note?: string } | null };
-type Att = { kind: string; key: string; title: string; text: string; at: string; party: string };
+type Att = { kind: string; key: string; title: string; text: string; at: string; party: string; meaning?: string; next?: string; urgency?: string };
 type Health = { ai?: { provider: string; model: string | null; cloud: boolean; ai: boolean } };
 type Feed = { t: number; at: string; kind: string; key: string; text: string; cite: Cite };
-type Sit = { name: string; clock: string; tiles: Tile[]; attention: Att[]; n_attention: number; n_handled?: number; feed: Feed[]; messages: number; sources: number; statements: number };
+type Sit = { bottom_line?: { level: string; text: string }; name: string; clock: string; tiles: Tile[]; attention: Att[]; n_attention: number; n_handled?: number; feed: Feed[]; messages: number; sources: number; statements: number };
 type Replay = { start_t: number; end_t: number; marks: { t: number; type: string }[] };
 type Answer = { q: string; answer: string; citations: Cite[]; mode: string };
 
-const SHORT: Record<string, string> = { "SYN-2027-S1": "Winter storm", "SYN-2027-S2": "Substation fire", "SYN-2027-S3": "Cyber & sabotage" };
+const SHORT: Record<string, string> = { "SYN-2027-S1": "Winter storm", "SYN-2027-S2": "Substation fire", "SYN-2027-S3": "Cyber & sabotage", "LIVE-DEMO": "Live feed" };
+const QUICK_ANY = ["What's going on?", "What needs attention?", "What changed?"];
+const QUICK: Record<string, string[]> = {
+  "SYN-2027-S1": ["What's going on?", "Is load shedding activated?", "How much offshore wind was lost?", "Who has old information?"],
+  "SYN-2027-S2": ["What's going on?", "How many customers are affected?", "Who has old information?", "Hoeveel branden zijn er?"],
+  "SYN-2027-S3": ["What's going on?", "Is the cyberattack confirmed?", "How much solar power was lost?", "Who has old information?"],
+};
 const DAY = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Brussels", weekday: "short", day: "2-digit", month: "short", year: "numeric" });
 const HM = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Brussels", hour: "2-digit", minute: "2-digit", hour12: false });
 
@@ -36,6 +43,7 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
   const health = useApi<Health>("/api/health");
   const params = useMemo(() => new URLSearchParams(location.search), []);
   const [sid, setSid] = useState(params.get("s") || "SYN-2027-S2");
+  const list = useMemo(() => [...(scen.data ?? [])].sort((x, y) => Number(x.mode === "live") - Number(y.mode === "live")), [scen.data]);
   const isLive = scen.data?.find((x) => x.id === sid)?.mode === "live";
   const [follow, setFollow] = useState(true);
   useEffect(() => { if (!isLive) return; const id = setInterval(() => setTick((x) => x + 1), 5000); return () => clearInterval(id); }, [isLive]);
@@ -47,9 +55,15 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(5);
   const [why, setWhy] = useState<string | null>(null);
+  const [ctxOpen, setCtxOpen] = useState(false);
   const [source, setSource] = useState<Cite | null>(null);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [askFocus, setAskFocus] = useState(false);
+  const [help, setHelp] = useState(false);
+  const side = useRef<HTMLElement | null>(null);
+  useEffect(() => { if ((why || ctxOpen) && side.current) side.current.scrollTop = 0; }, [why, ctxOpen]);
   const [demo, setDemo] = useState<{ idx: number; auto: boolean } | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
   const [fly, setFly] = useState<string | null>(null);
@@ -101,9 +115,13 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
 
   const ask = useCallback(async (text: string, at?: number) => {
     if (!text.trim()) return;
-    setQuestion(text);
-    const a = await postJSON<Answer>(`/api/scenarios/${sid}/ask`, { question: text, as_of: String(at ?? minute) });
-    setAnswer({ ...a, q: text });
+    setQuestion(text); setAnswer(null); setAsking(text); setAskFocus(false);
+    try {
+      const a = await postJSON<Answer>(`/api/scenarios/${sid}/ask`, { question: text, as_of: String(at ?? minute) });
+      setAnswer({ ...a, q: text });
+    } catch {
+      setAnswer({ q: text, answer: "The question could not be answered right now. Please try again.", citations: [], mode: "none" });
+    } finally { setAsking(null); }
   }, [sid, minute]);
 
   // ------------------------------------------------------------------ guided demo
@@ -163,6 +181,16 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
     await annotate(sid, qMin || minute, { key: a.key, kind: "handled", item: a.title, author: expert.author, role: expert.role });
     setRev((r) => r + 1);
   };
+  // Escape closes whatever is on top
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (source) setSource(null); else if (help) setHelp(false); else if (reports) setReports(null);
+      else if (why || ctxOpen) { setWhy(null); setCtxOpen(false); } else if (answer) setAnswer(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [source, help, reports, why, ctxOpen, answer]);
   const ai = health.data?.ai;
 
   const d = sit.data;
@@ -178,23 +206,24 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
         <div className="sx-logo"><Logo />CRISIS GRAPH</div>
         <span className="sx-ex" title="All data is synthetic exercise data">EXERCISE</span>
         <nav className="sx-scen sx-scen-pills" aria-label="Scenario">
-          {(scen.data ?? []).map((s) => (
+          {list.map((s) => (
             <button key={s.id} className={s.id === sid ? "on" : ""} onClick={() => { endDemo(); setSid(s.id); }}>
               {s.mode === "live" && <span className="livedot" />}{SHORT[s.id] ?? s.id}</button>
           ))}
         </nav>
         <select className="sx-scen-select" value={sid} onChange={(e) => { endDemo(); setSid(e.target.value); }} aria-label="Scenario">
-          {(scen.data ?? []).map((s) => <option key={s.id} value={s.id}>{s.mode === "live" ? `● LIVE · ${s.id}` : (SHORT[s.id] ?? s.id)}</option>)}
+          {list.map((s) => <option key={s.id} value={s.id}>{s.mode === "live" ? `● ${SHORT[s.id] ?? `LIVE · ${s.id}`}` : (SHORT[s.id] ?? s.id)}</option>)}
         </select>
         {ai && <span className={`aichip ${ai.ai ? "on" : ""}`} title={ai.ai ? `${ai.provider} ${ai.model}${ai.cloud ? " (cloud: exercise text is sent to the provider)" : " (on this machine)"}` : "AI off: rules only"}>
-          {ai.ai ? `✦ AI · ${ai.model}${ai.cloud ? " · cloud" : ""}` : "AI off"}</span>}
+          {ai.ai ? "AI on" : "AI off"}</span>}
         <div className="sx-spacer" />
         <span style={{ position: "relative" }}>
           <button className="sx-cta" onClick={startDemo} disabled={!story}>▶ <span className="lbl">Guided demo</span></button>
           {!seen && !demo && <span className="hint">New here? A 2-minute tour starts here</span>}
         </span>
         <button className="sx-btn" onClick={() => setReports("report")}><span className="ico-only">≡</span><span className="lbl">Reports</span></button>
-        <button className="sx-btn hide-s" onClick={onDetails} title="Full analyst view">Details</button>
+        <button className="sx-btn hide-s" onClick={onDetails} title="Every fact, source and team, for specialists">Full analysis</button>
+        <button className="sx-btn" onClick={() => setHelp(true)} aria-label="How to read this screen" title="How to read this screen">?</button>
         <div className="sx-clock"><b>{asof ? HM.format(new Date(minute)) : "--:--"}</b>
           <small>{(playing || (isLive && follow)) && <span className="sx-live" />}{isLive && follow ? "LIVE · " : ""}{asof ? DAY.format(new Date(minute)) : ""}</small></div>
       </header>
@@ -217,46 +246,55 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
           </div>
         </section>
 
-        <aside className="sx-side" style={{ position: "relative" }}>
+        <aside className="sx-side" ref={side} style={{ position: "relative" }}>
           <div>
-            <div className="sx-sec"><span>The situation</span><span>{d ? `as of ${d.clock}` : ""}</span></div>
+            {d?.bottom_line && <div className={`bline ${d.bottom_line.level}`} role="status">
+              <div className="bl-h">Bottom line<span>{d.clock}</span></div>{d.bottom_line.text}</div>}
             <div className="sx-tiles">
               {(d?.tiles ?? []).map((t) => (
                 <button key={t.key} className={`tile${flash.has(t.key) ? " flash" : ""}${fx(t.key)}`} onClick={() => { setWhy(t.key); setAnswer(null); }}>
                   <div className="lab"><Icon name={t.icon} size={16} />{t.label}</div>
-                  <div className="val">{t.value}{t.previous && t.previous !== t.value && t.changed && !t.system_value && <span className="was">{t.previous}</span>}</div>
+                  <div className="val">{t.value}</div>
                   {t.system_value && <div className="sysval">sources say: {t.system_value}</div>}
-                  <span className={`chip ${t.status}`}>{["verified", "doubted", "expert", "review"].includes(t.status) ? "👤 " : ""}{t.status_text}</span>
+                  <div className="tile-foot"><span className={`chip ${t.status}`}>{t.status_text}</span>
+                    {t.previous && t.previous !== t.value && t.changed && !t.system_value && <span className="was">was {t.previous.replace(" customers", "").replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}</span>}</div>
                 </button>
               ))}
               {d && d.tiles.length === 0 && <div className="allgood" style={{ gridColumn: "1 / 3", background: "rgba(255,255,255,.03)", color: "var(--dim)" }}>Waiting for the first reports…</div>}
             </div>
           </div>
-          <div className="sx-sec" style={{ marginBottom: -4 }}><span>Needs attention</span><span>{d?.n_attention ? `${d.n_attention}` : ""}{d?.n_handled ? ` · ${d.n_handled} handled` : ""}</span></div>
+          <ContextCard sid={sid} asof={qMin || minute} onOpen={() => { setWhy(null); setCtxOpen(true); }} />
+          <div className="sx-sec" style={{ marginBottom: -4 }}><span>Needs attention</span><span>{d?.n_attention ? (d.n_attention > d.attention.length ? `top ${d.attention.length} of ${d.n_attention}` : `${d.n_attention}`) : ""}{d?.n_handled ? `, ${d.n_handled} handled` : ""}</span></div>
           <div className="sx-att glass">
             {d && d.statements === 0 && <div className="allgood" style={{ background: "rgba(255,255,255,.03)", color: "var(--dim)" }}>Nothing reported yet. Press ▶ to start the clock.</div>}
             {d && d.statements > 0 && d.attention.length === 0 && (
               <div className="allgood"><span className="ic"><Icon name="check" size={26} /></span>
-                <div><b>Everyone has the same picture.</b><br /><span style={{ color: "#9fdcbf", fontSize: 13 }}>No conflicting or outdated information right now.</span></div></div>
+                <div><b>Nothing to do.</b><br /><span style={{ color: "#9fdcbf", fontSize: 13 }}>Everyone has the same information right now.</span></div></div>
             )}
             {d?.attention.map((a, i) => (
               <div key={i} className={`att ${a.kind}${fx(a.key)}`} role="button" tabIndex={0}
                    onClick={() => { setWhy(a.key); setAnswer(null); }} onKeyDown={(e) => e.key === "Enter" && setWhy(a.key)}>
                 <span className="ic"><Icon name={a.kind === "conflict" ? "warn" : a.kind === "review" ? "people" : "hourglass"} /></span>
-                <span><b>{a.title}</b><span>{a.text}</span><br />
-                  <small>since {a.at} · tap for sources</small>
+                <span className="att-b"><b>{a.title}{a.urgency === "high" && <i className="urgent">Urgent</i>}</b><span>{a.text}</span>
+                  {a.meaning && <span className="att-why">{a.meaning}</span>}
+                  {a.next && <span className="att-next"><em>Suggested check</em>{a.next}</span>}
+                  <small>Since {a.at}. Tap to see the messages.</small>
                   <button className="handled" onClick={(e) => { e.stopPropagation(); markHandled(a); }} title={expert ? `Mark as handled by ${expert.author}` : "Sign in to mark as handled"}>✓ Handled</button></span>
               </div>
             ))}
           </div>
-          <div style={{ position: "relative" }}>
-            <AnswerCard a={answer} onClose={() => setAnswer(null)} onSource={setSource} />
+          <div className="sx-askwrap">
+            {askFocus && !question && !answer && !asking && <div className="sx-sugg glass">{(QUICK[sid] ?? QUICK_ANY).map((x) =>
+              <button key={x} type="button" onMouseDown={(e) => { e.preventDefault(); ask(x); }}>{x}</button>)}</div>}
+            <AnswerCard a={answer} busy={asking} onClose={() => setAnswer(null)} onSource={setSource} />
             <form className="sx-ask glass" onSubmit={(e) => { e.preventDefault(); ask(question); }}>
-              <input value={question} onChange={(e) => setQuestion(e.target.value)} aria-label="Ask a question"
-                     placeholder="Ask anything — e.g. How many customers are affected?" maxLength={300} />
-              <button className="sx-cta" type="submit">Ask</button>
+              <input value={question} onChange={(e) => { setQuestion(e.target.value); setAnswer(null); }} aria-label="Ask a question"
+                     onFocus={() => setAskFocus(true)} onBlur={() => setAskFocus(false)}
+                     placeholder="Ask a question in English, Dutch or French" maxLength={300} spellCheck={false} autoComplete="off" />
+              <button className="sx-cta" type="submit" disabled={!!asking}>Ask</button>
             </form>
           </div>
+          {ctxOpen && !why && <ContextPanel sid={sid} asof={qMin || minute} onClose={() => setCtxOpen(false)} onSource={setSource} />}
           {why && <WhyPanel sid={sid} asof={qMin || minute} k={why} rev={rev} onClose={() => setWhy(null)} onSource={setSource} onPick={setWhy} onChanged={() => setRev((r) => r + 1)} />}
         </aside>
       </div>
@@ -270,7 +308,7 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
           <div className="sx-track">
             <div className="rail" />
             <div className="prog" style={{ width: `${pct}%` }} />
-            {r?.marks.map((m, i) => <div key={i} className={`mark ${m.type === "CONFLICTS_WITH" ? "c" : "k"}`}
+            {r?.marks.filter((m) => m.t <= asof).map((m, i) => <div key={i} className={`mark ${m.type === "CONFLICTS_WITH" ? "c" : "k"}`}
               style={{ left: `${((m.t - r.start_t) / (r.end_t - r.start_t)) * 100}%` }} title={m.type === "CONFLICTS_WITH" ? "conflict" : "correction"} />)}
             <div className="knob" style={{ left: `${pct}%` }} />
             <input type="range" min={r?.start_t ?? 0} max={r?.end_t ?? 1} step={60000} value={asof}
@@ -313,6 +351,7 @@ export default function SimpleApp({ onDetails }: { onDetails: () => void }) {
         </div>
       )}
       {reports && <ReportsModal sid={sid} asof={qMin || minute} initial={reports} onClose={() => setReports(null)} onSource={setSource} />}
+      {help && <HelpModal onClose={() => setHelp(false)} />}
       {source && <SourceModal sid={sid} asof={minute} cite={source} onClose={() => setSource(null)} />}
       <style>{"@keyframes grow { to { width: 100% } }"}</style>
     </div>

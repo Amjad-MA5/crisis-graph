@@ -233,8 +233,20 @@ GRID_WORDS_RX = re.compile(r"\b(kV|post|substation|poste|station|circuit|line|li
                            r"rail|TR\d|transfo\w*|cable|kabel|câble)\b", _I)
 CLOCK_RX = re.compile(r"(?<![\d.,])(?P<h>[01]?\d|2[0-3])\s?(?:[:hu]|\.(?=\d{2}\b))\s?(?P<m>[0-5]\d)(?!\d)")
 ETA_RX = re.compile(r"\b(expected|verwacht|prévu\w*|attendu\w*|ETA|ready|klaar|einde|end|fin|around|rond|vers|"
-                    r"completion|terminé|voltooid)\b[^.;/|]{0,30}?(?P<h>[01]?\d|2[0-3])\s?(?:[:hu]|h\b)\s?(?P<m>[0-5]\d)?",
+                    r"completion|terminé|voltooid)\b[^.;/|]{0,30}?(?<!\d)(?P<h>[01]?\d|2[0-3])\s?[:hu](?![a-z])\s?(?P<m>[0-5]\d)?",
                     _I)
+# a time that is not an expected end time: a duration ("at least 4 hours", "min 24h"), something that already
+# happened ("in service 18:52", "thawed 18:20"), or two times compared in a post-mortem ("11:00 vs 13:00")
+NOT_ETA_BEFORE_RX = re.compile(r"\b(at least|min|minimum|minstens|au moins|binnen|within|dans les|gedurende|pendant|take|duurt|"
+                               r"in service|in dienst|en service|thawed|since|sinds|depuis|restored|hersteld)\s*(at|om|à|:)?\s*$", _I)
+NOT_ETA_AFTER_RX = re.compile(r"^\s*(hours?|uur|heures?|vs\b)", _I)
+# a limit or an extra amount is not how much is being imported
+NOT_IMPORT_RX = re.compile(r"\b(limit\w*|max\w*|additional|extra|bijkomend\w*|supplémentaire\w*|plafond|capacity|capaciteit)\b", _I)
+
+
+def is_eta(text: str, start: int, end: int) -> bool:
+    """Is the time at text[start:end] an expected end time (and not a duration or a past event)?"""
+    return not (NOT_ETA_BEFORE_RX.search(text[max(0, start - 24):start]) or NOT_ETA_AFTER_RX.search(text[end:end + 8]))
 
 ACK_RX = re.compile(r"(acknowledg\w*|\back(ed)?\b|bien reçu|goed ontvangen|\bontvangen\b|\breceived\b|\bnoted\b|"
                     r"genoteerd|\bnoté\b|copy that|\broger\b|understood|begrepen|\bcompris\b|accusé de réception|"
@@ -749,7 +761,9 @@ class Extractor:
                     break
             if re.search(r"\b(installed|geïnstalleerd|installée?s?)\b", after + " " + near_before[-20:], _I):
                 predicate = "installed_capacity"
-            elif TOPIC_RX["imports"].search(near_before[-30:]) or TOPIC_RX["imports"].search(after[:12]):
+            elif TOPIC_RX["imports"].search(near_before[-30:]) or re.match(r"\s*(of )?(imports?|invoer|importations?)\b", after, _I):
+                if NOT_IMPORT_RX.search(near_before[-40:]) or NOT_IMPORT_RX.search(after):
+                    continue
                 predicate = "imports"
             elif TOPIC_RX["shortfall"].search(window):
                 predicate = "shortfall"
@@ -837,6 +851,8 @@ class Extractor:
     def _eta(self, ev, cl, out):
         t = cl.norm
         m = ETA_RX.search(t)
+        if m and not is_eta(t, m.start("h"), m.end()):
+            return
         if not m or not re.search(r"\b(expected|verwacht|prévu|attendu|ETA|einde|end|fin|completion|terminé|ready|"
                                   r"klaar)\b", t, _I):
             return

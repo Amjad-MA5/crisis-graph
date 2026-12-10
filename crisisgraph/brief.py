@@ -7,24 +7,24 @@ from typing import Any
 from .claims import PREDICATES
 from .grid import Grid
 from .service import INSUFFICIENT, Service, hm, local
-from .textutil import guess_lang
+from .names import plain, plain_in, question_lang, sentence, short, value_in
 
 H = {
-    "en": {"title": "Handover brief", "sit": "Situation", "prio": "Priority incidents", "ver": "Verified vs uncertain",
-           "conf": "Active conflicts", "corr": "Corrected facts", "act": "Actions (as reported)",
-           "gaps": "Team information gaps", "rep": "Reporting evidence", "chg": "Changes since", "cit": "Citations",
-           "none": "None in the evidence.", "verified": "Corroborated", "uncertain": "Uncertain / single source",
-           "owner_unknown": "owner not stated"},
-    "nl": {"title": "Overdrachtsbriefing", "sit": "Situatie", "prio": "Prioritaire incidenten",
-           "ver": "Bevestigd vs onzeker", "conf": "Open tegenstrijdigheden", "corr": "Gecorrigeerde feiten",
-           "act": "Acties (zoals gelogd)", "gaps": "Informatiehiaten per team", "rep": "Meldingen",
-           "chg": "Wijzigingen sinds", "cit": "Bronnen", "none": "Niets in de bronnen.", "verified": "Bevestigd",
-           "uncertain": "Onzeker / één bron", "owner_unknown": "eigenaar niet vermeld"},
-    "fr": {"title": "Brief de relève", "sit": "Situation", "prio": "Incidents prioritaires",
-           "ver": "Confirmé vs incertain", "conf": "Contradictions ouvertes", "corr": "Faits corrigés",
-           "act": "Actions (telles que loguées)", "gaps": "Lacunes d'information par équipe", "rep": "Notifications",
-           "chg": "Changements depuis", "cit": "Sources", "none": "Rien dans les sources.", "verified": "Corroboré",
-           "uncertain": "Incertain / source unique", "owner_unknown": "responsable non indiqué"},
+    "en": {"title": "Shift handover", "line": "Bottom line", "ver": "Key facts", "unc": "Not confirmed yet", "att": "What needs attention",
+           "corr": "Corrected", "act": "Open actions (as logged)", "gaps": "Who may have old information",
+           "rep": "Authorities and partners", "chg": "What changed since", "cit": "Sources", "none": "Nothing to report.",
+           "ctx": "Grid and market context", "owner_unknown": "owner not stated",
+           "notice": "EXERCISE — synthetic data. Written automatically from the original messages at {t}. For information only; nothing has been sent."},
+    "nl": {"title": "Overdracht", "line": "Kort gezegd", "ver": "Belangrijkste feiten", "unc": "Nog niet bevestigd",
+           "att": "Wat aandacht vraagt", "corr": "Gecorrigeerd", "act": "Open acties (zoals gelogd)",
+           "gaps": "Wie mogelijk oude informatie heeft", "rep": "Overheden en partners", "chg": "Wat veranderde sinds",
+           "cit": "Bronnen", "none": "Niets te melden.", "ctx": "Net- en marktcontext", "owner_unknown": "eigenaar niet vermeld",
+           "notice": "OEFENING — synthetische data. Automatisch opgesteld uit de originele berichten om {t}. Louter informatief; er is niets verzonden."},
+    "fr": {"title": "Passage de relais", "line": "En bref", "ver": "Faits principaux", "unc": "Pas encore confirmé",
+           "att": "Ce qui demande attention", "corr": "Corrigé", "act": "Actions ouvertes (telles que loguées)",
+           "gaps": "Qui a peut-être une ancienne information", "rep": "Autorités et partenaires", "chg": "Ce qui a changé depuis",
+           "cit": "Sources", "none": "Rien à signaler.", "ctx": "Contexte réseau et marché", "owner_unknown": "responsable non indiqué",
+           "notice": "EXERCICE — données synthétiques. Rédigé automatiquement à partir des messages originaux à {t}. Purement informatif ; rien n'a été envoyé."},
 }
 
 
@@ -42,92 +42,88 @@ class Citations:
         return f"[{self.idx[c['event']]}]"
 
 
-def handover(svc: Service, sid: str, asof: int, since: int | None = None, lang: str = "en") -> dict[str, Any]:
+def handover(svc: Service, sid: str, asof: int, since: int | None = None, lang: str = "en",
+             public: dict | None = None, ai=None) -> dict[str, Any]:
     h = H.get(lang, H["en"])
     since = since if since is not None else asof - 60 * 60000
+    from .simple import ref_chain, situation, sv
     snap = svc.snapshot(sid, asof)
-    ov = svc.overview(sid, asof)
+    sit = situation(svc, sid, asof)
     cits = Citations()
-    md = [f"# {h['title']} — {ov['name']}", "",
-          f"**EXERCISE — synthetic data.** As of {local(asof)} (Europe/Brussels). Generated automatically from the "
-          f"evidence graph; informational only, no instructions.", ""]
-    sections: dict[str, Any] = {}
-
-    incs = [i for i in snap["incidents"] if not i["workstream"] and i["n_claims"]]
-    md.append(f"## {h['sit']}")
-    sit = []
-    for i in incs[:5]:
-        for f in i["facts"][:3]:
-            line = f"- **{i['label']}** — {f['label']}: {f['value']} (since {f['since'][11:16] if f['since'] else '?'}, " \
-                   f"confidence {f['confidence']}) {cits.ref(f['cite'])}"
-            sit.append(line)
-    md += sit or [f"- {h['none']}"]
-    sections["situation"] = sit
-
-    md += ["", f"## {h['prio']}"]
-    prio = [f"- **{i['level'].upper()} ({i['score']})** {i['label']} — " + "; ".join(r["why"] for r in i["reasons"][:4])
-            for i in incs[:8]]
-    md += prio or [f"- {h['none']}"]
-
-    md += ["", f"## {h['ver']}"]
     facts = [f for f in snap["facts"].values() if f["current"]]
-    ver = [f for f in facts if f["status"] == "corroborated"]
-    unc = [f for f in facts if f["status"] in ("uncertain", "reported")]
-    md.append(f"**{h['verified']}:**")
-    md += [f"- {f['subject_label']} · {f['predicate_label']}: {f['current']['value']} "
-           f"({f['current']['confidence']['independent_sources']} independent sources) {cits.ref(f['current']['cite'])}"
-           for f in sorted(ver, key=lambda f: -f["last_t"])[:8]] or [f"- {h['none']}"]
-    md.append(f"**{h['uncertain']}:**")
-    md += [f"- {f['subject_label']} · {f['predicate_label']}: {f['current']['value']} — "
-           f"{', '.join(f['current']['confidence']['missing'][:2]) or 'single source'} {cits.ref(f['current']['cite'])}"
-           for f in sorted(unc, key=lambda f: -f["last_t"])[:8]] or [f"- {h['none']}"]
+    claims = snap["claims"]
+    said = lambda f: sentence(f, sv(claims.get(f["current"]["claim"])), "en")
+    md = [f"# {h['title']} — {sit['name']}", "", f"*{h['notice'].format(t=hm(asof))}*", "",
+          f"**{h['line']} ({hm(asof)}):** {sit['bottom_line']['text']}", ""]
 
-    md += ["", f"## {h['conf']}"]
-    confs = [c for f in snap["facts"].values() for c in f["conflicts"] if c["status"] == "open"]
-    md += [f"- {c['subject_label']} · {c['predicate_label']}: **{c['claim']['value']}** ({c['claim']['party']}, {c['at'][11:16]}) "
-           f"vs **{c['reference']['value']}** ({c['reference']['party']}) — {c['reason']} "
-           f"{cits.ref(c['claim']['cite'])}{cits.ref(c['reference']['cite'])}" for c in confs] or [f"- {h['none']}"]
+    md.append(f"## {h['att']}")
+    for a in sit["attention"]:
+        md.append(f"- **{a['title']}.** {a['text']} {cits.ref(a.get('cite'))}")
+        if a.get("next"):
+            md.append(f"  - Suggested check: {a['next']}")
+    if not sit["attention"]:
+        md.append(f"- {h['none']}")
 
-    md += ["", f"## {h['corr']}"]
-    corr = [c | {"s": f["subject_label"], "p": f["predicate_label"]} for f in snap["facts"].values()
-            for c in f["corrections"] if c["explicit"]]
-    md += [f"- {c['s']} · {c['p']}: {c['from']} → **{c['to']}** at {c['at'][11:16]} ({c['reason']}) {cits.ref(c['cite'])}"
-           for c in sorted(corr, key=lambda c: c["t"])] or [f"- {h['none']}"]
+    # key facts: what is on the screen, then the best-confirmed facts about places
+    keys = [x["key"] for x in sit["tiles"]]
+    sure = sorted((f for f in facts if f["status"] == "corroborated" and f["predicate"] != "installed_capacity"), key=lambda f: -f["last_t"])
+    main = [f for f in facts if f["key"] in keys] + [f for f in sure if f["key"] not in keys][:6]
+    main.sort(key=lambda f: keys.index(f["key"]) if f["key"] in keys else 99)
+    md += ["", f"## {h['ver']}"] + ([f"- {said(f)} {f['current']['since'][11:16]}, {short(f['current']['party'])} {cits.ref(f['current']['cite'])}"
+                                     for f in main] or [f"- {h['none']}"])
+    unsure = [f for f in facts if f["status"] in ("uncertain", "reported") and f["key"] not in keys and f["predicate"] != "restoration_eta"
+              and f["predicate"] != "installed_capacity"]
+    md += ["", f"## {h['unc']}"] + ([f"- {said(f)} Only from {short(f['current']['party'])}. {cits.ref(f['current']['cite'])}"
+                                     for f in sorted(unsure, key=lambda f: -f["last_t"])[:5]] or [f"- {h['none']}"])
 
-    md += ["", f"## {h['act']}"]
+    # what changed: corrections and new values since the last brief
+    changed = []
+    for f in facts:
+        chain = ref_chain(claims, f["key"])
+        for old, new in zip(chain, chain[1:]):
+            if new["ref_from_t"] > since and f["predicate"] not in ("installed_capacity",):
+                changed.append((new["ref_from_t"], f, old, new))
+    changed.sort(key=lambda x: -x[0])
+    md += ["", f"## {h['chg']} {hm(since)}"] + ([f"- {hm(t)} {sentence(f, sv(new), 'en')} Before: {sv(old)}. {cits.ref({'event': new['event_id'], 'at': local(new['t']), 'source': new.get('source'), 'span': new.get('span')})}"
+                                                 for t, f, old, new in changed[:8]] or [f"- {h['none']}"])
+
     acts = [a for a in svc.actions(sid, asof) if a["status"] not in ("closed", "info")]
-    md += [f"- {a['at'][11:16]} {a['text']} — {a['owner'] if a['owner_known'] else h['owner_unknown']} — {a['status']} "
-           f"{cits.ref({'event': a['event'], 'at': a['at'], 'source': 'logging'})}" for a in acts[-12:]] or [f"- {h['none']}"]
+    md += ["", f"## {h['act']}"]
+    md += [f"- {a['at'][11:16]} {a['text']} — {short(a['owner']) if a['owner_known'] else h['owner_unknown']} "
+           f"{cits.ref({'event': a['event'], 'at': a['at'], 'source': 'logging'})}" for a in acts[-8:]] or [f"- {h['none']}"]
 
     md += ["", f"## {h['gaps']}"]
     parties = {p["key"]: p["label"] for p in snap["awareness"]["parties"]}
-    md += [f"- **{parties.get(c['party'], c['party'])}** — {c['label']} {cits.ref({'event': c['via'], 'at': c['at']})}"
-           for c in snap["awareness"]["stale"]] or [f"- {h['none']}"]
+    old = {}
+    for c in snap["awareness"]["stale"]:
+        f = snap["facts"].get(c["key"])
+        if f and f["current"]:
+            old.setdefault(short(parties.get(c["party"], c["party"])), []).append((c, f))
+    from .simple import label as plain_label
+    md += [f"- **{who}**: " + "; ".join(f"{plain_label(f).lower()} {c['value_seen']} → {sv(claims.get(f['current']['claim']))}" for c, f in cs[:2])
+           + f" {cits.ref({'event': cs[0][0]['via'], 'at': cs[0][0]['at']})}" for who, cs in list(old.items())[:8]] or [f"- {h['none']}"]
 
     md += ["", f"## {h['rep']}"]
     rep = svc.reporting(sid, asof)
-    md += [f"- {r['audience']}: {r['status']}" + (f", first {r['first_notified'][11:16]}" if r["first_notified"] else "")
-           + (f"; acknowledged by {', '.join(a['party'] for a in r['acknowledged'])}" if r["acknowledged"] else "; no acknowledgment evidenced")
-           + f"; requirement: {r['requirement']}; due: {r['due']}"
-           + (f"; ⚠ {r['anomalies'][0]}" if r["anomalies"] else "") for r in rep["rows"]] or [f"- {h['none']}"]
+    md += [f"- **{plain(r['audience'])}**: " + (f"notified {r['first_notified'][11:16]}" if r["first_notified"] else r["status"])
+           + (f", receipt confirmed by {', '.join(short(a['party']) for a in r['acknowledged'])}" if r["acknowledged"] else ", no receipt seen")
+           + (f". ⚠ {r['anomalies'][0]}" if r["anomalies"] else "")
+           + f" {cits.ref({'event': r['evidence'][0]['event'], 'at': r['evidence'][0]['at']}) if r['evidence'] else ''}"
+           for r in rep["rows"]] or [f"- {h['none']}"]
 
-    md += ["", f"## {h['chg']} {hm(since)}"]
-    chg = [r for r in snap["relations"] if r["t"] > since and r["type"] in ("SUPERSEDES", "CONFLICTS_WITH")]
-    new_claims = [c for c in snap["claims"].values() if c["t"] > since]
-    md.append(f"- {len(new_claims)} new statements, {sum(r['type'] == 'SUPERSEDES' for r in chg)} value changes, "
-              f"{sum(r['type'] == 'CONFLICTS_WITH' for r in chg)} new conflicts.")
-    for r in chg[-8:]:
-        a, b = snap["claims"].get(r["src"]), snap["claims"].get(r["dst"])
-        if a and b:
-            from .service import fmt
-            md.append(f"- {hm(r['t'])} {a['subject_label']} · {PREDICATES[a['predicate']]['label']}: {fmt(b)} → {fmt(a)} "
-                      f"({r['reason']}) {cits.ref({'event': a['event_id'], 'at': local(a['t']), 'source': a.get('source')})}")
+    from .exercise_context import handover_paragraph
+    md += ["", f"## {h['ctx']}"] + [f"- {x}" for x in handover_paragraph(svc, sid, asof, since)]
+    if public is not None:
+        from .public.appendix import appendix_lines
+        md += [""] + appendix_lines(public)
 
+    from .report import translated
+    md, by_ai = translated(md, lang, ai)
     md += ["", f"## {h['cit']}"]
     md += [f"[{n}] {c.get('at', '')[11:16] if c.get('at') else ''} {c.get('source') or ''} `{c['event']}`"
            + (f" — \"{(c.get('span') or '')[:120]}\"" if c.get("span") else "") for n, c in enumerate(cits.items, 1)]
     return {"markdown": "\n".join(md), "as_of": local(asof), "since": local(since), "lang": lang,
-            "citations": cits.items, "exercise": True}
+            "citations": cits.items, "exercise": True, "translated_by_ai": by_ai}
 
 
 # --------------------------------------------------------------------------- Q&A
@@ -167,10 +163,46 @@ T = {
 }
 
 
+GENERAL = (
+    ("check", r"old (info|number|figure|data|value)|outdated|out of date|needs? (my )?attention|should (i|we) (check|do|know)|what.s wrong|"
+              r"wrong (info|number)|oude (info|cijfer|waarde)|verouderd|aandacht|moet(en)? (ik|we) (doen|weten|nakijken)|"
+              r"ancienne|périmé|attention|dois-je|faut-il|à vérifier"),
+    ("changes", r"what.*(chang|new\b)|latest|recent|veranderd|gewijzigd|nieuw|laatste|changé|nouveau|récent|dernièr"),
+    ("overview", r"what.?s (going on|happening)|what is (going on|happening|the situation)|situation|summary|overview|status report|brief me|"
+                 r"wat gebeurt er|stand van zaken|samenvatting|overzicht|situatie|que se passe|résumé|point de la situation"),
+)
+
+
+def _general(svc: Service, sid: str, asof: int, q: str, w: dict) -> tuple[list[str], list[dict]] | None:
+    """Questions about the whole situation: what needs attention, what changed, what is going on."""
+    kind = next((k for k, rx in GENERAL if re.search(rx, q, re.I)), None)
+    if not kind:
+        return None
+    from .simple import situation
+    s = situation(svc, sid, asof)
+    lines, cites = [], []
+    if kind == "check":
+        for a in s["attention"]:
+            cites.append(a["cite"]) if a.get("cite") else None
+            lines.append(f"**{a['title']}.** {a['text']}" + (f" [{len(cites)}]" if a.get("cite") else ""))
+            lines.append(f"  - Suggested check: {a['next']}")
+        lines = lines or [w["nothing"]]
+    elif kind == "changes":
+        for x in s["feed"][:4]:
+            cites.append(x["cite"])
+            lines.append(f"{x['at']} — {x['text']} [{len(cites)}]")
+        lines = lines or [w["none_new"]]
+    else:
+        lines.append(s["bottom_line"]["text"])
+        for x in s["tiles"]:
+            lines.append(f"  - {x['label']}: **{x['value']}** ({x['status_text'].lower()})")
+    return lines, cites
+
+
 def ask(svc: Service, grid: Grid, sid: str, asof: int, question: str, lang: str | None = None,
         llm=None) -> dict[str, Any]:
     q = (question or "").strip()[:500]
-    lang = lang if lang in ("en", "nl", "fr") else (guess_lang(q) or "en")
+    lang = lang if lang in ("en", "nl", "fr") else question_lang(q)
     lang = lang if lang in T else "en"
     t = T[lang]
     snap = svc.snapshot(sid, asof)
@@ -205,30 +237,59 @@ def ask(svc: Service, grid: Grid, sid: str, asof: int, question: str, lang: str 
         facts = [f for f in facts if f["subject"] in subjects] or facts
     how_many = bool(re.search(r"how many|hoeveel|combien|number of|aantal|nombre", q, re.I))
     facts.sort(key=lambda f: (
-        0 if (f["scope"] in (None, "total") and f["predicate"] in ("customers_affected", "fire_count")) else 1,
+        0 if (f["scope"] in (None, "total") and (f["predicate"] == "customers_affected" or (f["predicate"] == "fire_count" and how_many)))
+        else 2 if f["predicate"] in ("installed_capacity", "fire_count") else 1,
         0 if (how_many and f["predicate"] in ("fire_count", "customers_affected")) else 1,
         -(f["current"]["confidence"]["score"] if f["current"]["confidence"] else 0), -f["last_t"]))
+    uniq, seen_v = [], set()
+    for f in facts:                                   # the same value for the same place once
+        k = (f["predicate"], f["subject_label"] if f["subject_type"] != "topic" else "", f["scope"], f["current"]["value"])
+        if k not in seen_v:
+            seen_v.add(k)
+            uniq.append(f)
+    facts = uniq
     lines, cites = [], []
+    w = WORDS[lang]
+    if not facts or (not preds and not subjects):
+        g = _general(svc, sid, asof, q, w)
+        if g:
+            lines, cites = g
+            answer, mode = "\n".join(lines), "graph"
+            translated = llm.translate(lines, lang) if llm is not None and lang != "en" else None
+            if translated:
+                answer, mode = "\n".join(translated), f"graph+ai:{llm.model}"
+            return {"answer": answer, "citations": cites, "lang": lang, "mode": mode, "as_of": local(asof),
+                    "caveat": t["caveat"].format(t=local(asof)[11:16])}
     for f in facts[:5]:
         cur = f["current"]
-        scope = f" ({f['scope']})" if f["scope"] and f["scope"] != "total" else ""
-        name = f["predicate_label"] if f["subject_type"] == "topic" else f"{f['subject_label']} · {f['predicate_label']}"
-        lines.append(f"**{name}{scope}** — {t['cur']}: **{cur['value']}** "
-                     f"({t['since']} {cur['since'][11:16]}, {t['by']} {cur['party']}, {t['conf']} "
-                     f"{cur['confidence']['score']}/100) [{len(cites) + 1}]")
+        ref = snap["claims"].get(cur["claim"]) or {}
+        from .simple import ref_chain, sv
+        n_ind = cur["confidence"]["independent_sources"] if cur["confidence"] else 0
+        conf = w["confirmed" if n_ind > 1 else "confirmed1"].format(n=n_ind) if n_ind else w["single"]
+        if ref.get("modality") == "estimate":
+            conf = w["estimate"]
+        val = sv(ref) if ref else cur["value"]
+        lines.append(f"{sentence(f, val, lang)} {w['by']} {plain_in(cur['party'], lang)} {w['at']} {cur['since'][11:16]}, "
+                     f"{conf}. [{len(cites) + 1}]")
         cites.append(cur["cite"])
-        older = [v for v in f["versions"] if v["value"] != cur["value"]]
-        if older:
-            lines.append(f"  - {t['hist']}: " + "; ".join(f"{v['value']} ({v['at'][11:16]}, {v['party']})" for v in older[-3:]))
+        chain = [c for c in ref_chain(snap["claims"], f["key"]) if sv(c) != val] if ref else []
+        if chain:
+            lines.append(f"  - {w['before']}: {value_in(sv(chain[-1]), lang)} ({hm(chain[-1]['t'])})")
         for c in f["conflicts"]:
             if c["status"] == "open":
-                lines.append(f"  - {t['conflict']}: {c['claim']['value']} ({c['claim']['party']}) — {c['reason']} [{len(cites) + 1}]")
+                wrong = sv(snap["claims"].get(c["claim"]["id"])) if c["claim"]["id"] in snap["claims"] else c["claim"]["value"]
+                lines.append(f"  - {w['but'].format(who=plain_in(c['claim']['party'], lang), v=value_in(wrong, lang))} [{len(cites) + 1}]")
                 cites.append(c["claim"]["cite"])
         if "who" in intents:
             cells = [c for k, c in snap["awareness"]["cells"].items() if c["key"] == f["key"]]
             if cells:
                 lab = {p["key"]: p["label"] for p in snap["awareness"]["parties"]}
-                lines.append(f"  - {t['aware']}: " + "; ".join(f"{lab.get(c['party'], c['party'])}: {c['label']}" for c in cells[:10]))
+                old_ones = [plain_in(lab.get(c["party"], c["party"]), lang) for c in cells if c["status"] == "outdated"]
+                ok_ones = [plain_in(lab.get(c["party"], c["party"]), lang) for c in cells if c["status"] != "outdated"]
+                if old_ones:
+                    lines.append(f"  - ⚠ {w['old']}: " + ", ".join(old_ones[:8]))
+                if ok_ones:
+                    lines.append(f"  - {w['ok']}: " + ", ".join(ok_ones[:10]))
     if not facts and "conflicts" in intents:
         for c in svc.conflicts(sid, asof)["conflicts"][:5]:
             lines.append(f"- {c['subject_label']} · {c['predicate_label']}: {c['claim']['value']} vs {c['reference']['value']} "
@@ -272,13 +333,31 @@ def ask(svc: Service, grid: Grid, sid: str, asof: int, question: str, lang: str 
     if not lines:
         return {"answer": INSUFFICIENT[lang], "citations": [], "lang": lang, "mode": "none", "as_of": local(asof)}
     answer = "\n".join(lines)
-    if llm is not None and mode == "graph" and lang != "en":
+    if llm is not None and mode == "graph" and lang != "en" and not facts:   # facts are already in the asked language
         phrased = llm.phrase(q, answer, cites, lang)
         if phrased:
             answer, mode = phrased, f"graph+ai:{llm.model}"
     return {"answer": answer, "citations": cites, "lang": lang, "mode": mode, "as_of": local(asof),
             "caveat": t["caveat"].format(t=local(asof)[11:16])}
 
+
+WORDS = {
+    "en": {"by": "Reported by", "at": "at", "confirmed": "confirmed by {n} other sources", "confirmed1": "confirmed by 1 other source",
+           "single": "one source so far", "estimate": "this is an estimate", "before": "Before that",
+           "but": "⚠ But {who} says {v}", "old": "May still have the old value", "ok": "Have the current value",
+           "nothing": "Nothing needs attention right now: everyone has the same picture.",
+           "none_new": "Nothing has changed yet."},
+    "nl": {"by": "Gemeld door", "at": "om", "confirmed": "bevestigd door {n} andere bronnen", "confirmed1": "bevestigd door 1 andere bron",
+           "single": "voorlopig één bron", "estimate": "dit is een schatting", "before": "Daarvoor",
+           "but": "⚠ Maar {who} zegt {v}", "old": "Hebben mogelijk nog de oude waarde", "ok": "Hebben de huidige waarde",
+           "nothing": "Niets vraagt nu aandacht: iedereen heeft hetzelfde beeld.",
+           "none_new": "Er is nog niets veranderd."},
+    "fr": {"by": "Signalé par", "at": "à", "confirmed": "confirmé par {n} autres sources", "confirmed1": "confirmé par 1 autre source",
+           "single": "une seule source pour l'instant", "estimate": "c'est une estimation", "before": "Avant cela",
+           "but": "⚠ Mais {who} dit {v}", "old": "Ont peut-être encore l'ancienne valeur", "ok": "Ont la valeur actuelle",
+           "nothing": "Rien ne demande d'attention : tout le monde a la même image.",
+           "none_new": "Rien n'a encore changé."},
+}
 
 _STOP = {"what", "wat", "quoi", "the", "het", "les", "des", "and", "een", "une", "est", "is", "are", "zijn", "sont",
          "how", "hoe", "comment", "many", "veel", "combien", "who", "wie", "qui", "was", "were", "did", "does", "now",

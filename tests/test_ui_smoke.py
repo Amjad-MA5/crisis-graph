@@ -16,7 +16,7 @@ pw = pytest.importorskip("playwright.sync_api")
 pytestmark = pytest.mark.skipif(not _server(), reason="start the app first: python -m crisisgraph.api")
 
 PAGES = {"overview": "Attention feed", "map": "Map", "conflicts": "Conflicting and corrected", "teams": "Team awareness",
-         "actions": "Accountability", "reporting": "Reporting awareness", "handover": "Handover brief",
+         "actions": "Accountability", "reporting": "Reporting awareness", "handover": "Shift handover",
          "ask": "Ask Crisis Graph", "quality": "Data quality"}
 
 
@@ -57,16 +57,72 @@ def test_simple_view_and_guided_demo():
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto("http://127.0.0.1:8000/?s=SYN-2027-S2&t=10:31")
-        page.wait_for_selector("text=NCCN uses an old figure", timeout=20000)
+        page.wait_for_selector("text=National Crisis Centre is using an old number", timeout=20000)
         assert page.locator(".tile").count() == 4
         page.goto("http://127.0.0.1:8000/?s=SYN-2027-S2")
         page.click("text=Guided demo")
         page.click(".demo button:has-text('Pause')")
-        for _ in range(5):
+        for _ in range(6):
             page.click(".demo button:has-text('Next')")
         page.wait_for_selector(".demo h3:has-text('old information')", timeout=10000)
         page.wait_for_selector(".att.conflict:has-text('NCCN')", timeout=15000)
         for word in ("Approve", "Reject", "Send", "Assign"):
             assert page.locator(f"button:text-is('{word}')").count() == 0
+        b.close()
+        assert not errors, errors
+
+
+def test_report_shows_loading_until_the_new_language_is_ready():
+    """Switching language must never leave the previous version on screen."""
+    import time
+    with pw.sync_playwright() as p:
+        try:
+            b = p.chromium.launch(channel="msedge", headless=True)
+        except Exception as exc:
+            pytest.skip(f"Edge not available: {exc}")
+        page = b.new_page(viewport={"width": 1400, "height": 900})
+
+        def slow(route):
+            time.sleep(1.5)
+            route.continue_()
+        page.route(lambda u: "/report?" in u and "lang=nl" in u, slow)
+        page.goto("http://127.0.0.1:8000/?s=SYN-2027-S2&t=10:31")
+        page.wait_for_selector(".bline", timeout=20000)
+        page.click("header button:has-text('Reports')")
+        page.wait_for_selector(".rep-doc h1:has-text('Management report')", timeout=60000)
+        page.click(".rep-bar button:text-is('NL')")
+        page.wait_for_selector(".rep-load:has-text('Dutch')", timeout=1400)
+        assert page.locator(".rep-doc").count() == 0 and page.locator(".rep-bar button:has-text('Download')").is_disabled()
+        page.wait_for_selector(".rep-doc h1:has-text('Managementrapport')", timeout=60000)
+        assert page.locator(".rep-load").count() == 0
+        b.close()
+
+
+@pytest.mark.parametrize("vp", [{"width": 390, "height": 844}, {"width": 1920, "height": 1080}])
+def test_grid_and_market_context_card(vp):
+    """The card opens, the exercise tab follows the replay clock, public context is opt-in and dated separately."""
+    with pw.sync_playwright() as p:
+        try:
+            b = p.chromium.launch(channel="msedge", headless=True)
+        except Exception as exc:
+            pytest.skip(f"Edge not available: {exc}")
+        ctx = b.new_context(viewport=vp, is_mobile=vp["width"] < 500, has_touch=vp["width"] < 500)
+        ctx.add_init_script("localStorage.setItem('cg-demo-seen','1'); localStorage.setItem('cg-public','0')")
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto("http://127.0.0.1:8000/?s=SYN-2027-S3&t=12:37")
+        page.wait_for_selector(".ctx-card", timeout=20000)
+        page.click(".ctx-card")
+        page.wait_for_selector(".ctx-panel .clocks div:has-text('2027')", timeout=20000)
+        ex_clock = page.locator(".ctx-panel .clocks div").first.inner_text()
+        assert "25 Feb 2027" in ex_clock and "12:37" in ex_clock
+        page.click(".ctx-panel .seg button:has-text('Public')")
+        page.click(".optin .sx-cta")
+        page.wait_for_selector(".ctx-panel .clocks div:has-text('Public clock')", timeout=20000)
+        page.wait_for_selector(".ctx-panel .ctx-t, .ctx-panel .bad", timeout=30000)
+        assert page.locator(".ctx-panel .clocks div").count() == 2                     # both clocks shown
+        assert page.evaluate("document.documentElement.scrollWidth") <= vp["width"]
+        ctx.close()
         b.close()
         assert not errors, errors

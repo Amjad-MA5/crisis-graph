@@ -88,7 +88,11 @@ def test_api_endpoints(client):
         r = client.get(f"/api/scenarios/SYN-2027-S2/{page}", params={"as_of": "2027-02-11T10:40"})
         assert r.status_code == 200, page
     a = client.post("/api/scenarios/SYN-2027-S2/ask", json={"question": "Hoeveel branden zijn er?", "as_of": "2027-02-11T10:53"}).json()
-    assert a["lang"] == "nl" and a["citations"]
+    assert a["lang"] == "nl" and a["citations"] and "Aantal branden" in a["answer"]
+    for q, lang in (("How many customers are affected?", "en"), ("Is load shedding activated?", "en"), ("Who has old information?", "en"),
+                    ("Combien de clients sont touchés ?", "fr"), ("Hoeveel klanten zijn getroffen?", "nl")):
+        r = client.post("/api/scenarios/SYN-2027-S2/ask", json={"question": q, "as_of": "2027-02-11T10:31"}).json()
+        assert r["lang"] == lang, q
     none = client.post("/api/scenarios/SYN-2027-S2/ask", json={"question": "What is the weather in Paris?"}).json()
     assert none["answer"] == "Insufficient evidence in the exercise data."
 
@@ -138,10 +142,18 @@ def test_management_report(client):
 def test_simple_situation_and_why(client):
     s = client.get("/api/scenarios/SYN-2027-S2/situation", params={"as_of": "2027-02-11T10:31"}).json()
     assert len(s["tiles"]) == 4
-    assert any(a["title"] == "NCCN uses an old figure" for a in s["attention"])
+    top = s["attention"][0]
+    assert top["title"] == "National Crisis Centre is using an old number"
+    assert top["urgency"] == "high" and "525,000" in top["next"] and top["meaning"]
+    assert "525,000 customers" in s["bottom_line"]["text"] and s["bottom_line"]["level"] == "act"
+    assert len(s["attention"]) <= 3
+    # the gap is visible before the crisis centre publishes the old number at 10:30
+    for hhmm in ("09:46", "10:20"):
+        early = client.get("/api/scenarios/SYN-2027-S2/situation", params={"as_of": f"2027-02-11T{hhmm}"}).json()
+        assert early["attention"][0]["title"].startswith("National Crisis Centre") and "525,000" in early["attention"][0]["next"]
     after = client.get("/api/scenarios/SYN-2027-S2/situation", params={"as_of": "2027-02-11T10:53"}).json()
-    assert not any("NCCN" in a["title"] for a in after["attention"])
+    assert not any("National Crisis Centre" in a["title"] for a in after["attention"])
     w = client.get("/api/scenarios/SYN-2027-S2/why", params={"as_of": "2027-02-11T10:31",
                                                              "key": "topic:customers|customers_affected|total"}).json()
     assert w["value"] == "525,000 customers" and [h["value"] for h in w["history"]][-2:] == ["650,000 customers", "525,000 customers"]
-    assert any(o.startswith("NCCN") for o in w["outdated"])
+    assert any(o.startswith("National Crisis Centre") for o in w["outdated"])

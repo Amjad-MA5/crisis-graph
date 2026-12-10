@@ -170,3 +170,33 @@ def test_delivery_evidence_strength():
     assert deliveries(ev("x", source="email", recipients=[rec("direct")]))[0]["evidence"] == "addressed"
     assert deliveries(ev("x", source="call", recipients=[rec("direct")]))[0]["evidence"] == "receipt"
     assert deliveries(ev("x", source="sms", recipients=[{"raw": "All", "kind": "group", "reach": "broadcast", "org": "Elia", "cell": "CCC"}]))[0]["evidence"] == "broadcast"
+
+
+# ---------------------------------------------------------------- misreadings found while preparing the pitch
+@pytest.mark.parametrize("text", ["Restoration of Pepingen is expected to take at least 4 hours.",
+                                  "Dessel-Zuid: expected recovery time: in service 18:52",
+                                  "Restoration Charleroi: ETA 11:00 vs 13:00."])
+def test_durations_and_past_times_are_not_an_expected_end_time(grid, text):
+    assert not [c for c in extract(grid, ev(text)) if c.predicate == "restoration_eta"]
+
+
+def test_expected_end_time_still_read(grid):
+    c = [c for c in extract(grid, ev("ORES: fin de reprise estimée vers 13h00.")) if c.predicate == "restoration_eta"]
+    assert c and c[0].value == "13:00"
+
+
+def test_import_limits_and_other_numbers_are_not_imports(grid):
+    assert not [c for c in extract(grid, ev("N-1 margin limited, max import south 1,100 MW")) if c.predicate == "imports"]
+    got = [c.value for c in extract(grid, ev("Situation at start: load 12.1 GW, offshore 2.3 GW, imports 1.2 GW."))
+           if c.predicate == "imports"]
+    assert got == ["1200"]
+
+
+@pytest.mark.parametrize("q,lang", [("How many customers are affected?", "en"), ("Is load shedding activated?", "en"),
+                                    ("Is de afschakeling actief?", "nl"), ("Hoeveel branden zijn er?", "nl"),
+                                    ("Welke teams hebben oude informatie?", "nl"), ("Combien de clients sont touchés ?", "fr"),
+                                    ("Est-ce que le délestage est activé ?", "fr"), ("Courcelles?", "en"),
+                                    ("Is Courcelles 380 kV back in service?", "en"), ("NCCN de 650.000", "en")])
+def test_answer_language_follows_the_question(q, lang):
+    from crisisgraph.names import question_lang
+    assert question_lang(q) == lang
