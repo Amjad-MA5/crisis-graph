@@ -41,7 +41,7 @@ function clockToMs(start: number, hhmm: string) {
 /** The moment each scenario opens on: something has happened and there is something to look at. */
 const OPEN_AT: Record<string, string> = { "SYN-2027-S1": "18:31", "SYN-2027-S2": "08:40", "SYN-2027-S3": "13:40" };
 
-export default function SimpleApp({ onDetails }: { onDetails: (s: string, t: string) => void }) {
+export default function SimpleApp() {
   const [tick, setTick] = useState(0);
   const scen = useApi<(Scenario & { mode?: string })[]>(`/api/scenarios?t=${Math.floor(tick / 6)}`);
   const health = useApi<Health>("/api/health");
@@ -239,7 +239,6 @@ export default function SimpleApp({ onDetails }: { onDetails: (s: string, t: str
         </span>
         <button className="sx-btn" onClick={() => setReports("report")}><span className="ico-only">≡</span><span className="lbl">Reports</span></button>
         <button className="sx-btn" onClick={() => setEnergy(true)} title="Real weather, the week ahead, and what happens if power runs short"><span className="ico-only">⚡</span><span className="lbl">Energy outlook</span></button>
-        <button className="sx-btn hide-s" onClick={() => onDetails(sid, HM.format(new Date(minute)))} title="Every fact, source and team, for specialists">Full analysis</button>
         <button className="sx-btn" onClick={() => setHelp(true)} aria-label="How to read this screen" title="How to read this screen">?</button>
         <div className="sx-clock"><b>{asof ? HM.format(new Date(minute)) : "--:--"}</b>
           <small>{(playing || (isLive && follow)) && <span className="sx-live" />}{isLive && follow ? (liveNow ? "LIVE · " : "LAST MESSAGE · ") : ""}{asof ? DAY.format(new Date(minute)) : ""}</small></div>

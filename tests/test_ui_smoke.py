@@ -72,7 +72,7 @@ def test_simple_view_and_guided_demo():
         assert not errors, errors
 
 
-def test_full_analysis_keeps_the_scenario_and_the_moment():
+def test_detailed_view_has_no_button_but_opens_by_link():
     with pw.sync_playwright() as p:
         try:
             b = p.chromium.launch(channel="msedge", headless=True)
@@ -81,7 +81,8 @@ def test_full_analysis_keeps_the_scenario_and_the_moment():
         page = b.new_page(viewport={"width": 1400, "height": 900})
         page.goto("http://127.0.0.1:8000/")
         page.wait_for_selector(".att", timeout=20000)                 # opens on a moment with something to look at
-        page.click("text=Full analysis")
+        assert page.locator("text=Full analysis").count() == 0
+        page.goto("http://127.0.0.1:8000/?view=analyst&s=SYN-2027-S2&t=08:40")
         page.wait_for_selector("text=Thu 11 Feb, 08:40", timeout=20000)
         page.click("text=Simple view")
         page.wait_for_selector(".sx-clock b:has-text('08:40')", timeout=20000)

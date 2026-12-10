@@ -251,14 +251,13 @@ export function AnswerCard({ a, busy, onClose, onSource }: { a: { q: string; ans
   const whole = all.some((l) => l.includes("Suggested check")) || a.mode.includes("ai") || a.mode === "search" || a.mode === "none";
   const second = whole ? -1 : all.findIndex((l, i) => i > 0 && !l.startsWith("  "));
   const lines = second > 0 ? all.slice(0, second) : all;
-  const more = all.filter((l, i) => i >= (second > 0 ? second : all.length) && !l.startsWith("  ")).length;
   return (
     <div className="sx-answer glass">
       <button className="xclose" onClick={onClose} aria-label="Close" style={{ top: 10, right: 10 }}>✕</button>
       <div className="q"><Icon name="spark" size={14} /> {a.q} {a.mode.includes("ai") && <span className="aichip on" style={{ marginLeft: 6 }}>AI</span>}</div>
       <div className="a">{lines.map((l, i) => <div key={i} className={l.startsWith("  -") ? "sub" : ""}>
         <Rich text={l.replace(/^\s*-\s*/, "")} cites={a.citations} onSource={onSource} /></div>)}</div>
-      <div style={{ fontSize: 11, color: "var(--dim)", marginTop: 6 }}>Only from the messages received so far{more > 0 ? `. ${more} related fact${more === 1 ? "" : "s"} in Full analysis` : ""}.</div>
+      <div style={{ fontSize: 11, color: "var(--dim)", marginTop: 6 }}>Only from the messages received so far.</div>
     </div>
   );
 }

@@ -20,7 +20,7 @@ moments to show by hand.
 | Winter storm, **18:31** then **18:33** | The Crisis Centre says power cuts have started; the control room says prepared, not started. Solved two minutes later |
 | Cyber and sabotage, **13:40** | Two places with almost the same name; a cyber attack announced too early; a worst case (2.5 GW) reported as real (1.1 GW) |
 | Energy outlook | Real data: can the neighbours help, and what if everything runs out? Say clearly that this is not exercise data |
-| Full analysis, Data quality | Our own test results, including what it misses |
+| <http://127.0.0.1:8000/?view=analyst#quality> | Only if the jury asks about quality: our own test results, including what it misses |
 
 ## By jury criterion
 
@@ -28,7 +28,7 @@ moments to show by hand.
 | --- | --- |
 | Actionability | 08:40: who to tell, and why |
 | Relevance | Three different crises, the same screen |
-| Reliability | Click any number to see its source; the Data quality page |
+| Reliability | Click any number to see its source; our test results in [VERIFICATION.md](VERIFICATION.md) |
 | Innovation | 10:20: warns before the mistake |
 | Usability | Drag the timeline; ask in Dutch or French |
 | Security and privacy | Information only; AI can run locally |

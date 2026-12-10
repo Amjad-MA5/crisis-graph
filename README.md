@@ -2,110 +2,186 @@
 
 **One crisis, one consistent picture, every team informed.**
 
-In a grid crisis, information arrives through a dozen channels in three languages, and people end up working with
-different numbers. Crisis Graph reads all of it, builds one picture with the source behind every fact, and warns when
-somebody has wrong or old information, or was never told.
+When the power grid is in trouble, everybody is talking at once: e-mails, calls, chats, logbooks, in three languages.
+Crisis Graph reads it all, shows what is going on, and warns when somebody has the wrong information or was never told.
 
-Built for Elia's Grid Infrastructure Haickathon 2026, Challenge 3 "Crisis Response Intelligence". All crisis data is the
-synthetic exercise data provided for the challenge.
+![Crisis Graph during a substation fire: a map of Belgium, the key facts, and a warning that the fire brigade may not have been told](docs/images/screen.png)
 
-> **Information only.** The app never sends a message, assigns a task, approves anything or controls the grid.
-> It shows what is known, how sure that is, and what a person could check.
+| I want to... | Go to |
+| --- | --- |
+| Understand what it does and why it matters | [In plain words](#in-plain-words) (2 minutes) |
+| Run it | [Get it running](#get-it-running) |
+| Understand or change the code | [For developers](#for-developers) |
+| Present it | [Demo script](docs/DEMO.md) |
 
-## Start it
+Built for Elia's Grid Infrastructure Haickathon 2026, Challenge 3 "Crisis Response Intelligence". All crisis messages are
+made up for the exercise.
 
-You need Python 3.11+, Node 20+ and a local [Neo4j](https://neo4j.com/download/) that is running.
+---
 
-**Once**
+## In plain words
+
+### The problem
+
+In a crisis the information is usually there, but not everybody has it. One team works with a number that another team
+corrected half an hour ago. Somebody writes "we must tell the fire brigade", and nobody does. People find out too late.
+
+### What it looks like in practice
+
+Two moments from the substation fire exercise:
+
+| | What happened | What Crisis Graph does |
+| --- | --- | --- |
+| **Safety** | At 08:35 a high-voltage line 600 m from the fire is switched on again. The fire brigade is only told at 09:15, **40 minutes later**. | Shows an urgent warning by 08:36: "The fire brigade may not have been told." |
+| **Trust** | At 10:00 the number of customers affected turns out to be 525,000, not 650,000. At 10:30 the National Crisis Centre still reports 650,000. | Warns at 10:20, **before the mistake**: "National Crisis Centre may have missed an update." |
+
+### What you get
+
+- **The situation in two sentences**, with the key facts and a map.
+- **Warnings that help you act**: what is wrong, why it matters and what to check.
+- **Proof for everything**: click any fact to read the original message.
+- **A timeline you can rewind**: see what was known at any moment.
+- **Answers to your questions** in English, Dutch or French.
+- **Ready-made reports**: a one-page summary for management and a handover for the next shift.
+- **An energy outlook** with real Elia data: can neighbouring countries help, and what if wind, sun or gas runs out?
+
+### What people ask us
+
+**Does it make decisions?** No. It informs, people decide. It never sends a message, gives an order or touches the grid.
+
+**Can I trust it?** It shows the source of every fact and says when something is uncertain. In our test on messages it had
+not seen, 93% of the facts it reported were right, but it found only about half of the facts that were there. It supports
+the crisis team; it does not replace reading. [All results](docs/VERIFICATION.md)
+
+**Is our data safe?** It runs on your own computer. The AI is optional: use one on your own machine, or Google's, which
+means the messages are sent to Google. The screen always shows whether AI is on.
+
+**Is it ready for a real crisis?** Not yet. It is a working demonstrator on three made-up crises. Real use needs sign-in,
+links to Elia's own systems and testing on more crises.
+
+---
+
+## Get it running
+
+You need [Python 3.11+](https://www.python.org/downloads/), [Node 20+](https://nodejs.org/) and
+[Neo4j](https://neo4j.com/download/) (a database, running on your computer).
+
+**First time**, in PowerShell from the project folder:
 
 ```powershell
+# 1. Install
 pip install -r requirements.txt
-copy .env.example .env                                  # then fill in NEO4J_PASSWORD
-cd frontend; npm install; npm run build; cd ..          # build the web app
-python -m crisisgraph.build                             # load the three exercises into Neo4j
+
+# 2. Make your settings file, then open .env and fill in your Neo4j password
+copy .env.example .env
+
+# 3. Build the web app
+cd frontend
+npm install
+npm run build
+cd ..
+
+# 4. Load the three exercises
+python -m crisisgraph.build
 ```
 
-**Every time**
+**Every time after that:**
 
 ```powershell
 python -m crisisgraph.api
 ```
 
-Open <http://127.0.0.1:8000> and press **Guided demo**. On a Mac use `python3`, `cp` and `&&`; Docker, AI and live data
-are explained in [docs/OPERATIONS.md](docs/OPERATIONS.md).
+Open <http://127.0.0.1:8000> and press **Guided demo**.
 
-## What you see
+Something not working, or using a Mac? See [Operations](docs/OPERATIONS.md#if-something-is-wrong).
 
-| On screen | What it answers |
-| --- | --- |
-| Bottom line | What is going on, in one or two sentences |
-| Key facts and map | How bad is it, where, and how sure are we |
-| Needs attention | Who has a wrong or old number, who may not have been told, what to check |
-| Timeline | What did we know at 10:20? Drag it and everything goes back to that moment |
-| Question box | Ask in English, Dutch or French; every answer shows its sources |
-| Reports | A one-page management report and the shift handover |
-| Energy outlook | Real public data: the week ahead, help from neighbours, what if energy sources run out |
-| Full analysis | Every fact, conflict, team and action, for specialists |
+---
 
-Click anything to see why it is believed and to open the original message.
+## For developers
 
-## How it works
+### How it works
 
 ```mermaid
 flowchart LR
-  A["Messages<br/>12 channels, EN/NL/FR"] --> B["Facts<br/>read by rules, helped by AI"]
-  B --> C["Compare over time<br/>corrected, conflicting, confirmed"]
-  C --> D[("Neo4j graph")]
-  D --> E["One screen<br/>as of any moment"]
+  A["Messages<br/>12 channels, EN/NL/FR"] -->|adapters| B["Facts<br/>rules, plus optional AI"]
+  B -->|compare over time| C[("Neo4j")]
+  C -->|as of time t| D["API<br/>FastAPI"]
+  D --> E["Web app<br/>React, MapLibre"]
 ```
 
-- **Every fact has a source**: the exact words, message and time.
-- **No looking ahead**: at 10:20 the app only knows what was known at 10:20.
-- **AI proposes, rules verify**: an AI fact must quote the message and can never overrule a stated fact.
-- **Can stay in-house**: AI is optional and can run on a local machine.
+1. **Read.** One adapter per channel turns every file into the same `MessageEvent`.
+2. **Extract.** Multilingual rules turn messages into claims: subject, value, time, certainty and the exact source text.
+3. **Compare.** Walking forward in time: which claim corrects, contradicts or confirms which?
+4. **Store.** Messages, claims, parties and their relations go into Neo4j, each with the time it became known.
+5. **Show.** Every query asks "what was known at time *t*?", so the timeline can never show the future.
 
-More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+### Design choices
 
-## How reliable is it
+| Choice | Why |
+| --- | --- |
+| A graph database | The questions are about connections: who said what, who received it, what replaced it |
+| Rules first, AI second | Predictable and works offline. AI must quote the message and can never overrule a rule |
+| Authority per kind of fact | Grid companies win on customer numbers, the fire brigade on fires. Others raise a conflict, never a silent change |
+| Told is not the same as received | Only an explicit confirmation or a logged call counts |
+| Public data kept apart | Real Elia data has its own labels and clock and never mixes with the exercise |
+| Information only | No endpoint sends, assigns, approves or controls anything; a check guards this |
+
+### Where things are
+
+```
+crisisgraph/       Python backend
+  adapters/        one reader per channel
+  claims.py        messages to facts
+  analysis.py      compare facts over time
+  store.py         Neo4j
+  situation.py     the main screen
+  attention.py     warnings: wrong or old values
+  gaps.py          warnings: information that did not travel
+  ask.py           questions and answers
+  public/          Elia Open Data, weather, energy outlook
+  api.py           web server
+frontend/          React + TypeScript web app
+data/              exercise dataset and grid (never edit)
+answer_key/        our own list of planted problems
+tests/             automatic tests
+docs/              everything else
+pitch/             slides, video, Q&A sheet
+```
+
+### Common tasks
+
+| To do | Command |
+| --- | --- |
+| Install the developer tools | `pip install -r requirements-dev.txt` |
+| Run the tests | `python -m pytest` (start the app first to include the browser tests) |
+| Check the code style | `python -m ruff check .` |
+| Measure quality | `python -m crisisgraph.verify` and `python -m crisisgraph.score_key` |
+| Work on the web app | `cd frontend; npm run dev` |
+| Browse the API | <http://127.0.0.1:8000/docs> |
+| Pack it for another laptop | `python tools/make_release.py` |
+
+| After changing... | Do this |
+| --- | --- |
+| How messages are read | `python -m crisisgraph.build`, then restart |
+| Other Python code | Restart the app |
+| The web app | `npm run build` in `frontend/`, then refresh the page |
+
+**Adding a channel:** write a module in `crisisgraph/adapters/` with a `read(ctx)` function that yields `MessageEvent`s, and
+register it in `adapters/__init__.py`.
+
+### Quality today
 
 | Check | Result |
 | --- | --- |
-| Facts it picks up that are right (messages it had not seen) | 93% |
-| Facts in those messages it picks up | 54%, our main thing to improve |
-| Planted problems it warns about (our own list, not the jury's) | 23 of 26 |
-| Facts that link to their exact source text | 100% |
+| Precision / recall on unseen messages | 0.93 / 0.54 (our target was 0.90 / 0.80) |
+| Planted problems caught (our own list, not the jury's) | 23 of 26 |
+| Facts linked to their exact source text | 100% |
+| Automatic tests | 153 pass |
 
-How this was measured, and what it misses: [docs/VERIFICATION.md](docs/VERIFICATION.md).
+### More
 
-## Where things are
+[Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Operations: AI, live data, Docker](docs/OPERATIONS.md) · [Demo script](docs/DEMO.md)
 
-| Folder | What is in it |
-| --- | --- |
-| [crisisgraph/](crisisgraph/) | The app: reading messages, finding problems, the API |
-| [frontend/](frontend/) | The web app (React) |
-| [data/](data/) | The exercise dataset and grid (never edited) |
-| [answer_key/](answer_key/) | Our own list of planted problems, used to check the warnings |
-| [tests/](tests/) | Automatic tests |
-| [docs/](docs/) | [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Operations](docs/OPERATIONS.md) · [Demo script](docs/DEMO.md) |
-| [pitch/](pitch/) | Slides, demo video and Q&A sheet |
-| [tools/](tools/) | Pack the app for another laptop |
+---
 
-`data/processed/`, `live/` and `release/` are made by the app and stay out of git.
-
-## Working on it
-
-```powershell
-pip install -r requirements-dev.txt
-python -m ruff check .                # code style
-python -m pytest                      # tests (start the app first to include the browser tests)
-python -m crisisgraph.verify          # full verification report
-python -m crisisgraph.score_key       # which planted problems are caught
-```
-
-After changing `frontend/`: `npm run build`. After changing how messages are read: `python -m crisisgraph.build`.
-Restart the app after any Python change.
-
-## Credits
-
-Exercise data: Elia Haickathon 2026 (synthetic). Public grid data: Elia Transmission Belgium, under the Elia Open Data
-Licence. Weather: Open-Meteo (CC BY 4.0). Borders: Natural Earth.
+Public grid data: Elia Transmission Belgium, Elia Open Data Licence. Weather: Open-Meteo (CC BY 4.0). Borders: Natural Earth.

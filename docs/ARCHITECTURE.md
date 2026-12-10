@@ -55,7 +55,8 @@ flowchart TD
 
 **Checking it**: `verify.py`, `score_key.py`, `answer_key.py` (see [VERIFICATION.md](VERIFICATION.md)).
 
-**Web app** (`frontend/src/`): `simple/` is the main screen, `pages/` and `components/` are Full analysis.
+**Web app** (`frontend/src/`): `simple/` is the app people see. `pages/` and `components/` are a detailed view for
+developers, with no button in the app: open it with `?view=analyst` in the address.
 
 ## Rules the code must keep
 

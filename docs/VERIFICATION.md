@@ -1,7 +1,7 @@
 # Verification
 
-Measured on 10 December 2026 on a laptop. Run it again with `python -m crisisgraph.verify`; the report is also in the app
-under Full analysis, Data quality.
+Measured on 10 December 2026 on a laptop. Run it again with `python -m crisisgraph.verify`; the report is also in the app,
+at <http://127.0.0.1:8000/?view=analyst#quality>.
 
 **21 of 23 checks pass.** The two that fail are the targets for how many facts are picked up from unseen messages.
 

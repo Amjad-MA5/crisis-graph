@@ -258,7 +258,6 @@
   .sx-scen-pills { display: none; }
   .sx-scen-select { display: block; flex: 1; min-width: 0; }
   .aichip { order: 5; }
-  .hide-s { display: none; }
   .lbl { display: none; }
   .ico-only { display: inline; }
   .sx-cta, .sx-btn { min-height: 40px; }
