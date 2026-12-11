@@ -14,7 +14,7 @@ Crisis Graph reads it all, shows what is going on, and warns when somebody has t
 | Understand what it does and why it matters | [In plain words](#in-plain-words) (2 minutes) |
 | Run it | [Get it running](#get-it-running) |
 | Understand or change the code | [For developers](#for-developers) |
-| Present it | [Pitch deck](pitch/index.html) and [demo script](docs/DEMO.md) |
+| Present it | [Pitch deck](pitch/index.html) |
 
 Built for Elia's Grid Infrastructure Haickathon 2026, Challenge 3 "Crisis Response Intelligence". All crisis messages are
 made up for the exercise.
@@ -185,7 +185,7 @@ register it in `adapters/__init__.py`.
 
 ### More
 
-[Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Operations: AI, live data, Docker](docs/OPERATIONS.md) · [Demo script](docs/DEMO.md)
+[Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Operations: AI, live data, Docker](docs/OPERATIONS.md)
 
 ---
 
